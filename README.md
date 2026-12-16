@@ -1,36 +1,38 @@
-<p align="center"><img src="./banner.svg" width="100%" alt="Shalebloom — native Rust server port for Java Edition 1.21.1"></p>
+<p align="center"><img src="./banner.svg" width="100%" alt="Shalebloom: серверне ядро на Rust для Java Edition 1.21.1"></p>
 
 # Shalebloom
 
-**A native Rust server port for Minecraft: Java Edition 1.21.1.**
+[English](https://github.com/FmailX/shalebloom) · [Русский](https://github.com/FmailX/shalebloom/tree/ru) · **Українська**
 
-Shalebloom adapts [Soulshale](https://github.com/hthoene/soulshale) to run **1.21.1 natively**. The target is a standalone Linux server with a familiar `java -jar` entry point, not a newer server that merely accepts older clients.
+**Нативне серверне ядро на Rust для Minecraft: Java Edition 1.21.1.**
+
+Shalebloom переносить [Soulshale](https://github.com/hthoene/soulshale) на 1.21.1. Мета проєкту — самостійний сервер для Linux із запуском через `java -jar`, а не сервер новішої версії, що лише приймає старі клієнти.
 
 > [!NOTE]
-> **In development.** There is no downloadable build yet. Do not use this repository on a production server or point an experimental build at an original world.
+> **У розробці.** Збірки для завантаження ще немає. Не запускайте експериментальні збірки на робочому сервері чи на оригіналі світу.
 
-## At a glance
+## Коротко про проєкт
 
-| | Target |
+| Параметр | Мета |
 | :--- | :--- |
-| Game version | Minecraft: Java Edition **1.21.1** |
-| Engine | Native **Rust** |
-| Distribution | Linux `server.jar` launcher |
-| Release status | Pre-release validation pending |
+| Версія гри | Minecraft: Java Edition **1.21.1** |
+| Ядро | Нативна реалізація на **Rust** |
+| Формат постачання | `server.jar` для запуску на Linux |
+| Стан | Перевірки перед випуском ще не завершено |
 
-## Downloads
+## Завантаження
 
-Verified server builds and their checksums will appear under [Releases](../../releases). No artifacts have been published.
+Перевірені збірки та контрольні суми з’являться в розділі [Releases](https://github.com/FmailX/shalebloom/releases). Поки нічого не опубліковано.
 
-## What gets validated
+## Що перевіряємо
 
-- The packaged server starts through `java -jar`.
-- A 1.21.1 client can join and play in a test world.
-- Worlds survive a save and restart without an unintended format upgrade.
-- Performance claims are measured against an equivalent workload, not inferred from the implementation language.
+- Запуск сервера через `java -jar`.
+- Підключення клієнта 1.21.1 і гру в тестовому світі.
+- Збереження й повторне відкриття світу після перезапуску без ненавмисного оновлення формату.
+- Продуктивність за зіставного навантаження.
 
-## Credits
+## Автори й ліцензія
 
-**1.21.1 port and distribution:** Noxar. **Upstream engine:** [Soulshale](https://github.com/hthoene/soulshale), distributed upstream under [Apache-2.0](https://github.com/hthoene/soulshale/blob/main/LICENSE). Release artifacts will retain applicable upstream notices.
+**Порт на 1.21.1 і випуск збірок:** Noxar. **Початкове ядро:** [Soulshale](https://github.com/hthoene/soulshale), ліцензія [Apache-2.0](https://github.com/hthoene/soulshale/blob/main/LICENSE). У випуску буде збережено відповідні повідомлення початкового проєкту.
 
-An unofficial project. Not affiliated with or endorsed by Mojang or Microsoft.
+Неофіційний проєкт. Не пов’язаний із Mojang чи Microsoft і не схвалений ними.
