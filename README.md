@@ -2,7 +2,7 @@
 
 # Shalebloom
 
-[English](../main) · **Русский** · [Українська](../uk)
+[English](https://github.com/FmailX/shalebloom) · **Русский** · [Українська](https://github.com/FmailX/shalebloom/tree/uk)
 
 **Нативное серверное ядро на Rust для Minecraft: Java Edition 1.21.1.**
 
@@ -22,7 +22,7 @@ Shalebloom переносит [Soulshale](https://github.com/hthoene/soulshale) 
 
 ## Загрузки
 
-Проверенные сборки и контрольные суммы появятся в разделе [Releases](../../releases). Пока ничего не опубликовано.
+Проверенные сборки и контрольные суммы появятся в разделе [Releases](https://github.com/FmailX/shalebloom/releases). Пока ничего не опубликовано.
 
 ## Что проверяем
 
