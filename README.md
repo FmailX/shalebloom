@@ -1,36 +1,38 @@
-<p align="center"><img src="./banner.svg" width="100%" alt="Shalebloom — native Rust server port for Java Edition 1.21.1"></p>
+<p align="center"><img src="./banner.svg" width="100%" alt="Shalebloom: серверное ядро на Rust для Java Edition 1.21.1"></p>
 
 # Shalebloom
 
-**A native Rust server port for Minecraft: Java Edition 1.21.1.**
+[English](../main) · **Русский** · [Українська](../uk)
 
-Shalebloom adapts [Soulshale](https://github.com/hthoene/soulshale) to run **1.21.1 natively**. The target is a standalone Linux server with a familiar `java -jar` entry point, not a newer server that merely accepts older clients.
+**Нативное серверное ядро на Rust для Minecraft: Java Edition 1.21.1.**
+
+Shalebloom переносит [Soulshale](https://github.com/hthoene/soulshale) на 1.21.1. Цель проекта — самостоятельный сервер для Linux с запуском через `java -jar`, а не сервер более новой версии, который лишь принимает старые клиенты.
 
 > [!NOTE]
-> **In development.** There is no downloadable build yet. Do not use this repository on a production server or point an experimental build at an original world.
+> **В разработке.** Сборки для загрузки пока нет. Не запускайте экспериментальные сборки на рабочем сервере или на оригинале мира.
 
-## At a glance
+## Кратко о проекте
 
-| | Target |
+| Параметр | Цель |
 | :--- | :--- |
-| Game version | Minecraft: Java Edition **1.21.1** |
-| Engine | Native **Rust** |
-| Distribution | Linux `server.jar` launcher |
-| Release status | Pre-release validation pending |
+| Версия игры | Minecraft: Java Edition **1.21.1** |
+| Ядро | Нативная реализация на **Rust** |
+| Формат поставки | `server.jar` для запуска на Linux |
+| Статус | Проверки перед релизом ещё не завершены |
 
-## Downloads
+## Загрузки
 
-Verified server builds and their checksums will appear under [Releases](../../releases). No artifacts have been published.
+Проверенные сборки и контрольные суммы появятся в разделе [Releases](../../releases). Пока ничего не опубликовано.
 
-## What gets validated
+## Что проверяем
 
-- The packaged server starts through `java -jar`.
-- A 1.21.1 client can join and play in a test world.
-- Worlds survive a save and restart without an unintended format upgrade.
-- Performance claims are measured against an equivalent workload, not inferred from the implementation language.
+- Запуск сервера через `java -jar`.
+- Подключение клиента 1.21.1 и игру в тестовом мире.
+- Сохранение и повторное открытие мира после перезапуска без непреднамеренного обновления формата.
+- Производительность на сопоставимой нагрузке.
 
-## Credits
+## Авторы и лицензия
 
-**1.21.1 port and distribution:** Noxar. **Upstream engine:** [Soulshale](https://github.com/hthoene/soulshale), distributed upstream under [Apache-2.0](https://github.com/hthoene/soulshale/blob/main/LICENSE). Release artifacts will retain applicable upstream notices.
+**Порт на 1.21.1 и выпуск сборок:** Noxar. **Исходное ядро:** [Soulshale](https://github.com/hthoene/soulshale), лицензия [Apache-2.0](https://github.com/hthoene/soulshale/blob/main/LICENSE). В релизе сохраняются применимые уведомления исходного проекта.
 
-An unofficial project. Not affiliated with or endorsed by Mojang or Microsoft.
+Неофициальный проект. Не связан с Mojang или Microsoft и не одобрен ими.
