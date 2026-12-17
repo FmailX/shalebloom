@@ -1,13 +1,14 @@
 <p align="center"><img src="./banner.svg" width="100%" alt="Shalebloom — native Rust server port for Java Edition 1.21.1"></p>
 
-# Shalebloom
+<h1 align="center">Shalebloom</h1>
+<p align="center"><strong>Native Rust server port for Minecraft: Java Edition 1.21.1</strong></p>
+<p align="center"><code>RUST</code> · <code>JAVA EDITION 1.21.1</code> · <code>LINUX TARGET</code></p>
+<p align="center">English · <a href="https://github.com/FmailX/shalebloom/tree/ru">Русский</a> · <a href="https://github.com/FmailX/shalebloom/tree/uk">Українська</a></p>
 
-**A native Rust server port for Minecraft: Java Edition 1.21.1.**
-
-Shalebloom adapts [Soulshale](https://github.com/hthoene/soulshale) to run **1.21.1 natively**. The target is a standalone Linux server with a familiar `java -jar` entry point, not a newer server that merely accepts older clients.
+Shalebloom adapts [Soulshale](https://github.com/hthoene/soulshale) to run **1.21.1 natively**. The target is a Linux server with a familiar `java -jar` entry point, not a newer server that merely accepts older clients.
 
 > [!NOTE]
-> **In development.** There is no downloadable build yet. Do not use this repository on a production server or point an experimental build at an original world.
+> **In development.** There is no downloadable build yet. Test builds are not for production servers or original worlds.
 
 ## At a glance
 
@@ -20,17 +21,23 @@ Shalebloom adapts [Soulshale](https://github.com/hthoene/soulshale) to run **1.2
 
 ## Downloads
 
-Verified server builds and their checksums will appear under [Releases](../../releases). No artifacts have been published.
+Verified builds and SHA-256 checksums will appear under [Releases](../../releases). No artifacts have been published.
 
 ## What gets validated
 
 - The packaged server starts through `java -jar`.
 - A 1.21.1 client can join and play in a test world.
-- Worlds survive a save and restart without an unintended format upgrade.
-- Performance claims are measured against an equivalent workload, not inferred from the implementation language.
+- The world survives a save and restart without an unintended format upgrade.
+
+## Performance
+
+Comparison with Paper 1.21.1 is planned after the first verified Shalebloom build. There are no benchmark results yet.
+
+Tests will use the same hardware, world copies, view and simulation distances, and scripted player workload. We'll run each scenario multiple times and report median and p95 tick time (MSPT), peak process memory (RSS), and CPU usage. World generation and play in pre-generated chunks will be measured separately, with exact builds and settings recorded alongside the results.
 
 ## Credits
 
-**1.21.1 port and distribution:** Noxar. **Upstream engine:** [Soulshale](https://github.com/hthoene/soulshale), distributed upstream under [Apache-2.0](https://github.com/hthoene/soulshale/blob/main/LICENSE). Release artifacts will retain applicable upstream notices.
+**1.21.1 port and distribution:** Noxar.  
+**Upstream engine:** [Soulshale](https://github.com/hthoene/soulshale), distributed upstream under [Apache-2.0](https://github.com/hthoene/soulshale/blob/main/LICENSE). Release artifacts will retain applicable upstream notices.
 
 An unofficial project. Not affiliated with or endorsed by Mojang or Microsoft.
