@@ -11,7 +11,17 @@
 <p align="center"><a href="https://github.com/FmailX/shalebloom/issues/new/choose"><strong>Report a bug</strong></a> · <a href="https://github.com/FmailX/shalebloom/issues">Browse issues</a> · <a href="https://github.com/FmailX/shalebloom/releases">Releases</a></p>
 <p align="center"><a href="https://boosty.to/fmalix/donate">Support development</a> · <a href="https://discord.com/users/571002723294773261">Contact on Discord</a></p>
 
-Shalebloom adapts [Soulshale](https://github.com/hthoene/soulshale) to run **1.21.1 natively**. The target is a Linux server with a familiar `java -jar` entry point, not a newer server that merely accepts older clients.
+## What is Shalebloom?
+
+Shalebloom is a standalone server for hosting multiplayer worlds in **Minecraft: Java Edition 1.21.1 on Linux (x86-64)**. It adapts [Soulshale](https://github.com/hthoene/soulshale) to run 1.21.1 natively, not just to let older clients connect. This repository is where you can follow development, report issues and download verified builds once they are released.
+
+The **server engine** accepts connections, runs the world one tick at a time, generates chunks and saves world data. Shalebloom compiles that engine from Rust into a native Linux executable. The `server.jar` packages it with a Java launcher, so the startup command is still `java -jar server.jar`. Java Edition is the game edition, not the language of the engine.
+
+### Why Rust?
+
+- **Memory control.** The Rust engine manages memory through [ownership](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html), without relying on a garbage collector.
+- **Room to optimize.** Native code and control over data layout let us tune memory use, chunk loading and tick time. Lower RAM usage and more consistent ticks are goals, not measured advantages over Paper.
+- **Compatibility is separate.** A JAR launcher does not make Shalebloom a drop-in replacement for Paper or Spigot. World migration and Java plugin compatibility are tested separately and are not guaranteed.
 
 > [!NOTE]
 > **In development.** No builds have been published for download. Test builds are not for production servers or original worlds.
