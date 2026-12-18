@@ -1,6 +1,6 @@
 <p align="center"><img src="./banner.svg" width="100%" alt="Shalebloom: серверне ядро на Rust для Java Edition 1.21.1"></p>
 
-**Готовність JAR · 83%**　🟩🟩🟩🟩🟩⬜　**5 із 6 етапів**
+<p align="center"><strong>Готовність JAR</strong><br><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg" width="520" alt="Готовність JAR"></p>
 
 <sub>Рахуємо перевірені етапи, а не обсяг коду. Зараз триває фінальна перевірка збірки.</sub>
 
