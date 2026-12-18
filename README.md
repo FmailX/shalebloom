@@ -1,4 +1,4 @@
-<p align="center"><img src="./banner.svg" width="100%" alt="Shalebloom: серверне ядро на Rust для Java Edition 1.21.1"></p>
+<p align="center"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/banner.svg" width="100%" alt="Shalebloom: серверне ядро на Rust для Java Edition 1.21.1"></p>
 
 <p align="center"><strong>Готовність JAR</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg" width="520" alt="Готовність JAR"></a></p>
 
@@ -8,6 +8,7 @@
 <p align="center"><strong>Нативне серверне ядро на Rust для Minecraft: Java Edition 1.21.1</strong></p>
 <p align="center"><code>RUST</code> · <code>JAVA EDITION 1.21.1</code> · <code>LINUX</code></p>
 <p align="center"><a href="https://github.com/FmailX/shalebloom">English</a> · <a href="https://github.com/FmailX/shalebloom/tree/ru">Русский</a> · Українська</p>
+<p align="center"><a href="https://github.com/FmailX/shalebloom/issues/new/choose"><strong>Повідомити про помилку</strong></a> · <a href="https://github.com/FmailX/shalebloom/issues">Обговорення в Issues</a> · <a href="https://github.com/FmailX/shalebloom/releases">Випуски</a></p>
 
 Shalebloom переносить [Soulshale](https://github.com/hthoene/soulshale) на 1.21.1. Мета проєкту — самостійний сервер для Linux із запуском через `java -jar`, а не сервер новішої версії, що лише приймає старі клієнти.
 
@@ -38,9 +39,13 @@ Shalebloom переносить [Soulshale](https://github.com/hthoene/soulshale
 
 Тести проведемо на тому самому обладнанні, на копіях одного світу, з однаковою відстанню промальовування й симуляції та однаковими сценаріями навантаження від гравців. Кожен сценарій повторимо кілька разів і наведемо медіану та 95-й перцентиль тривалості тіку (MSPT), піковий обсяг оперативної пам’яті процесу (RSS) та завантаження процесора. Генерацію світу й гру в заздалегідь згенерованих чанках виміряємо окремо. Разом із результатами наведемо точні версії збірок і налаштування.
 
+## Зворотний зв’язок
+
+Для відтворюваних помилок скористайтеся формою. Ідеї та запитання також можна залишати в Issues, а уточнення до наявного звернення краще додавати в його коментарях. Можна писати англійською, російською або українською.
+
 ## Автори й ліцензія
 
-**Порт на 1.21.1 і випуск збірок:** Noxar.  
+**Порт на 1.21.1 і випуск збірок:** [Noxar (@FmailX)](https://github.com/FmailX).  
 **Початкове ядро:** [Soulshale](https://github.com/hthoene/soulshale), ліцензія [Apache-2.0](https://github.com/hthoene/soulshale/blob/main/LICENSE). У випуску буде збережено відповідні повідомлення початкового проєкту.
 
 Неофіційний проєкт. Не пов’язаний із Mojang чи Microsoft і не схвалений ними.
