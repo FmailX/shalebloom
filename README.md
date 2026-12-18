@@ -1,4 +1,4 @@
-<p align="center"><img src="./banner.svg" width="100%" alt="Shalebloom — native Rust server port for Java Edition 1.21.1"></p>
+<p align="center"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/banner.svg" width="100%" alt="Shalebloom — native Rust server port for Java Edition 1.21.1"></p>
 
 <p align="center"><strong>JAR readiness</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg" width="520" alt="JAR readiness"></a></p>
 
@@ -8,6 +8,7 @@
 <p align="center"><strong>Native Rust server port for Minecraft: Java Edition 1.21.1</strong></p>
 <p align="center"><code>RUST</code> · <code>JAVA EDITION 1.21.1</code> · <code>LINUX TARGET</code></p>
 <p align="center">English · <a href="https://github.com/FmailX/shalebloom/tree/ru">Русский</a> · <a href="https://github.com/FmailX/shalebloom/tree/uk">Українська</a></p>
+<p align="center"><a href="https://github.com/FmailX/shalebloom/issues/new/choose"><strong>Report a bug</strong></a> · <a href="https://github.com/FmailX/shalebloom/issues">Browse issues</a> · <a href="https://github.com/FmailX/shalebloom/releases">Releases</a></p>
 
 Shalebloom adapts [Soulshale](https://github.com/hthoene/soulshale) to run **1.21.1 natively**. The target is a Linux server with a familiar `java -jar` entry point, not a newer server that merely accepts older clients.
 
@@ -38,6 +39,10 @@ Verified builds and SHA-256 checksums will appear under [Releases](https://githu
 Comparison with Paper 1.21.1 is planned. There are no benchmark results yet.
 
 Tests will use the same hardware, world copies, view and simulation distances, and scripted player workload. We'll run each scenario multiple times and report median and p95 tick time (MSPT), peak process memory (RSS), and CPU usage. World generation and play in pre-generated chunks will be measured separately, with exact builds and settings recorded alongside the results.
+
+## Feedback
+
+Use the bug report form for reproducible problems. Ideas and questions are welcome in Issues; keep related follow-ups in the same thread. Please write in English, Russian or Ukrainian.
 
 ## Credits
 
