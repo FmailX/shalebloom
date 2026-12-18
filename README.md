@@ -64,7 +64,7 @@ Linux x86-64, Minecraft 1.21.1, один клиент, без серверных
 ## Авторы и лицензия
 
 **Порт на 1.21.1 и выпуск сборок:** [Noxar (@FmailX)](https://github.com/FmailX).  
-**Исходное ядро:** [Soulshale](https://github.com/hthoene/soulshale), лицензия [Apache-2.0](https://github.com/hthoene/soulshale/blob/main/LICENSE). В релизе сохраняются применимые уведомления исходного проекта.
+**Исходное ядро:** [Soulshale](https://github.com/hthoene/soulshale) ([официальный сайт](https://soulshale.org/)), лицензия [Apache-2.0](https://github.com/hthoene/soulshale/blob/main/LICENSE). В релизе сохраняются применимые уведомления исходного проекта.
 
 [Условия распространения JAR](https://github.com/FmailX/shalebloom/blob/main/LICENSE-SHALEBLOOM.md)
 
