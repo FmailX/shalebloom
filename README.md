@@ -70,3 +70,6 @@ Use the bug report form for reproducible problems. Ideas and questions are welco
 [Shalebloom JAR terms](https://github.com/FmailX/shalebloom/blob/main/LICENSE-SHALEBLOOM.md)
 
 An unofficial project. Not affiliated with or endorsed by Mojang or Microsoft.
+
+
+<sub>AI tools assisted in the development of Shalebloom.</sub>
