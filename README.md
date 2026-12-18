@@ -1,19 +1,18 @@
 <p align="center"><img src="./banner.svg" width="100%" alt="Shalebloom: серверне ядро на Rust для Java Edition 1.21.1"></p>
 
-<p align="center"><strong>Готовність JAR</strong><br><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-<p align="center"><strong>Готовність JAR</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg" width="520" alt="Готовність JAR"></a></p>
+<p align="center"><strong>Готовність JAR</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg" width="520" alt="Готовність JAR"></a></p>
 
 <sub>Рахуємо перевірені етапи, а не обсяг коду. Зараз триває фінальна перевірка збірки.</sub>
 
-# Shalebloom
-
-[English](https://github.com/FmailX/shalebloom) · [Русский](https://github.com/FmailX/shalebloom/tree/ru) · **Українська**
-
-**Нативне серверне ядро на Rust для Minecraft: Java Edition 1.21.1.**
+<h1 align="center">Shalebloom</h1>
+<p align="center"><strong>Нативне серверне ядро на Rust для Minecraft: Java Edition 1.21.1</strong></p>
+<p align="center"><code>RUST</code> · <code>JAVA EDITION 1.21.1</code> · <code>LINUX</code></p>
+<p align="center"><a href="https://github.com/FmailX/shalebloom">English</a> · <a href="https://github.com/FmailX/shalebloom/tree/ru">Русский</a> · Українська</p>
 
 Shalebloom переносить [Soulshale](https://github.com/hthoene/soulshale) на 1.21.1. Мета проєкту — самостійний сервер для Linux із запуском через `java -jar`, а не сервер новішої версії, що лише приймає старі клієнти.
 
 > [!NOTE]
-> **У розробці.** Збірки для завантаження ще немає. Не запускайте експериментальні збірки на робочому сервері чи на оригіналі світу.
+> **У розробці.** Збірки для завантаження ще не опубліковано. Не запускайте експериментальні збірки на робочому сервері чи на оригіналі світу.
 
 ## Коротко про проєкт
 
@@ -26,17 +25,22 @@ Shalebloom переносить [Soulshale](https://github.com/hthoene/soulshale
 
 ## Завантаження
 
-Перевірені збірки та контрольні суми з’являться в розділі [Releases](https://github.com/FmailX/shalebloom/releases). Поки нічого не опубліковано.
+Перевірені збірки та контрольні суми SHA-256 з’являться в розділі [Releases](https://github.com/FmailX/shalebloom/releases). Поки нічого не опубліковано.
 
 ## Що перевіряємо
 
 - Запуск сервера через `java -jar`.
 - Підключення клієнта 1.21.1 і гру в тестовому світі.
 - Збереження й повторне відкриття світу після перезапуску без ненавмисного оновлення формату.
-- Продуктивність за зіставного навантаження.
+## Продуктивність
+
+Плануємо порівняння з Paper 1.21.1. Результатів вимірювань поки немає.
+
+Тести проведемо на тому самому обладнанні, на копіях одного світу, з однаковою відстанню промальовування й симуляції та однаковими сценаріями навантаження від гравців. Кожен сценарій повторимо кілька разів і наведемо медіану та 95-й перцентиль тривалості тіку (MSPT), піковий обсяг оперативної пам’яті процесу (RSS) та завантаження процесора. Генерацію світу й гру в заздалегідь згенерованих чанках виміряємо окремо. Разом із результатами наведемо точні версії збірок і налаштування.
 
 ## Автори й ліцензія
 
-**Порт на 1.21.1 і випуск збірок:** Noxar. **Початкове ядро:** [Soulshale](https://github.com/hthoene/soulshale), ліцензія [Apache-2.0](https://github.com/hthoene/soulshale/blob/main/LICENSE). У випуску буде збережено відповідні повідомлення початкового проєкту.
+**Порт на 1.21.1 і випуск збірок:** Noxar.  
+**Початкове ядро:** [Soulshale](https://github.com/hthoene/soulshale), ліцензія [Apache-2.0](https://github.com/hthoene/soulshale/blob/main/LICENSE). У випуску буде збережено відповідні повідомлення початкового проєкту.
 
 Неофіційний проєкт. Не пов’язаний із Mojang чи Microsoft і не схвалений ними.
