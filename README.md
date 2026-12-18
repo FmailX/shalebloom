@@ -69,3 +69,6 @@ Linux x86-64, Minecraft 1.21.1, один клиент, без серверных
 [Условия распространения JAR](https://github.com/FmailX/shalebloom/blob/main/LICENSE-SHALEBLOOM.md)
 
 Неофициальный проект. Не связан с Mojang или Microsoft и не одобрен ими.
+
+
+<sub>При разработке Shalebloom использовались инструменты ИИ.</sub>
