@@ -1,5 +1,9 @@
 <p align="center"><img src="./banner.svg" width="100%" alt="Shalebloom — native Rust server port for Java Edition 1.21.1"></p>
 
+**JAR readiness · 83%**　🟩🟩🟩🟩🟩⬜　**5 of 6 milestones**
+
+<sub>This tracks verified milestones, not lines of code. The build is in final validation.</sub>
+
 <h1 align="center">Shalebloom</h1>
 <p align="center"><strong>Native Rust server port for Minecraft: Java Edition 1.21.1</strong></p>
 <p align="center"><code>RUST</code> · <code>JAVA EDITION 1.21.1</code> · <code>LINUX TARGET</code></p>
