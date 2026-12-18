@@ -65,7 +65,7 @@ Use the bug report form for reproducible problems. Ideas and questions are welco
 ## Credits
 
 **1.21.1 port and distribution:** [Noxar (@FmailX)](https://github.com/FmailX).  
-**Upstream engine:** [Soulshale](https://github.com/hthoene/soulshale) ([official website](https://soulshale.org/)), distributed upstream under [Apache-2.0](https://github.com/hthoene/soulshale/blob/main/LICENSE). Release artifacts will retain applicable upstream notices.
+**Upstream engine:** [Soulshale](https://github.com/hthoene/soulshale) ([official website](https://soulshale.org/) · [Soulshale Discord](https://discord.gg/UMjK2jKj2J)), distributed upstream under [Apache-2.0](https://github.com/hthoene/soulshale/blob/main/LICENSE). Release artifacts will retain applicable upstream notices.
 
 [Shalebloom JAR terms](https://github.com/FmailX/shalebloom/blob/main/LICENSE-SHALEBLOOM.md)
 
