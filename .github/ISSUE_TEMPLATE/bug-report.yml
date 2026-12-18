@@ -1,0 +1,45 @@
+name: Bug report · Ошибка · Помилка
+description: Report a reproducible Shalebloom bug (EN / RU / UK).
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before submitting, search for an existing report. Use a disposable world or a copy.
+        Перед отправкой поищите похожий отчёт. Проверяйте на тестовом мире или копии.
+        Перед надсиланням пошукайте схожий звіт. Перевіряйте на тестовому світі або копії.
+  - type: input
+    id: version
+    attributes:
+      label: Shalebloom build / Сборка / Збірка
+      description: Exact build, tag or SHA-256 / Точная версия, тег или SHA-256 / Точна версія, тег або SHA-256
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment / Среда / Середовище
+      description: OS, CPU architecture, Java and Minecraft client versions, proxy and plugin layer if used.
+      placeholder: Linux x86-64, Java 21, Minecraft 1.21.1
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Шаги воспроизведения / Кроки відтворення
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual result / Ожидание и результат / Очікування й результат
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs / Логи / Журнали
+      description: Remove tokens, passwords, private IPs and player details. Удалите секреты и личные данные. Видаліть секрети й особисті дані.
+      render: text
