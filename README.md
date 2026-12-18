@@ -46,9 +46,17 @@ Verified builds and SHA-256 checksums will appear under [Releases](https://githu
 
 ## Performance
 
-Comparison with Paper 1.21.1 is planned. There are no benchmark results yet.
+Linux x86-64, Minecraft 1.21.1, one client, no server plugins. Median of three runs per engine.
 
-Tests will use the same hardware, world copies, view and simulation distances, and scripted player workload. We'll run each scenario multiple times and report median and p95 tick time (MSPT), peak process memory (RSS), and CPU usage. World generation and play in pre-generated chunks will be measured separately, with exact builds and settings recorded alongside the results.
+| Engine | Playable | Steady memory (PSS) |
+| :--- | ---: | ---: |
+| **Shalebloom Preview 6** | 3.75 s | 221.2 MiB |
+| Paper 1.21.1 (133) | 20.41 s | 943.8 MiB |
+| Spigot 1.21.1 (4344) | 19.92 s | 697.5 MiB |
+
+Preview 6 was ready sooner and used less memory in this test. Shalebloom’s steady P95 tick time was higher than both alternatives: **21.1 ms**, versus **7.8 ms** on Paper and **7.6 ms** on Spigot.
+
+[Full benchmark, individual runs and methodology](https://github.com/FmailX/shalebloom/blob/main/BENCHMARKS.md)
 
 ## Feedback
 
