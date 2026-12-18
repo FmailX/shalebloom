@@ -6,10 +6,9 @@
 
 <h1 align="center">Shalebloom</h1>
 <p align="center"><strong>Native Rust server port for Minecraft: Java Edition 1.21.1</strong></p>
-<p align="center"><code>RUST</code> · <code>JAVA EDITION 1.21.1</code> · <code>LINUX TARGET</code></p>
+<p align="center"><a name="shalebloom-project-tech"><img alt="Rust" src="https://img.shields.io/badge/Rust-46566B?style=flat&amp;logo=rust&amp;logoColor=white">&nbsp; <img alt="Minecraft 1.21.1" src="https://img.shields.io/badge/Minecraft%201.21.1-286B56?style=flat">&nbsp; <img alt="Linux x86-64" src="https://img.shields.io/badge/Linux%20x86--64-46566B?style=flat&amp;logo=linux&amp;logoColor=white"></a></p>
 <p align="center">English · <a href="https://github.com/FmailX/shalebloom/tree/ru">Русский</a> · <a href="https://github.com/FmailX/shalebloom/tree/uk">Українська</a></p>
-<p align="center"><a href="https://github.com/FmailX/shalebloom/issues/new/choose"><strong>Report a bug</strong></a> · <a href="https://github.com/FmailX/shalebloom/issues">Browse issues</a> · <a href="https://github.com/FmailX/shalebloom/releases">Releases</a></p>
-<p align="center"><a href="https://boosty.to/fmalix/donate">Support development</a> · <a href="https://discord.com/users/571002723294773261">Contact on Discord</a></p>
+<p align="center"><a href="https://github.com/FmailX/shalebloom/issues/new/choose"><img alt="Report a bug" src="https://img.shields.io/badge/Report%20a%20bug-8E4B66?style=for-the-badge"></a>&nbsp; <a href="https://github.com/FmailX/shalebloom/issues"><img alt="Browse issues" src="https://img.shields.io/badge/Browse%20issues-344B61?style=for-the-badge&amp;logo=github&amp;logoColor=white"></a>&nbsp; <a href="https://github.com/FmailX/shalebloom/releases"><img alt="Releases" src="https://img.shields.io/badge/Releases-24685E?style=for-the-badge"></a>&nbsp; <a href="https://boosty.to/fmalix/donate"><img alt="Support on Boosty" src="https://img.shields.io/badge/Support%20on%20Boosty-A9572B?style=for-the-badge&amp;logo=boosty&amp;logoColor=white"></a>&nbsp; <a href="https://discord.com/users/571002723294773261"><img alt="Contact on Discord" src="https://img.shields.io/badge/Contact%20on%20Discord-505DC1?style=for-the-badge&amp;logo=discord&amp;logoColor=white"></a></p>
 
 ## What is Shalebloom?
 
