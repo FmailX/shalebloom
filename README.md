@@ -1,5 +1,9 @@
 <p align="center"><img src="./banner.svg" width="100%" alt="Shalebloom: серверное ядро на Rust для Java Edition 1.21.1"></p>
 
+**Готовность JAR · 83%**　🟩🟩🟩🟩🟩⬜　**5 из 6 этапов**
+
+<sub>Считаем проверенные этапы, а не объём кода. Сейчас идёт финальная проверка сборки.</sub>
+
 # Shalebloom
 
 [English](https://github.com/FmailX/shalebloom) · **Русский** · [Українська](https://github.com/FmailX/shalebloom/tree/uk)
