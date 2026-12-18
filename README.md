@@ -46,7 +46,7 @@ Use the bug report form for reproducible problems. Ideas and questions are welco
 
 ## Credits
 
-**1.21.1 port and distribution:** Noxar.  
+**1.21.1 port and distribution:** [Noxar (@FmailX)](https://github.com/FmailX).  
 **Upstream engine:** [Soulshale](https://github.com/hthoene/soulshale), distributed upstream under [Apache-2.0](https://github.com/hthoene/soulshale/blob/main/LICENSE). Release artifacts will retain applicable upstream notices.
 
 An unofficial project. Not affiliated with or endorsed by Mojang or Microsoft.
