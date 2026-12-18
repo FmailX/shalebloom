@@ -9,6 +9,7 @@
 <p align="center"><code>RUST</code> · <code>JAVA EDITION 1.21.1</code> · <code>LINUX TARGET</code></p>
 <p align="center">English · <a href="https://github.com/FmailX/shalebloom/tree/ru">Русский</a> · <a href="https://github.com/FmailX/shalebloom/tree/uk">Українська</a></p>
 <p align="center"><a href="https://github.com/FmailX/shalebloom/issues/new/choose"><strong>Report a bug</strong></a> · <a href="https://github.com/FmailX/shalebloom/issues">Browse issues</a> · <a href="https://github.com/FmailX/shalebloom/releases">Releases</a></p>
+<p align="center"><a href="https://boosty.to/fmalix/donate">Support development</a> · <a href="https://discord.com/users/571002723294773261">Contact on Discord</a></p>
 
 Shalebloom adapts [Soulshale](https://github.com/hthoene/soulshale) to run **1.21.1 natively**. The target is a Linux server with a familiar `java -jar` entry point, not a newer server that merely accepts older clients.
 
@@ -48,5 +49,7 @@ Use the bug report form for reproducible problems. Ideas and questions are welco
 
 **1.21.1 port and distribution:** [Noxar (@FmailX)](https://github.com/FmailX).  
 **Upstream engine:** [Soulshale](https://github.com/hthoene/soulshale), distributed upstream under [Apache-2.0](https://github.com/hthoene/soulshale/blob/main/LICENSE). Release artifacts will retain applicable upstream notices.
+
+[Shalebloom JAR terms](https://github.com/FmailX/shalebloom/blob/main/LICENSE-SHALEBLOOM.md)
 
 An unofficial project. Not affiliated with or endorsed by Mojang or Microsoft.
