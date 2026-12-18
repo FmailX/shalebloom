@@ -1,6 +1,6 @@
 <p align="center"><img src="./banner.svg" width="100%" alt="Shalebloom — native Rust server port for Java Edition 1.21.1"></p>
 
-<p align="center"><strong>JAR readiness</strong><br><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-<p align="center"><strong>JAR readiness</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg" width="520" alt="JAR readiness"></a></p>
+<p align="center"><strong>JAR readiness</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg" width="520" alt="JAR readiness"></a></p>
 
 <sub>This tracks verified milestones, not lines of code. The build is in final validation.</sub>
 
@@ -12,7 +12,7 @@
 Shalebloom adapts [Soulshale](https://github.com/hthoene/soulshale) to run **1.21.1 natively**. The target is a Linux server with a familiar `java -jar` entry point, not a newer server that merely accepts older clients.
 
 > [!NOTE]
-> **In development.** There is no downloadable build yet. Test builds are not for production servers or original worlds.
+> **In development.** No builds have been published for download. Test builds are not for production servers or original worlds.
 
 ## At a glance
 
@@ -25,7 +25,7 @@ Shalebloom adapts [Soulshale](https://github.com/hthoene/soulshale) to run **1.2
 
 ## Downloads
 
-Verified builds and SHA-256 checksums will appear under [Releases](../../releases). No artifacts have been published.
+Verified builds and SHA-256 checksums will appear under [Releases](https://github.com/FmailX/shalebloom/releases). No artifacts have been published.
 
 ## What gets validated
 
@@ -35,7 +35,7 @@ Verified builds and SHA-256 checksums will appear under [Releases](../../release
 
 ## Performance
 
-Comparison with Paper 1.21.1 is planned after the first verified Shalebloom build. There are no benchmark results yet.
+Comparison with Paper 1.21.1 is planned. There are no benchmark results yet.
 
 Tests will use the same hardware, world copies, view and simulation distances, and scripted player workload. We'll run each scenario multiple times and report median and p95 tick time (MSPT), peak process memory (RSS), and CPU usage. World generation and play in pre-generated chunks will be measured separately, with exact builds and settings recorded alongside the results.
 
