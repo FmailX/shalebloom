@@ -9,6 +9,7 @@
 <p align="center"><code>RUST</code> · <code>JAVA EDITION 1.21.1</code> · <code>LINUX</code></p>
 <p align="center"><a href="https://github.com/FmailX/shalebloom">English</a> · <a href="https://github.com/FmailX/shalebloom/tree/ru">Русский</a> · Українська</p>
 <p align="center"><a href="https://github.com/FmailX/shalebloom/issues/new/choose"><strong>Повідомити про помилку</strong></a> · <a href="https://github.com/FmailX/shalebloom/issues">Обговорення в Issues</a> · <a href="https://github.com/FmailX/shalebloom/releases">Випуски</a></p>
+<p align="center"><a href="https://boosty.to/fmalix/donate">Підтримати розробку</a> · <a href="https://discord.com/users/571002723294773261">Зв’язатися в Discord</a></p>
 
 Shalebloom переносить [Soulshale](https://github.com/hthoene/soulshale) на 1.21.1. Мета проєкту — самостійний сервер для Linux із запуском через `java -jar`, а не сервер новішої версії, що лише приймає старі клієнти.
 
@@ -47,5 +48,7 @@ Shalebloom переносить [Soulshale](https://github.com/hthoene/soulshale
 
 **Порт на 1.21.1 і випуск збірок:** [Noxar (@FmailX)](https://github.com/FmailX).  
 **Початкове ядро:** [Soulshale](https://github.com/hthoene/soulshale), ліцензія [Apache-2.0](https://github.com/hthoene/soulshale/blob/main/LICENSE). У випуску буде збережено відповідні повідомлення початкового проєкту.
+
+[Умови поширення JAR](https://github.com/FmailX/shalebloom/blob/main/LICENSE-SHALEBLOOM.md)
 
 Неофіційний проєкт. Не пов’язаний із Mojang чи Microsoft і не схвалений ними.
