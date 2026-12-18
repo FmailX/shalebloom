@@ -1,6 +1,6 @@
 <p align="center"><img src="./banner.svg" width="100%" alt="Shalebloom — native Rust server port for Java Edition 1.21.1"></p>
 
-**JAR readiness · 83%**　🟩🟩🟩🟩🟩⬜　**5 of 6 milestones**
+<p align="center"><strong>JAR readiness</strong><br><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg" width="520" alt="JAR readiness"></p>width="520" alt="JAR readiness"></p>
 
 <sub>This tracks verified milestones, not lines of code. The build is in final validation.</sub>
 
