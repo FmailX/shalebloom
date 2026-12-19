@@ -1,6 +1,6 @@
 <p align="center"><a name="shalebloom-banner"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/banner.svg" width="100%" alt="Shalebloom: серверное ядро на Rust для Java Edition 1.21.1"></a></p>
 
-<p align="center"><strong>Готовность JAR</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/05f33fc885718f54969c1767e7f0771a64a7e76a/jar-progress.svg" width="520" alt="Готовность JAR"></a></p>
+<p align="center"><strong>Готовность JAR</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/893c010216654def4cb883698208cf9397a403b9/jar-progress.svg" width="520" alt="Готовность JAR"></a></p>
 
 <sub>Считаем проверенные этапы, а не объём кода. Сейчас идёт финальная проверка сборки.</sub>
 
