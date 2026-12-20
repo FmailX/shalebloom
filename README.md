@@ -1,8 +1,8 @@
 <p align="center"><a name="shalebloom-banner"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/banner.svg" width="100%" alt="Shalebloom — native Rust server port for Java Edition 1.21.1"></a></p>
 
-<p align="center"><strong>JAR readiness</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/893c010216654def4cb883698208cf9397a403b9/jar-progress.svg" width="520" alt="JAR readiness"></a></p>
+<p align="center"><strong>JAR readiness</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg?status=beta73" width="520" alt="JAR readiness"></a></p>
 
-<sub>This tracks verified milestones, not lines of code. The build is in final validation.</sub>
+<sub>Linux Beta .73: candidate packaged and smoke-tested. Load testing and publication clearance are still pending. This percentage is an engineering estimate.</sub>
 
 <h1 align="center">Shalebloom</h1>
 <p align="center"><strong>Native Rust server port for Minecraft: Java Edition 1.21.1</strong></p>
