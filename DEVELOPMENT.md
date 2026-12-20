@@ -17,3 +17,7 @@ A clean launch fetched the required official server files. In a separate fixture
 ![First-launch log, test-client connection, and chest persistence after restart](development-test-beta73.png)
 
 These checks cover the scenarios shown, not every game mechanic or plugin. See the [benchmark methodology](BENCHMARKS.md) for what the performance runs measured.
+
+## Upstream attribution
+
+Shalebloom ports [Soulshale](https://github.com/hthoene/soulshale) by [Hannes Thöne (@hthoene)](https://github.com/hthoene) and its [contributors](https://github.com/hthoene/soulshale/graphs/contributors). See the [official site](https://soulshale.org/) and the pinned upstream [LICENSE](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/LICENSE) and [NOTICE](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/NOTICE).
