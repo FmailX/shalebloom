@@ -1,47 +1,47 @@
-# Shalebloom performance benchmark
+# Shalebloom .73: startup and memory
 
 English · [Русский](BENCHMARKS.ru.md) · [Українська](BENCHMARKS.uk.md)
 
-**Scope: Minecraft: Java Edition 1.21.1, Linux x86-64, one client, no server plugins.** This compares the specified builds in a small repeatable scenario. It does not measure large multiplayer servers, mod/plugin overhead, or Windows performance.
+**Experimental Linux Beta candidate · Minecraft: Java Edition 1.21.1 · tested December 20, 2026.**
 
-| Engine | Playable (s) | Steady PSS (MiB) | Fill peak PSS (MiB) | Steady P50 (ms/tick) | Steady P95 (ms/tick) | Fill response P50 (ms) | Fill-window P95 (ms/tick) | Fill CPU (CPU-s) |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Shalebloom Preview 6 | 3.75 | 221.2 | 222.9 | 1.6 | 21.1 | 46.5 | 30.5 | 0.6 |
-| Paper 1.21.1 build 133 | 20.41 | 943.8 | 951.3 | 3.2 | 7.8 | 59.0 | 27.3 | 2.5 |
-| Spigot 1.21.1 (4344) | 19.92 | 697.5 | 705.7 | 3.7 | 7.6 | 72.5 | 34.9 | 4.3 |
+![Visual comparison of Shalebloom, Paper and Spigot](benchmark-comparison.en.png)
 
-In this test, Shalebloom's steady memory use was **77% lower than Paper** and **68% lower than Spigot**. Time to a playable connection was **82% lower than Paper** and **81% lower than Spigot**. The P95 was higher on Shalebloom than on both alternatives in the steady window, and higher than Paper's during fills. The startup and memory gains did not translate into uniformly smoother ticks. Lower is better for every column.
+## Results
 
-## How it was measured
+| Engine | First chunk, cold | First chunk, restart | RSS, cold | RSS, restart |
+| :--- | ---: | ---: | ---: | ---: |
+| Shalebloom .73 | 36.38 s | 1.20 s | 277 MiB | 205 MiB |
+| Paper 1.21.1 (build 133) | 51.35 s | 21.90 s | 1,204 MiB | 1,037 MiB |
+| Spigot 1.21.1 (4344) | 35.28 s | 22.43 s | 825 MiB | 699 MiB |
 
-- **Host:** shared Linux VM, AMD EPYC 7763, each server pinned to the same four logical CPUs. The client ran on a separate logical CPU. OpenJDK 21.0.13.1 on all three launch commands, with `-Xms256M -Xmx2G -XX:+UseG1GC`. These JVM limits govern the launcher, not Shalebloom's native process.
-- **World:** a separate copy of the same Java 1.21.1 Vanilla Anvil world for each run, seed 42. View distance and simulation distance both set to 4, target 20 TPS, same local 1.21.1 protocol test client and no third-party plugins. Spark's included profiler was disabled on Paper. Cached runtime dependencies were present. Engines ran one at a time; order rotated each round.
-- **Playable:** time from launching `java -jar` until the test client received a spawn position and at least nine chunk packets after the console reported ready. This is measured outside the engine, not copied from the server's own startup timer. The test begins from a copied Vanilla world, so this figure can include world preparation or layout conversion.
-- **Steady:** the client was teleported to the same coordinates, with eight seconds of warm-up and ten seconds of sampling. PSS is proportional set size (shared memory divided among the processes that use it). It includes the full server process tree, including the Java launcher on Shalebloom; it excludes the test client. Peak means the highest sample taken during the workload, not an instantaneous bound.
-- **Fill:** six alternating `/fill` commands over the same already-loaded 16×16×16 volume, changing 4,096 blocks per command. The harness required each command to report all 4,096 changes and checked both corners on the authoritative server. Response time begins at console submission and ends at the success response, so it includes command scheduling. Fill CPU is the server process tree's accumulated user and system CPU time for the complete sequence, including the validation steps and the short fixed pauses between fills.
-- **Tick time:** reported by each engine's `/tick query` over its latest 100 ticks, once at the end of the steady window and again immediately after the fill sequence. A P95 of 10 ms means 95% of sampled ticks took about 10 ms or less. This is not a full gameplay trace, and the engines' work inside each tick is not necessarily identical.
-- The headline table uses the **median of three runs** per engine. No pilot or failed run is included. This is a short test, not a basis for a blanket “faster than Paper” claim or an estimate of maximum player capacity.
+Shalebloom had the fastest restart and lowest sampled memory use in this scenario. Spigot reached the first chunk about 1.10 s sooner on a cold start. These results do not rank the engines under sustained player or plugin load.
 
-## Individual runs
+## Method
 
-| Engine | Playable (s) | Steady PSS (MiB) | Fill peak PSS (MiB) | Steady P50 (ms/tick) | Steady P95 (ms/tick) | Fill response P50 (ms) | Fill-window P95 (ms/tick) | Fill CPU (CPU-s) |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Shalebloom Preview 6 · run 1 | 3.75 | 221.7 | 225.6 | 1.6 | 21.1 | 46.0 | 30.5 | 0.6 |
-| Shalebloom Preview 6 · run 2 | 3.31 | 203.2 | 206.8 | 1.4 | 22.0 | 49.0 | 13.9 | 0.4 |
-| Shalebloom Preview 6 · run 3 | 3.80 | 221.2 | 222.9 | 1.6 | 9.9 | 46.5 | 44.3 | 0.7 |
-| Paper 1.21.1 build 133 · run 1 | 20.41 | 943.8 | 951.3 | 3.2 | 43.4 | 58.0 | 27.3 | 2.5 |
-| Paper 1.21.1 build 133 · run 2 | 20.27 | 1033.6 | 1036.2 | 3.1 | 7.8 | 64.5 | 35.6 | 3.3 |
-| Paper 1.21.1 build 133 · run 3 | 27.56 | 936.4 | 946.3 | 3.3 | 6.4 | 59.0 | 16.4 | 2.4 |
-| Spigot 1.21.1 (4344) · run 1 | 19.92 | 707.7 | 716.6 | 3.7 | 8.2 | 64.0 | 34.9 | 4.0 |
-| Spigot 1.21.1 (4344) · run 2 | 19.28 | 692.0 | 696.4 | 3.8 | 6.8 | 77.5 | 29.3 | 4.3 |
-| Spigot 1.21.1 (4344) · run 3 | 20.26 | 697.5 | 705.7 | 3.2 | 7.6 | 72.5 | 40.7 | 4.3 |
+- 18 successful runs: three cold/restart pairs per engine. The run order rotated on the same Linux x86-64 host, with each test pinned to the same four logical CPUs. All engines were launched with Temurin Java 21.0.13.1 (256 MiB initial heap, 2 GiB maximum for the JVM; these limits do not bound Shalebloom’s native memory).
+- One local Minecraft 1.21.1 protocol test client, no server plugins, seed 42, view distance 5 and simulation distance 4. A cold run starts a fresh world and prepares local reports; a restart reopens the same world. Official downloads were staged before timing. Shalebloom used its optional parallel cache preparation.
+- Time runs from process launch to the client’s first usable chunk. Memory is process-tree RSS over a five-second window after that event, measured as the median per run, then summarized by the median across repeats. This is not PSS, peak memory, or a TPS test.
+- One Spigot pair was excluded and rerun from a fresh fixture after a nonzero shutdown. All reported pairs completed startup and shutdown successfully. The earlier Preview 6 test used different startup criteria, PSS and a different workload; the numbers are not directly comparable.
 
-## Exact builds
+## Test log excerpts
 
-| Engine | Build | SHA-256 |
-| :--- | :--- | :--- |
-| Shalebloom | Private Linux Preview 6 for Minecraft 1.21.1 | `4081f5599ab25aab19cd837c63316f99d6400c9174763413449fcfec00c4b317` |
-| [Paper](https://fill.papermc.io/v3/projects/paper/versions/1.21.1/builds/133) | 133, `3cb8529` | `39bd8c00b9e18de91dcabd3cc3dcfa5328685a53b7187a2f63280c22e2d287b9` |
-| [Spigot](https://www.spigotmc.org/wiki/buildtools/) | `4344-Spigot-a759b62-19bf846`, built with BuildTools #203 | `30570d2c81411157ae3d9280cdf5f50cfe76db40607e209622efc865622c3b13` |
+![Actual server and client output from the first successful cold run for each engine](benchmark-logs.en.png)
 
-The private Shalebloom benchmark artifact is not a public download. Repeat the benchmark against the exact release build before using these figures to describe a release.
+## Capabilities and plugins (Beta)
+
+The native Linux x86-64 server targets Minecraft: Java Edition 1.21.1. Test clients joined and loaded chunks; world saves, entity and chest persistence, and selected block and world-migration scenarios were checked. This is not a claim of full Vanilla parity.
+
+- **Native:** Linux shared libraries targeting the Soulshale plugin ABI. Rust is a supported option, not a requirement; binaries must match the host architecture and ABI. This candidate does not promise support for plugins written for a different Rust server.
+- **Java Bukkit/Spigot/Paper plugins:** supported on a compatibility basis through the optional Open Bukkit Layer, not directly by the Rust engine. Shalebloom’s Java launcher targets Java 21; the pinned Open Bukkit Layer 0.1.37 needs Java 25. The layer is not bundled. Compatibility varies, especially for plugins that rely on Paper or Minecraft internals (NMS).
+- **Verification:** LuckPerms and basic WorldEdit operations with an adapter were exercised on an earlier development build, not revalidated for this candidate. This benchmark uses no plugins. Windows and Fabric/NeoForge mod support are not part of this Beta.
+
+[Plugin architecture in the upstream docs](https://docs.soulshale.org/how-soulshale-works/plugins)
+
+<details>
+<summary>Exact artifact hashes (SHA-256)</summary>
+
+- Shalebloom .73: `3ab6241332dab811e3ff822dd01527d62f9b5670b36678d0f1ae0c98144672c3`
+- Paper 1.21.1 (build 133): `39bd8c00b9e18de91dcabd3cc3dcfa5328685a53b7187a2f63280c22e2d287b9`
+- Spigot 1.21.1 (4344): `078c50d34b1afc8e9dcb786c66260767786ba5d80a1265d650d5783ab4522ac2`
+
+</details>

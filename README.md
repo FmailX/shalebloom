@@ -46,17 +46,27 @@ Verified builds and SHA-256 checksums will appear under [Releases](https://githu
 
 ## Performance
 
-Linux x86-64, Minecraft 1.21.1, one client, no server plugins. Median of three runs per engine.
+Linux x86-64, Java Edition 1.21.1, one client, no server plugins. Medians of three trials per engine and mode.
 
-| Engine | Playable | Steady memory (PSS) |
-| :--- | ---: | ---: |
-| **Shalebloom Preview 6** | 3.75 s | 221.2 MiB |
-| Paper 1.21.1 (133) | 20.41 s | 943.8 MiB |
-| Spigot 1.21.1 (4344) | 19.92 s | 697.5 MiB |
+| Engine | First chunk, cold | First chunk, restart | RSS after restart |
+| :--- | ---: | ---: | ---: |
+| **Shalebloom .73 (Linux Beta candidate)** | 36.38 s | 1.20 s | 205 MiB |
+| Paper 1.21.1 (133) | 51.35 s | 21.90 s | 1,037 MiB |
+| Spigot 1.21.1 (4344) | 35.28 s | 22.43 s | 699 MiB |
 
-Preview 6 was ready sooner and used less memory in this test. Shalebloom’s steady P95 tick time was higher than both alternatives: **21.1 ms**, versus **7.8 ms** on Paper and **7.6 ms** on Spigot.
+Shalebloom .73 used less memory and restarted fastest in this scenario. Spigot was slightly faster on a cold start. This is not a TPS or multiplayer load test.
 
-[Full benchmark, individual runs and methodology](https://github.com/FmailX/shalebloom/blob/main/BENCHMARKS.md)
+[Full comparison, figures and methodology](BENCHMARKS.md)
+
+## Capabilities and plugins (Beta)
+
+The native Linux x86-64 server targets Minecraft: Java Edition 1.21.1. Test clients joined and loaded chunks; world saves, entity and chest persistence, and selected block and world-migration scenarios were checked. This is not a claim of full Vanilla parity.
+
+- **Native:** Linux shared libraries targeting the Soulshale plugin ABI. Rust is a supported option, not a requirement; binaries must match the host architecture and ABI. This candidate does not promise support for plugins written for a different Rust server.
+- **Java Bukkit/Spigot/Paper plugins:** supported on a compatibility basis through the optional Open Bukkit Layer, not directly by the Rust engine. Shalebloom’s Java launcher targets Java 21; the pinned Open Bukkit Layer 0.1.37 needs Java 25. The layer is not bundled. Compatibility varies, especially for plugins that rely on Paper or Minecraft internals (NMS).
+- **Verification:** LuckPerms and basic WorldEdit operations with an adapter were exercised on an earlier development build, not revalidated for this candidate. This benchmark uses no plugins. Windows and Fabric/NeoForge mod support are not part of this Beta.
+
+[Plugin architecture in the upstream docs](https://docs.soulshale.org/how-soulshale-works/plugins)
 
 ## Feedback
 
