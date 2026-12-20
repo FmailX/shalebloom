@@ -45,3 +45,7 @@
 - Spigot 1.21.1 (4344): `078c50d34b1afc8e9dcb786c66260767786ba5d80a1265d650d5783ab4522ac2`
 
 </details>
+
+## Исходный проект
+
+Shalebloom — перенос [Soulshale](https://github.com/hthoene/soulshale), созданного [Hannes Thöne (@hthoene)](https://github.com/hthoene) и [участниками проекта](https://github.com/hthoene/soulshale/graphs/contributors). [Официальный сайт](https://soulshale.org/) · [Лицензия исходного кода](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/LICENSE) · [Оригинальный NOTICE](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/NOTICE).
