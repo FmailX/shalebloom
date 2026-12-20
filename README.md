@@ -10,21 +10,15 @@
 <p align="center"><a href="https://github.com/FmailX/shalebloom">English</a> · Русский · <a href="https://github.com/FmailX/shalebloom/tree/uk">Українська</a></p>
 <p align="center"><a href="https://github.com/FmailX/shalebloom/issues/new/choose"><img alt="Сообщить об ошибке" src="https://img.shields.io/badge/%D0%A1%D0%BE%D0%BE%D0%B1%D1%89%D0%B8%D1%82%D1%8C%20%D0%BE%D0%B1%20%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D0%B5-8E4B66?style=flat"></a>&nbsp; <a href="https://github.com/FmailX/shalebloom/issues"><img alt="Список ошибок" src="https://img.shields.io/badge/%D0%A1%D0%BF%D0%B8%D1%81%D0%BE%D0%BA%20%D0%BE%D1%88%D0%B8%D0%B1%D0%BE%D0%BA-344B61?style=flat&amp;logo=github&amp;logoColor=white"></a>&nbsp; <a href="https://github.com/FmailX/shalebloom/releases"><img alt="Релизы" src="https://img.shields.io/badge/%D0%A0%D0%B5%D0%BB%D0%B8%D0%B7%D1%8B-24685E?style=flat"></a>&nbsp; <a href="https://boosty.to/fmalix/donate"><img alt="Поддержать на Boosty" src="https://img.shields.io/badge/%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D1%82%D1%8C%20%D0%BD%D0%B0%20Boosty-A9572B?style=flat&amp;logo=boosty&amp;logoColor=white"></a>&nbsp; <a href="https://discord.com/users/571002723294773261"><img alt="Связаться в Discord" src="https://img.shields.io/badge/%D0%A1%D0%B2%D1%8F%D0%B7%D0%B0%D1%82%D1%8C%D1%81%D1%8F%20%D0%B2%20Discord-505DC1?style=flat&amp;logo=discord&amp;logoColor=white"></a>&nbsp; <a href="https://discord.gg/UMjK2jKj2J"><img alt="Soulshale Discord" src="https://img.shields.io/badge/Soulshale%20Discord-3E4BA6?style=flat&amp;logo=discord&amp;logoColor=white"></a></p>
 
-## Linux Beta в двух словах
+## Linux Beta: краткий обзор
 
-Серверное ядро на Rust для **Minecraft: Java Edition 1.21.1** на **Linux x86‑64**. Для запуска `java -jar server.jar` нужна **Java 21**. Java-плагины работают частично через дополнительный слой совместимости.
+Ядро на Rust для **Minecraft: Java Edition 1.21.1** на **Linux x86‑64**. Серверный JAR запускается через **Java 21**. Поддержка Java-плагинов частичная и требует дополнительного слоя совместимости.
 
-### Запуск и память
+<p align="center"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/showcase/linux-beta73.ru.svg" width="1000" alt="Linux Beta .73 для Minecraft 1.21.1. Сравнение первого запуска, перезапуска и памяти с Paper и Spigot."></p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/FmailX/shalebloom/main/benchmark-comparison.ru.png" width="900" alt="Сравнение Shalebloom .73, Paper и Spigot: первый чанк при первом запуске и перезапуске, память после перезапуска"></p>
+Здесь измерены время до первого чанка и память, а не TPS под многопользовательской нагрузкой.
 
-Три прогона на ядро и режим, один клиент, без серверных плагинов. TPS под многопользовательской нагрузкой здесь не измерялся. [Полное сравнение и методика](https://github.com/FmailX/shalebloom/blob/main/BENCHMARKS.ru.md).
-
-### Сборка и сохранение мира
-
-<p align="center"><img src="https://raw.githubusercontent.com/FmailX/shalebloom/main/development-test-beta73.png" width="900" alt="Первый запуск и проверка сундука в реальных логах .73"></p>
-
-Реальные логи Linux Beta .73: первый запуск, вход клиента и проверка содержимого сундука после перезапуска. Это фрагменты логов, а не скриншоты игры. [Подробности проверки и обе карточки разработки](https://github.com/FmailX/shalebloom/blob/main/DEVELOPMENT.md).
+[Подробное сравнение и методика](https://github.com/FmailX/shalebloom/blob/main/BENCHMARKS.ru.md) · [Логи сборки и сохранения мира](https://github.com/FmailX/shalebloom/blob/main/DEVELOPMENT.md)
 
 ## Что такое Shalebloom?
 
