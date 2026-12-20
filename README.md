@@ -84,7 +84,9 @@ Shalebloom .73 використовував менше пам’яті й шви
 ## Автори й ліцензія
 
 **Порт на 1.21.1 і випуск збірок:** [Noxar (@FmailX)](https://github.com/FmailX).  
-**Початкове ядро:** [Soulshale](https://github.com/hthoene/soulshale) ([офіційний сайт](https://soulshale.org/) · [Soulshale Discord](https://discord.gg/UMjK2jKj2J)), ліцензія [Apache-2.0](https://github.com/hthoene/soulshale/blob/main/LICENSE). У випуску буде збережено відповідні повідомлення початкового проєкту.
+**Початкове ядро:** [Soulshale](https://github.com/hthoene/soulshale), автор [Hannes Thöne (@hthoene)](https://github.com/hthoene) та [учасники проєкту](https://github.com/hthoene/soulshale/graphs/contributors). Shalebloom — незалежне перенесення на 1.21.1, а не офіційний випуск Soulshale.
+
+[Офіційний сайт](https://soulshale.org/) · [Документація](https://docs.soulshale.org/) · [Soulshale Discord](https://discord.gg/UMjK2jKj2J) · [Початкова ревізія `f0914e9`](https://github.com/hthoene/soulshale/commit/f0914e99e1509e4eb594141b0d664f8052a58183) · [Ліцензія Apache-2.0](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/LICENSE) · [Оригінальний NOTICE](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/NOTICE)
 
 [Умови поширення JAR](https://github.com/FmailX/shalebloom/blob/main/LICENSE-SHALEBLOOM.md)
 
