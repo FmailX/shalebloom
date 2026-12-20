@@ -86,7 +86,9 @@ Use the bug report form for reproducible problems. Ideas and questions are welco
 ## Credits
 
 **1.21.1 port and distribution:** [Noxar (@FmailX)](https://github.com/FmailX).  
-**Upstream engine:** [Soulshale](https://github.com/hthoene/soulshale) ([official website](https://soulshale.org/) · [Soulshale Discord](https://discord.gg/UMjK2jKj2J)), distributed upstream under [Apache-2.0](https://github.com/hthoene/soulshale/blob/main/LICENSE). Release artifacts will retain applicable upstream notices.
+**Upstream engine:** [Soulshale](https://github.com/hthoene/soulshale), created by [Hannes Thöne (@hthoene)](https://github.com/hthoene) and developed with the [Soulshale contributors](https://github.com/hthoene/soulshale/graphs/contributors). Shalebloom is an independent 1.21.1 port, not an official Soulshale release.
+
+[Official site](https://soulshale.org/) · [Documentation](https://docs.soulshale.org/) · [Soulshale Discord](https://discord.gg/UMjK2jKj2J) · [Upstream revision `f0914e9`](https://github.com/hthoene/soulshale/commit/f0914e99e1509e4eb594141b0d664f8052a58183) · [Apache-2.0 LICENSE](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/LICENSE) · [Upstream NOTICE](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/NOTICE)
 
 [Shalebloom JAR terms](https://github.com/FmailX/shalebloom/blob/main/LICENSE-SHALEBLOOM.md)
 
