@@ -10,6 +10,22 @@
 <p align="center">English · <a href="https://github.com/FmailX/shalebloom/tree/ru">Русский</a> · <a href="https://github.com/FmailX/shalebloom/tree/uk">Українська</a></p>
 <p align="center"><a href="https://github.com/FmailX/shalebloom/issues/new/choose"><img alt="Report a bug" src="https://img.shields.io/badge/Report%20a%20bug-8E4B66?style=flat"></a>&nbsp; <a href="https://github.com/FmailX/shalebloom/issues"><img alt="Browse issues" src="https://img.shields.io/badge/Browse%20issues-344B61?style=flat&amp;logo=github&amp;logoColor=white"></a>&nbsp; <a href="https://github.com/FmailX/shalebloom/releases"><img alt="Releases" src="https://img.shields.io/badge/Releases-24685E?style=flat"></a>&nbsp; <a href="https://boosty.to/fmalix/donate"><img alt="Support on Boosty" src="https://img.shields.io/badge/Support%20on%20Boosty-A9572B?style=flat&amp;logo=boosty&amp;logoColor=white"></a>&nbsp; <a href="https://discord.com/users/571002723294773261"><img alt="Contact on Discord" src="https://img.shields.io/badge/Contact%20on%20Discord-505DC1?style=flat&amp;logo=discord&amp;logoColor=white"></a>&nbsp; <a href="https://discord.gg/UMjK2jKj2J"><img alt="Soulshale Discord" src="https://img.shields.io/badge/Soulshale%20Discord-3E4BA6?style=flat&amp;logo=discord&amp;logoColor=white"></a></p>
 
+## Linux Beta at a glance
+
+A native Rust server for **Minecraft: Java Edition 1.21.1** on **Linux x86‑64**. Requires **Java 21** for `java -jar server.jar`. Java plugin compatibility is partial and uses an optional layer.
+
+### Startup and memory
+
+<p align="center"><img src="https://raw.githubusercontent.com/FmailX/shalebloom/main/benchmark-comparison.en.png" width="900" alt="Shalebloom .73 vs Paper and Spigot: first chunk after cold launch and restart, and memory after restart"></p>
+
+Three runs per engine and mode; one client, no server plugins. This does not measure multiplayer TPS. [Full comparison and methodology](https://github.com/FmailX/shalebloom/blob/main/BENCHMARKS.md).
+
+### Build and world-save check
+
+<p align="center"><img src="https://raw.githubusercontent.com/FmailX/shalebloom/main/development-test-beta73.png" width="900" alt="First launch and chest persistence in the real .73 logs"></p>
+
+Real Linux Beta .73 logs: first launch, client login and chest contents preserved after restart. Log excerpts, not gameplay screenshots. [Build details and both development cards](https://github.com/FmailX/shalebloom/blob/main/DEVELOPMENT.md).
+
 ## What is Shalebloom?
 
 Shalebloom is a standalone server for hosting multiplayer worlds in **Minecraft: Java Edition 1.21.1 on Linux (x86-64)**. It adapts [Soulshale](https://github.com/hthoene/soulshale) to run 1.21.1 natively, not just to let older clients connect. This repository is where you can follow development, report issues and download verified builds once they are released.
@@ -68,9 +84,6 @@ The native Linux x86-64 server targets Minecraft: Java Edition 1.21.1. Test clie
 
 [Plugin architecture in the upstream docs](https://docs.soulshale.org/how-soulshale-works/plugins)
 
-## Development in pictures
-
-[See the Rust build and the world-save test](DEVELOPMENT.md) through excerpts from the actual Linux Beta .73 logs.
 
 ## Feedback
 
