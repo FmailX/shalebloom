@@ -12,19 +12,13 @@
 
 ## Linux Beta at a glance
 
-A native Rust server for **Minecraft: Java Edition 1.21.1** on **Linux x86‑64**. Requires **Java 21** for `java -jar server.jar`. Java plugin compatibility is partial and uses an optional layer.
+A native Rust server for **Minecraft: Java Edition 1.21.1** on **Linux x86‑64**. Start the server JAR with **Java 21**. Java plugin support is partial and uses an optional compatibility layer.
 
-### Startup and memory
+<p align="center"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/showcase/linux-beta73.en.svg" width="1000" alt="Linux Beta .73 for Minecraft 1.21.1. Cold start, restart and memory compared with Paper and Spigot."></p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/FmailX/shalebloom/main/benchmark-comparison.en.png" width="900" alt="Shalebloom .73 vs Paper and Spigot: first chunk after cold launch and restart, and memory after restart"></p>
+These measurements cover first chunk delivery and memory, not multiplayer TPS.
 
-Three runs per engine and mode; one client, no server plugins. This does not measure multiplayer TPS. [Full comparison and methodology](https://github.com/FmailX/shalebloom/blob/main/BENCHMARKS.md).
-
-### Build and world-save check
-
-<p align="center"><img src="https://raw.githubusercontent.com/FmailX/shalebloom/main/development-test-beta73.png" width="900" alt="First launch and chest persistence in the real .73 logs"></p>
-
-Real Linux Beta .73 logs: first launch, client login and chest contents preserved after restart. Log excerpts, not gameplay screenshots. [Build details and both development cards](https://github.com/FmailX/shalebloom/blob/main/DEVELOPMENT.md).
+[Full benchmark and methodology](https://github.com/FmailX/shalebloom/blob/main/BENCHMARKS.md) · [Build and world-save logs](https://github.com/FmailX/shalebloom/blob/main/DEVELOPMENT.md)
 
 ## What is Shalebloom?
 
