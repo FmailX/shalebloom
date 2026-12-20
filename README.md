@@ -84,7 +84,9 @@ Shalebloom .73 потреблял меньше памяти и быстрее п
 ## Авторы и лицензия
 
 **Порт на 1.21.1 и выпуск сборок:** [Noxar (@FmailX)](https://github.com/FmailX).  
-**Исходное ядро:** [Soulshale](https://github.com/hthoene/soulshale) ([официальный сайт](https://soulshale.org/) · [Soulshale Discord](https://discord.gg/UMjK2jKj2J)), лицензия [Apache-2.0](https://github.com/hthoene/soulshale/blob/main/LICENSE). В релизе сохраняются применимые уведомления исходного проекта.
+**Исходное ядро:** [Soulshale](https://github.com/hthoene/soulshale), автор [Hannes Thöne (@hthoene)](https://github.com/hthoene) и [участники проекта](https://github.com/hthoene/soulshale/graphs/contributors). Shalebloom — независимый перенос на 1.21.1, а не официальный релиз Soulshale.
+
+[Официальный сайт](https://soulshale.org/) · [Документация](https://docs.soulshale.org/) · [Soulshale Discord](https://discord.gg/UMjK2jKj2J) · [Исходная ревизия `f0914e9`](https://github.com/hthoene/soulshale/commit/f0914e99e1509e4eb594141b0d664f8052a58183) · [Лицензия Apache-2.0](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/LICENSE) · [Оригинальный NOTICE](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/NOTICE)
 
 [Условия распространения JAR](https://github.com/FmailX/shalebloom/blob/main/LICENSE-SHALEBLOOM.md)
 
