@@ -68,6 +68,10 @@ The native Linux x86-64 server targets Minecraft: Java Edition 1.21.1. Test clie
 
 [Plugin architecture in the upstream docs](https://docs.soulshale.org/how-soulshale-works/plugins)
 
+## Development in pictures
+
+[See the Rust build and the world-save test](DEVELOPMENT.md) through excerpts from the actual Linux Beta .73 logs.
+
 ## Feedback
 
 Use the bug report form for reproducible problems. Ideas and questions are welcome in Issues; keep related follow-ups in the same thread. Please write in English, Russian or Ukrainian.
