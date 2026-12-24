@@ -1,8 +1,8 @@
 <p align="center"><a name="shalebloom-banner"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/banner.svg" width="100%" alt="Shalebloom: серверне ядро на Rust для Java Edition 1.21.1"></a></p>
 
-<p align="center"><strong>Готовність випуску Linux Beta</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg?status=published-beta-0.1.0-beta.2" width="520" alt="Готовність випуску Linux Beta"></a></p>
+<p align="center"><strong>Готовність випуску Linux Beta</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg?status=published-beta-0.1.1-beta" width="520" alt="Готовність випуску Linux Beta"></a></p>
 
-<sub>Linux Beta 0.1.0-beta.2 опубліковано 24 грудня 2026 року. 100% означає завершений етап випуску Beta, а не повну сумісність із Vanilla та всіма плагінами.</sub>
+<sub>Linux Beta 0.1.1-beta опубліковано 24 грудня 2026 року. 100% означає завершений етап випуску Beta, а не повну сумісність із Vanilla та всіма плагінами.</sub>
 
 <h1 align="center">Shalebloom</h1>
 <p align="center"><strong>Нативне серверне ядро на Rust для Minecraft: Java Edition 1.21.1</strong></p>
@@ -14,7 +14,7 @@
 
 Ядро на Rust для **Minecraft: Java Edition 1.21.1** на **Linux x86‑64**. Серверний JAR запускається через **Java 21**. Підтримка Java-плагінів часткова й потребує додаткового шару сумісності.
 
-<p align="center"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/showcase.uk.svg" width="1000" alt="Linux Beta 0.1.0-beta.1 для Minecraft 1.21.1. Порівняння першого запуску, перезапуску й пам’яті з Paper та Spigot."></p>
+<p align="center"><a name="performance-showcase"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/showcase.uk.svg" width="1000" alt="Linux Beta 0.1.0-beta.1 для Minecraft 1.21.1. Порівняння першого запуску, перезапуску й пам’яті з Paper та Spigot."></a></p>
 
 <p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/performance-loop-smooth.uk.webp" width="960" alt="Анімоване порівняння продуктивності"></a></p>
 
@@ -44,15 +44,15 @@ Shalebloom — самостійний сервер для багатокорис
 | Версія гри | Minecraft: Java Edition **1.21.1** |
 | Ядро | Нативна реалізація на **Rust** |
 | Формат постачання | `server.jar` для запуску на Linux |
-| Стан | [Публічна Beta 0.1.0-beta.2](https://github.com/FmailX/shalebloom/releases/tag/v0.1.0-beta.2) · Pre-release |
+| Стан | [Публічна Beta 0.1.1-beta](https://github.com/FmailX/shalebloom/releases/tag/v0.1.1-beta) · Pre-release |
 
 ## Завантаження
 
-[Завантажити Linux Beta (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.1.0-beta.2/Shalebloom-0.1.0-beta.2-Linux.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.1.0-beta.2/SHA256SUMS) · [Опис релізу та встановлення](https://github.com/FmailX/shalebloom/releases/tag/v0.1.0-beta.2)
+[Завантажити Linux Beta (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.1.1-beta/Shalebloom-0.1.1-beta-Linux.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.1.1-beta/SHA256SUMS) · [Опис релізу та встановлення](https://github.com/FmailX/shalebloom/releases/tag/v0.1.1-beta) · [Журнал змін](https://github.com/FmailX/shalebloom/blob/main/CHANGELOG.uk.md)
 
-**Хотфікс Beta 2:** виправлено відключення клієнта після команди `/enchant`. Перед заміною JAR зупиніть сервер і створіть резервну копію світу. Вимірювання нижче стосуються окремо перевіреної Beta 1.
+**0.1.1-beta:** зменшує повторювання попереджень про перевантаження без зміни планувальника тіків і формату світу. Перед заміною JAR зупиніть сервер і створіть резервну копію світу. Вимірювання нижче стосуються окремо перевіреної Beta 1.
 
-Linux x86-64, Java 21+. Під час першого запуску потрібні офіційні файли Minecraft 1.21.1 завантажуються безпосередньо з Mojang, готуються локальні звіти. У новій папці запустіть `java -jar Shalebloom-0.1.0-beta.2-Linux.jar nogui`. Прочитайте EULA Minecraft та прийміть її, якщо згодні. Використовуйте непривілейованого користувача.
+Linux x86-64, Java 21+. Під час першого запуску потрібні офіційні файли Minecraft 1.21.1 завантажуються безпосередньо з Mojang, готуються локальні звіти. У новій папці запустіть `java -jar Shalebloom-0.1.1-beta-Linux.jar nogui`. Прочитайте EULA Minecraft та прийміть її, якщо згодні. Використовуйте непривілейованого користувача.
 
 ## Що перевіряємо
 
