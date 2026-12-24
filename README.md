@@ -1,8 +1,8 @@
 <p align="center"><a name="shalebloom-banner"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/banner.svg" width="100%" alt="Shalebloom: серверне ядро на Rust для Java Edition 1.21.1"></a></p>
 
-<p align="center"><strong>Готовність випуску Linux Beta</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg?status=published-beta-0.1.0-beta.1" width="520" alt="Готовність випуску Linux Beta"></a></p>
+<p align="center"><strong>Готовність випуску Linux Beta</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg?status=published-beta-0.1.0-beta.2" width="520" alt="Готовність випуску Linux Beta"></a></p>
 
-<sub>Linux Beta 0.1.0-beta.1 опубліковано 24 грудня 2026 року. 100% означає завершений етап випуску Beta, а не повну сумісність із Vanilla та всіма плагінами.</sub>
+<sub>Linux Beta 0.1.0-beta.2 опубліковано 24 грудня 2026 року. 100% означає завершений етап випуску Beta, а не повну сумісність із Vanilla та всіма плагінами.</sub>
 
 <h1 align="center">Shalebloom</h1>
 <p align="center"><strong>Нативне серверне ядро на Rust для Minecraft: Java Edition 1.21.1</strong></p>
@@ -44,13 +44,15 @@ Shalebloom — самостійний сервер для багатокорис
 | Версія гри | Minecraft: Java Edition **1.21.1** |
 | Ядро | Нативна реалізація на **Rust** |
 | Формат постачання | `server.jar` для запуску на Linux |
-| Стан | [Публічна Beta 0.1.0-beta.1](https://github.com/FmailX/shalebloom/releases/tag/v0.1.0-beta.1) · Pre-release |
+| Стан | [Публічна Beta 0.1.0-beta.2](https://github.com/FmailX/shalebloom/releases/tag/v0.1.0-beta.2) · Pre-release |
 
 ## Завантаження
 
-[Завантажити Linux Beta (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.1.0-beta.1/Shalebloom-0.1.0-beta.1-Linux.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.1.0-beta.1/SHA256SUMS) · [Опис релізу та встановлення](https://github.com/FmailX/shalebloom/releases/tag/v0.1.0-beta.1)
+[Завантажити Linux Beta (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.1.0-beta.2/Shalebloom-0.1.0-beta.2-Linux.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.1.0-beta.2/SHA256SUMS) · [Опис релізу та встановлення](https://github.com/FmailX/shalebloom/releases/tag/v0.1.0-beta.2)
 
-Linux x86-64, Java 21+. Під час першого запуску потрібні офіційні файли Minecraft 1.21.1 завантажуються безпосередньо з Mojang, готуються локальні звіти. У новій папці запустіть `java -jar Shalebloom-0.1.0-beta.1-Linux.jar nogui`. Прочитайте EULA Minecraft та прийміть її, якщо згодні. Використовуйте непривілейованого користувача.
+**Хотфікс Beta 2:** виправлено відключення клієнта після команди `/enchant`. Перед заміною JAR зупиніть сервер і створіть резервну копію світу. Вимірювання нижче стосуються окремо перевіреної Beta 1.
+
+Linux x86-64, Java 21+. Під час першого запуску потрібні офіційні файли Minecraft 1.21.1 завантажуються безпосередньо з Mojang, готуються локальні звіти. У новій папці запустіть `java -jar Shalebloom-0.1.0-beta.2-Linux.jar nogui`. Прочитайте EULA Minecraft та прийміть її, якщо згодні. Використовуйте непривілейованого користувача.
 
 ## Що перевіряємо
 
@@ -59,7 +61,7 @@ Linux x86-64, Java 21+. Під час першого запуску потріб
 - Збереження й повторне відкриття світу після перезапуску без ненавмисного оновлення формату.
 ## Продуктивність
 
-Точна збірка Beta; один віртуальний Linux-хост: **AMD EPYC 9V45 96-Core Processor**, чотири виділені логічні CPU (0,1,2,3), 9967 МіБ доступної системі ОЗУ, Java 21. Три прогони для кожного ядра й режиму; окремо 60 секунд із 64 селянами. Без плагінів, один протокольний клієнт.
+Точна збірка Beta 0.1.0-beta.1; один віртуальний Linux-хост: **AMD EPYC 9V45 96-Core Processor**, чотири виділені логічні CPU (0,1,2,3), 9967 МіБ доступної системі ОЗУ, Java 21. Три прогони для кожного ядра й режиму; окремо 60 секунд із 64 селянами. Без плагінів, один протокольний клієнт.
 
 | Ядро | Перший чанк (холодний) | Перший чанк (повторний) | RSS при повторному | RSS, 64 селяни | Тики/с |
 | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -77,7 +79,7 @@ Linux x86-64, Java 21+. Під час першого запуску потріб
 
 - **Нативні плагіни:** бібліотеки Linux для ABI Soulshale. Rust підтримується, але не є обов’язковим; бінарний плагін має відповідати архітектурі та ABI. Плагіни інших Rust-ядер не є автоматично сумісними.
 - **Java-плагіни Bukkit/Spigot/Paper:** запускаються через окремий шар сумісності Open Bukkit Layer, а не безпосередньо в Rust-ядрі. Завантажувач Shalebloom потребує Java 21, а закріплена версія шару 0.1.37 — Java 25+. Шар не входить до JAR. Сумісність залежить від плагіна, особливо якщо він звертається до внутрішніх класів Paper або Minecraft (NMS).
-- **Що перевірено:** LuckPerms 5.5.71 і WorldEdit 7.3.9 (set/undo, орієнтація блоків) повторно перевірено на точній Beta з окремим виправленим адаптером Open Bukkit Layer на Java 27. Загальна сумісність плагінів, Windows і Fabric/NeoForge не заявлені.
+- **Що перевірено:** LuckPerms 5.5.71 і WorldEdit 7.3.9 (set/undo, орієнтація блоків) повторно перевірено на точній Beta 0.1.0-beta.1 з окремим виправленим адаптером Open Bukkit Layer на Java 27. Загальна сумісність плагінів, Windows і Fabric/NeoForge не заявлені.
 
 [Архітектура плагінів у документації Soulshale](https://docs.soulshale.org/how-soulshale-works/plugins)
 
