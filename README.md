@@ -1,8 +1,8 @@
 <p align="center"><a name="shalebloom-banner"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/banner.svg" width="100%" alt="Shalebloom: серверне ядро на Rust для Java Edition 1.21.1"></a></p>
 
-<p align="center"><strong>Готовність JAR</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg?status=beta-0.1.0-beta.1" width="520" alt="Готовність JAR"></a></p>
+<p align="center"><strong>Готовність випуску Linux Beta</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg?status=published-beta-0.1.0-beta.1" width="520" alt="Готовність випуску Linux Beta"></a></p>
 
-<sub>Linux Beta 0.1.0-beta.1: збірку та порівняння завершено. Чернетку релізу підготовлено; триває перевірка прав поширення. Відсоток — технічна оцінка.</sub>
+<sub>Linux Beta 0.1.0-beta.1 опубліковано 24 грудня 2026 року. 100% означає завершений етап випуску Beta, а не повну сумісність із Vanilla та всіма плагінами.</sub>
 
 <h1 align="center">Shalebloom</h1>
 <p align="center"><strong>Нативне серверне ядро на Rust для Minecraft: Java Edition 1.21.1</strong></p>
@@ -24,7 +24,7 @@
 
 ## Що таке Shalebloom?
 
-Shalebloom — самостійний сервер для багатокористувацьких світів **Minecraft: Java Edition 1.21.1 на Linux (x86-64)**. Це перенесення [Soulshale](https://github.com/hthoene/soulshale) на 1.21.1, а не сервер новішої версії, який лише приймає гравців зі старим клієнтом. У цьому репозиторії можна стежити за розробкою, повідомляти про помилки й завантажувати перевірені збірки, коли вони вийдуть.
+Shalebloom — самостійний сервер для багатокористувацьких світів **Minecraft: Java Edition 1.21.1 на Linux (x86-64)**. Це перенесення [Soulshale](https://github.com/hthoene/soulshale) на 1.21.1, а не сервер новішої версії, який лише приймає гравців зі старим клієнтом. У цьому репозиторії можна стежити за розробкою, повідомляти про помилки й завантажити опубліковану Beta.
 
 **Ядро сервера** приймає підключення, оновлює ігровий світ кожного тіку, генерує чанки та зберігає світ. У Shalebloom ядро написане на Rust і компілюється у виконуваний файл Linux. У `server.jar` запаковано ядро й Java-завантажувач, тому команда запуску залишається звичною: `java -jar server.jar`. Java Edition — це видання гри, а не мова, якою написане ядро.
 
@@ -35,7 +35,7 @@ Shalebloom — самостійний сервер для багатокорис
 - **Сумісність перевіряємо окремо.** Формат JAR не робить Shalebloom готовою заміною Paper чи Spigot. Перенесення світів і робота Java-плагінів потребують окремих перевірок і поки не гарантовані.
 
 > [!NOTE]
-> **У розробці.** Збірки для завантаження ще не опубліковано. Не запускайте експериментальні збірки на робочому сервері чи на оригіналі світу.
+> **Публічна Beta.** Експериментальна збірка для окремих тестових серверів і копій світів. Вхід графічного клієнта з авторизацією Microsoft і підписаний чат окремо не підтверджено. Не призначено для робочих серверів.
 
 ## Коротко про проєкт
 
@@ -44,11 +44,13 @@ Shalebloom — самостійний сервер для багатокорис
 | Версія гри | Minecraft: Java Edition **1.21.1** |
 | Ядро | Нативна реалізація на **Rust** |
 | Формат постачання | `server.jar` для запуску на Linux |
-| Стан | Beta перевірено; чернетку релізу підготовлено |
+| Стан | [Публічна Beta 0.1.0-beta.1](https://github.com/FmailX/shalebloom/releases/tag/v0.1.0-beta.1) · Pre-release |
 
 ## Завантаження
 
-Перевірену Linux Beta та контрольну суму SHA-256 підготовлено. Вони стануть загальнодоступними у розділі [Releases](https://github.com/FmailX/shalebloom/releases) після завершення перевірки умов поширення.
+[Завантажити Linux Beta (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.1.0-beta.1/Shalebloom-0.1.0-beta.1-Linux.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.1.0-beta.1/SHA256SUMS) · [Опис релізу та встановлення](https://github.com/FmailX/shalebloom/releases/tag/v0.1.0-beta.1)
+
+Linux x86-64, Java 21+. Під час першого запуску потрібні офіційні файли Minecraft 1.21.1 завантажуються безпосередньо з Mojang, готуються локальні звіти. У новій папці запустіть `java -jar Shalebloom-0.1.0-beta.1-Linux.jar nogui`. Прочитайте EULA Minecraft та прийміть її, якщо згодні. Використовуйте непривілейованого користувача.
 
 ## Що перевіряємо
 
