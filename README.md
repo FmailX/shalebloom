@@ -2,7 +2,7 @@
 
 <p align="center"><strong>Готовность JAR</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg?status=beta-0.1.0-beta.1" width="520" alt="Готовность JAR"></a></p>
 
-<sub>Linux Beta 0.1.0-beta.1: сборка и сравнения завершены. Остаются проверка прав распространения и решение разработчика. Процент — техническая оценка.</sub>
+<sub>Linux Beta 0.1.0-beta.1: сборка и сравнения завершены. Черновик релиза подготовлен; продолжается проверка прав распространения. Процент — техническая оценка.</sub>
 
 <h1 align="center">Shalebloom</h1>
 <p align="center"><strong>Нативное серверное ядро на Rust для Minecraft: Java Edition 1.21.1</strong></p>
@@ -44,11 +44,11 @@ Shalebloom — самостоятельный сервер для многопо
 | Версия игры | Minecraft: Java Edition **1.21.1** |
 | Ядро | Нативная реализация на **Rust** |
 | Формат поставки | `server.jar` для запуска на Linux |
-| Статус | Beta проверена; публикация ожидается |
+| Статус | Beta проверена; черновик релиза подготовлен |
 
 ## Загрузки
 
-Проверенные сборки и контрольные суммы SHA-256 появятся в разделе [Releases](https://github.com/FmailX/shalebloom/releases). Пока ничего не опубликовано.
+Проверенная Linux Beta и контрольная сумма SHA-256 подготовлены. Они станут общедоступны в разделе [Releases](https://github.com/FmailX/shalebloom/releases) после завершения проверки условий распространения.
 
 ## Что проверяем
 
