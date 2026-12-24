@@ -18,8 +18,6 @@
 
 <p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/performance-loop-smooth.ru.webp" width="960" alt="Анимированное сравнение производительности"></a></p>
 
-<sub>Фактические результаты без счётчиков. Плавная анимация 90 FPS.</sub>
-
 На карточках — запуск и память; отдельный сценарий с 64 жителями измеряет ход тиков, ОЗУ и CPU.
 
 [Подробное сравнение и методика](https://github.com/FmailX/shalebloom/blob/main/BENCHMARKS.ru.md) · [Логи сборки и сохранения мира](https://github.com/FmailX/shalebloom/blob/main/DEVELOPMENT.md)
