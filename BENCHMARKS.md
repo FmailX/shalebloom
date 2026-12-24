@@ -2,6 +2,13 @@
 
 English · [Русский](BENCHMARKS.ru.md) · [Українська](BENCHMARKS.uk.md)
 
+<p align="center"><a href="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/summary.en.mp4?v=motion2"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/motion-preview.en.gif" width="800" alt="Watch the benchmark video"></a><br><a href="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/summary.en.mp4?v=motion2"><strong>▶ Watch the benchmark video · MP4 · 34 s</strong></a></p>
+
+<sub>Animated startup race, measured 60-second memory traces, and actual test logs. Not gameplay footage.</sub>
+
+
+
+Raw 60-second RSS traces: [Shalebloom](assets/benchmarks/beta-0.1.0-beta.1/load-trace.shale.csv) · [Paper](assets/benchmarks/beta-0.1.0-beta.1/load-trace.paper.csv) · [Spigot](assets/benchmarks/beta-0.1.0-beta.1/load-trace.spigot.csv)
 Same host · 3 trials per phase · Java 21 · view 5 / simulation 4 · no plugins.
 Cold: fresh world and generated caches, official inputs staged; no network.
 Median and min–max range. This is not a TPS or player-capacity benchmark.
@@ -68,7 +75,7 @@ Memory cgroup limit: not exposed
 Java: openjdk version "21.0.13.1" 2026-11-17 LTS
 ```
 
-[CSV — startup](assets/benchmarks/beta-0.1.0-beta.1/trials.csv) · [CSV — 60s load](assets/benchmarks/beta-0.1.0-beta.1/load-60s.csv) · [Hashes](assets/benchmarks/beta-0.1.0-beta.1/artifact-hashes.txt) · [Visual report MP4](assets/benchmarks/beta-0.1.0-beta.1/summary.en.mp4)
+[CSV — startup](assets/benchmarks/beta-0.1.0-beta.1/trials.csv) · [CSV — 60s load](assets/benchmarks/beta-0.1.0-beta.1/load-60s.csv) · [Hashes](assets/benchmarks/beta-0.1.0-beta.1/artifact-hashes.txt) · [Visual report MP4](assets/benchmarks/beta-0.1.0-beta.1/summary.en.mp4?v=motion2)
 
 
 ## First launch with 4 visible CPUs

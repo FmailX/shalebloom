@@ -2,6 +2,13 @@
 
 [English](BENCHMARKS.md) · [Русский](BENCHMARKS.ru.md) · Українська
 
+<p align="center"><a href="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/summary.uk.mp4?v=motion2"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/motion-preview.uk.gif" width="800" alt="Дивитися відеопорівняння"></a><br><a href="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/summary.uk.mp4?v=motion2"><strong>▶ Дивитися відеопорівняння · MP4 · 34 s</strong></a></p>
+
+<sub>Анімація запуску ядер, фактичні виміри пам’яті за 60 секунд і журнали тестів. Не запис ігрового процесу.</sub>
+
+
+
+Вихідні виміри RSS за 60 секунд: [Shalebloom](assets/benchmarks/beta-0.1.0-beta.1/load-trace.shale.csv) · [Paper](assets/benchmarks/beta-0.1.0-beta.1/load-trace.paper.csv) · [Spigot](assets/benchmarks/beta-0.1.0-beta.1/load-trace.spigot.csv)
 Один хост · 3 виміри на етап · Java 21 · огляд 5 / симуляція 4 · без плагінів.
 Перший: новий світ і порожній згенерований кеш, офіційні файли підготовлено. Без мережі.
 Медіана та діапазон. Не є тестом TPS або місткості сервера.
@@ -68,7 +75,7 @@ Memory cgroup limit: not exposed
 Java: openjdk version "21.0.13.1" 2026-11-17 LTS
 ```
 
-[CSV — startup](assets/benchmarks/beta-0.1.0-beta.1/trials.csv) · [CSV — 60s load](assets/benchmarks/beta-0.1.0-beta.1/load-60s.csv) · [Hashes](assets/benchmarks/beta-0.1.0-beta.1/artifact-hashes.txt) · [Visual report MP4](assets/benchmarks/beta-0.1.0-beta.1/summary.uk.mp4)
+[CSV — startup](assets/benchmarks/beta-0.1.0-beta.1/trials.csv) · [CSV — 60s load](assets/benchmarks/beta-0.1.0-beta.1/load-60s.csv) · [Hashes](assets/benchmarks/beta-0.1.0-beta.1/artifact-hashes.txt) · [Visual report MP4](assets/benchmarks/beta-0.1.0-beta.1/summary.uk.mp4?v=motion2)
 
 
 ## Перший запуск із чотирма видимими CPU

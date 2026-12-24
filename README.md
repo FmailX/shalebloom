@@ -16,6 +16,10 @@ A native Rust server for **Minecraft: Java Edition 1.21.1** on **Linux x86‑64*
 
 <p align="center"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/showcase.en.svg" width="1000" alt="Linux Beta 0.1.0-beta.1 for Minecraft 1.21.1. Cold start, restart and memory compared with Paper and Spigot."></p>
 
+<p align="center"><a href="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/summary.en.mp4?v=motion2"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/motion-preview.en.gif" width="800" alt="Watch the benchmark video"></a><br><a href="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/summary.en.mp4?v=motion2"><strong>▶ Watch the benchmark video · MP4 · 34 s</strong></a></p>
+
+<sub>Animated startup race, measured 60-second memory traces, and actual test logs. Not gameplay footage.</sub>
+
 The charts include startup and memory; a separate 64-villager scenario measures observed tick progression, RAM and CPU.
 
 [Full benchmark and methodology](https://github.com/FmailX/shalebloom/blob/main/BENCHMARKS.md) · [Build and world-save logs](https://github.com/FmailX/shalebloom/blob/main/DEVELOPMENT.md)
