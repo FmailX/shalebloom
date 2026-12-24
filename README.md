@@ -18,8 +18,6 @@ A native Rust server for **Minecraft: Java Edition 1.21.1** on **Linux x86‑64*
 
 <p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/performance-loop-smooth.en.webp" width="960" alt="Animated performance matrix"></a></p>
 
-<sub>Fixed measured results; 90 FPS loop. No download required.</sub>
-
 The charts include startup and memory; a separate 64-villager scenario measures observed tick progression, RAM and CPU.
 
 [Full benchmark and methodology](https://github.com/FmailX/shalebloom/blob/main/BENCHMARKS.md) · [Build and world-save logs](https://github.com/FmailX/shalebloom/blob/main/DEVELOPMENT.md)

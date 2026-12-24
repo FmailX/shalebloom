@@ -4,8 +4,6 @@
 
 <p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/performance-loop-smooth.ru.webp" width="960" alt="Анимированное сравнение производительности"></a></p>
 
-<sub>Фактические результаты без счётчиков. Плавная анимация 90 FPS.</sub>
-
 
 
 Исходные замеры RSS за 60 секунд: [Shalebloom](assets/benchmarks/beta-0.1.0-beta.1/load-trace.shale.csv) · [Paper](assets/benchmarks/beta-0.1.0-beta.1/load-trace.paper.csv) · [Spigot](assets/benchmarks/beta-0.1.0-beta.1/load-trace.spigot.csv)
