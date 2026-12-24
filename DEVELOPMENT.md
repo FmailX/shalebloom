@@ -5,6 +5,19 @@ English · [Русский](BENCHMARKS.ru.md) · [Українська](BENCHMAR
 
 Exact QA4 Windows 11 isolated test: no-plugin startup, corrupted archive rejection, native install from SHA-256-pinned GNU Open Bukkit archive, LuckPerms permission persistence after restart. All four stopped cleanly. Linux QA4: 18 startup trials and 3 64-villager load tests, all clean saves. Published JAR has equivalent native/Java code and updated docs. Direct GitHub download of the final JAR, both separate Open Bukkit archive and source, and SHA256SUMS was verified byte-for-byte; auto-download inside Windows has not been separately rerun. Windows signing/reputation remains unresolved.
 
+## Current Windows and Linux test logs (0.2.0-beta)
+
+Real excerpts from isolated test-console logs, laid out for readability (not gameplay screenshots).
+
+### English
+![Windows and Linux verification](assets/benchmarks/current/benchmark-logs.en.png)
+
+### Русский
+![Проверка Windows и Linux](assets/benchmarks/current/benchmark-logs.ru.png)
+
+### Українська
+![Перевірка Windows та Linux](assets/benchmarks/current/benchmark-logs.uk.png)
+
 ## Historical 0.1.0-beta.1 verification — Linux
 
 **Version 0.1.0-beta.1**, Minecraft Java 1.21.1, Linux x86-64.
