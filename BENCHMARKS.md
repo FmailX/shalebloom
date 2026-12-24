@@ -2,9 +2,9 @@
 
 English · [Русский](BENCHMARKS.ru.md) · [Українська](BENCHMARKS.uk.md)
 
-<p align="center"><a href="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/summary.en.mp4?v=motion2"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/motion-preview.en.gif" width="800" alt="Watch the benchmark video"></a><br><a href="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/summary.en.mp4?v=motion2"><strong>▶ Watch the benchmark video · MP4 · 34 s</strong></a></p>
+<p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/performance-loop.en.webp" width="960" alt="Animated performance matrix"></a></p>
 
-<sub>Animated startup race, measured 60-second memory traces, and actual test logs. Not gameplay footage.</sub>
+<sub>Fixed measured results; 60 FPS loop. No download required.</sub>
 
 
 
@@ -75,7 +75,7 @@ Memory cgroup limit: not exposed
 Java: openjdk version "21.0.13.1" 2026-11-17 LTS
 ```
 
-[CSV — startup](assets/benchmarks/beta-0.1.0-beta.1/trials.csv) · [CSV — 60s load](assets/benchmarks/beta-0.1.0-beta.1/load-60s.csv) · [Hashes](assets/benchmarks/beta-0.1.0-beta.1/artifact-hashes.txt) · [Visual report MP4](assets/benchmarks/beta-0.1.0-beta.1/summary.en.mp4?v=motion2)
+[CSV — startup](assets/benchmarks/beta-0.1.0-beta.1/trials.csv) · [CSV — 60s load](assets/benchmarks/beta-0.1.0-beta.1/load-60s.csv) · [Hashes](assets/benchmarks/beta-0.1.0-beta.1/artifact-hashes.txt)
 
 
 ## First launch with 4 visible CPUs
@@ -87,4 +87,3 @@ Optional flag `-Dshalebloom.cache.parallel=true`: 4 visible CPU cores and at lea
 [CSV](assets/benchmarks/beta-0.1.0-beta.1/optional-cache.csv)
 
 ![Test environment](assets/benchmarks/beta-0.1.0-beta.1/hardware.en.png)
-Video is a visual report based on real measurements and log excerpts, not recorded gameplay.
