@@ -2,7 +2,7 @@
 
 <p align="center"><strong>JAR readiness</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg?status=beta-0.1.0-beta.1" width="520" alt="JAR readiness"></a></p>
 
-<sub>Linux Beta 0.1.0-beta.1: packaged and benchmarked. Distribution review and maintainer approval remain pending; percentage is an engineering estimate.</sub>
+<sub>Linux Beta 0.1.0-beta.1: packaged and benchmarked. Release draft prepared; public-distribution review remains open. Percentage is an engineering estimate.</sub>
 
 <h1 align="center">Shalebloom</h1>
 <p align="center"><strong>Native Rust server port for Minecraft: Java Edition 1.21.1</strong></p>
@@ -44,11 +44,11 @@ The **server engine** accepts connections, runs the world one tick at a time, ge
 | Game version | Minecraft: Java Edition **1.21.1** |
 | Engine | Native **Rust** |
 | Distribution | Linux `server.jar` launcher |
-| Release status | Beta tested; publication pending |
+| Release status | Beta tested; release draft prepared |
 
 ## Downloads
 
-Verified builds and SHA-256 checksums will appear under [Releases](https://github.com/FmailX/shalebloom/releases). No artifacts have been published.
+The verified Linux Beta and SHA-256 checksums are prepared for release. They will be publicly available under [Releases](https://github.com/FmailX/shalebloom/releases) once the distribution review is complete.
 
 ## What gets validated
 
