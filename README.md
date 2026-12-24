@@ -70,6 +70,43 @@ pause
 
 Linux: `java -jar server.jar nogui`. First launch downloads official Minecraft 1.21.1 files from Mojang and prepares local reports. Accept the EULA only if you agree. Use an unprivileged user. Optional Bukkit plugins require Java 25+ and the separate Open Bukkit Layer.
 
+### RAM recommendations (Linux and Windows)
+
+Shalebloom normally adapts its native memory usage automatically. Start with the default command above. If you share a machine with other services, you can set a **native memory budget** in MiB instead of using Paper-style Java heap flags.
+
+**Windows — start.bat (example: 4 GiB budget):**
+```bat
+@echo off
+cd /d "%~dp0"
+set "SOULSHALE_PERFORMANCE__BUDGET__MEMORY=4096"
+java -jar server.jar nogui
+pause
+```
+
+**Linux — terminal (same budget):**
+```bash
+SOULSHALE_PERFORMANCE__BUDGET__MEMORY=4096 java -jar server.jar nogui
+```
+
+Alternatively, edit the existing `[performance.budget]` section in `soulshale.toml` (do not duplicate the section) and restart:
+```toml
+[performance.budget]
+memory = 4096
+```
+
+| Suggested server budget | Starting scenario |
+| :--- | :--- |
+| 2048 MiB (2 GiB) | Small test/world server, preferably no Java plugins |
+| 4096 MiB (4 GiB) | Small plugin server or a world with more active chunks |
+| 8192 MiB (8 GiB) or more | Heavier worlds, exploration or multiple plugins |
+
+These are conservative starting settings, not measured player-capacity guarantees or minimum system requirements. Leave additional free RAM for the OS, other applications, first-start preparation and JVM overhead. For example, on a machine with 8 GiB total, start with a 4 GiB budget if other services also run. Reduce view and simulation distances if memory pressure is high.
+
+> [!IMPORTANT]
+> This budget guides native cache sizing; it is **not a hard RAM cap or preallocation**. `-Xms` and `-Xmx` before `-jar` affect the launcher JVM, not the Rust engine or the separate Open Bukkit Layer's own heap. With Java plugins, keep additional headroom and use the layer's JVM configuration if necessary. Check the startup `Hardware: ... budget ...` line and monitor actual memory under load. For a strict total process-group limit, use a hosting panel or OS/container resource controls.
+
+[Upstream memory configuration reference (base revision)](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/docs/configuration.md#performancebudget)
+
 ## What gets validated
 
 - The packaged server starts through `java -jar`.
