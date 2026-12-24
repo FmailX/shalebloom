@@ -1,5 +1,7 @@
 # Shalebloom native port source
 
+**Browsable Rust source (0.2.1-beta):** [28 selected native Rust files and checksum manifest](rust-0.2.1/README.md), reconstructed solely from the public patches and pinned upstream. This does not constitute a complete buildable workspace.
+
 **0.2.1-beta:** [WorldEdit repair code and source provenance](worldedit-0.2.1/README.md). The separate GPL adapter and its corresponding source are linked from the release.
 
 **0.2.0-beta update:** The original review patch below describes the 0.1.1-beta baseline. [Additional cross-platform source and provenance](windows-0.2.0/README.md) records the version, separate GNU Open Bukkit pin and launcher changes. The full separate Java bootstrap source has not yet been recovered; this is not a verified end-to-end reproducible JAR build.
