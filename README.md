@@ -4,6 +4,7 @@
 
 <sub>Shalebloom 0.2.0-beta опубліковано 24 грудня 2026 року для Linux та Windows. 100% означає завершений етап випуску Beta, а не повну сумісність із Vanilla та всіма плагінами.</sub>
 
+<p align="center"><a name="shalebloom-icon"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/branding/shalebloom-icon.png" width="104" alt="Іконка Shalebloom"></a></p>
 <h1 align="center">Shalebloom</h1>
 <p align="center"><strong>Нативне серверне ядро на Rust для Minecraft: Java Edition 1.21.1</strong></p>
 <p align="center"><a name="shalebloom-project-tech"><img alt="Rust" src="https://img.shields.io/badge/Rust-46566B?style=flat&amp;logo=rust&amp;logoColor=white">&nbsp; <img alt="Minecraft 1.21.1" src="https://img.shields.io/badge/Minecraft%201.21.1-286B56?style=flat">&nbsp; <img alt="Linux x86-64" src="https://img.shields.io/badge/Linux%20x86--64-46566B?style=flat&amp;logo=linux&amp;logoColor=white">&nbsp; <img alt="Windows x64" src="https://img.shields.io/badge/Windows%20x64-3168AC?style=flat&amp;logo=windows&amp;logoColor=white"></a></p>
