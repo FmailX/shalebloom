@@ -2,9 +2,9 @@
 
 English · [Русский](BENCHMARKS.ru.md) · [Українська](BENCHMARKS.uk.md)
 
-<p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/performance-loop.en.webp" width="960" alt="Animated performance matrix"></a></p>
+<p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/performance-loop-smooth.en.webp" width="960" alt="Animated performance matrix"></a></p>
 
-<sub>Fixed measured results; 60 FPS loop. No download required.</sub>
+<sub>Fixed measured results; 90 FPS loop. No download required.</sub>
 
 
 

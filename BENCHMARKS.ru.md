@@ -2,9 +2,9 @@
 
 [English](BENCHMARKS.md) · Русский · [Українська](BENCHMARKS.uk.md)
 
-<p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/performance-loop.ru.webp" width="960" alt="Анимированное сравнение производительности"></a></p>
+<p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/performance-loop-smooth.ru.webp" width="960" alt="Анимированное сравнение производительности"></a></p>
 
-<sub>Фактические результаты без счётчиков. Плавная анимация 60 FPS.</sub>
+<sub>Фактические результаты без счётчиков. Плавная анимация 90 FPS.</sub>
 
 
 
