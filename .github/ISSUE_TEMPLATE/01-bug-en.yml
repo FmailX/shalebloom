@@ -9,15 +9,15 @@ body:
     attributes:
       label: "Shalebloom build"
       description: "Exact build, tag or SHA-256"
-      placeholder: "0.1.1-beta"
+      placeholder: "0.2.0-beta"
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
       label: "Environment"
-      description: "OS, CPU architecture, Java and Minecraft client versions, proxy and plugin layer if used."
-      placeholder: "Linux x86-64, Java 21, Minecraft 1.21.1"
+      description: "OS, CPU architecture, Java and Minecraft client versions, proxy and plugin layer if used. If Windows, report whether Smart App Control is enabled and whether Java or the native engine was blocked."
+      placeholder: "Windows 11 x64 / Linux x86-64, Java 21, Minecraft 1.21.1"
     validations:
       required: true
   - type: textarea

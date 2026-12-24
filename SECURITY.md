@@ -50,3 +50,5 @@ The beta is intended for isolated test environments, not production. Never use y
 | Попередні тестові збірки | Замінені; для відтворення використовуйте поточну Beta |
 
 Бета призначена для ізольованих тестових середовищ, а не для робочих серверів. Ніколи не використовуйте єдину копію світу. Не заявляється про проходження аудиту безпеки чи гарантовані строки виправлення.
+
+**Windows / Windows / Windows:** Smart App Control can block the unsigned native engine. The BAT launcher does not bypass this policy. Do not disable your protection to run it. / Smart App Control может блокировать неподписанное ядро; BAT-файл не обходит защиту. / Smart App Control може блокувати непідписане ядро; BAT-файл не обходить захист.

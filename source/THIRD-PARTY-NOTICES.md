@@ -1,5 +1,7 @@
 # Shalebloom 0.1.0-beta.1 · third-party notices for the Linux Beta JAR
 
+**0.2.0-beta cross-platform update:** the original Linux notice below is preserved as historical attribution; the universal JAR includes separate Linux and Windows native dependency inventories under `soulshale/linux-x86_64/THIRD-PARTY-LICENSES` and `soulshale/windows-x86_64/THIRD-PARTY-LICENSES`, launcher inventory, original LICENSE and NOTICE, and separate Shalebloom terms. The optional [Open Bukkit Layer GNU runtime](https://github.com/FmailX/shalebloom/releases/download/v0.2.0-beta/openbukkit-0.1.37-x86_64-pc-windows-gnu.tar.gz) retains its upstream notices and licenses; [corresponding source](https://github.com/FmailX/shalebloom/releases/download/v0.2.0-beta/openbukkit-0.1.37-x86_64-pc-windows-gnu-source.tar.gz). The adapter is not bundled into the Shalebloom engine JAR.
+
 - **Soulshale**, by Hannes Thöne and contributors, is the upstream project:
   [GitHub](https://github.com/hthoene/soulshale) · [website](https://soulshale.org) ·
   [pinned source revision](https://github.com/hthoene/soulshale/tree/f0914e99e1509e4eb594141b0d664f8052a58183).

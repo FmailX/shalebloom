@@ -9,15 +9,15 @@ body:
     attributes:
       label: "Збірка Shalebloom"
       description: "Точна версія, тег або SHA-256"
-      placeholder: "0.1.1-beta"
+      placeholder: "0.2.0-beta"
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
       label: "Середовище"
-      description: "ОС, архітектура CPU, версії Java та клієнта Minecraft, проксі та шар плагінів, якщо використовуються."
-      placeholder: "Linux x86-64, Java 21, Minecraft 1.21.1"
+      description: "ОС, архітектура CPU, версії Java та клієнта Minecraft, проксі та шар плагінів, якщо використовуються. Для Windows зазначте, чи ввімкнено Smart App Control і який компонент блокується: Java чи нативне ядро."
+      placeholder: "Windows 11 x64 / Linux x86-64, Java 21, Minecraft 1.21.1"
     validations:
       required: true
   - type: textarea
