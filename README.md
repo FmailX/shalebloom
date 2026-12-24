@@ -1,8 +1,8 @@
 <p align="center"><a name="shalebloom-banner"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/banner.svg" width="100%" alt="Shalebloom: серверное ядро на Rust для Java Edition 1.21.1"></a></p>
 
-<p align="center"><strong>Готовность выпуска Beta для Linux и Windows</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg?status=published-beta-0.2.0-beta" width="520" alt="Готовность выпуска Beta для Linux и Windows"></a></p>
+<p align="center"><strong>Готовность выпуска Beta для Linux и Windows</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg?status=published-beta-0.2.1-beta" width="520" alt="Готовность выпуска Beta для Linux и Windows"></a></p>
 
-<sub>Shalebloom 0.2.0-beta опубликована 24 декабря 2026 года для Linux и Windows. 100% означает завершённый этап выпуска Beta, а не полную совместимость с Vanilla и всеми плагинами.</sub>
+<sub>Shalebloom 0.2.1-beta опубликована 24 декабря 2026 года для Linux и Windows. 100% означает завершённый этап выпуска Beta, а не полную совместимость с Vanilla и всеми плагинами.</sub>
 
 <p align="center"><a name="shalebloom-icon"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/branding/shalebloom-icon.png" width="104" alt="Иконка Shalebloom"></a></p>
 <h1 align="center">Shalebloom</h1>
@@ -45,15 +45,17 @@ Shalebloom — самостоятельный сервер для многопо
 | Версия игры | Minecraft: Java Edition **1.21.1** |
 | Ядро | Нативная реализация на **Rust** |
 | Формат поставки | Единый `server.jar` для Linux и Windows |
-| Статус | [Публичная Beta 0.2.0-beta](https://github.com/FmailX/shalebloom/releases/tag/v0.2.0-beta) · Pre-release |
+| Статус | [Публичная Beta 0.2.1-beta](https://github.com/FmailX/shalebloom/releases/tag/v0.2.1-beta) · Pre-release |
 
 ## Загрузки
 
-[Скачать Beta для Linux и Windows (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.2.0-beta/Shalebloom-0.2.0-beta.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.2.0-beta/SHA256SUMS) · [Описание релиза и установка](https://github.com/FmailX/shalebloom/releases/tag/v0.2.0-beta) · [Журнал изменений](https://github.com/FmailX/shalebloom/blob/main/CHANGELOG.ru.md)
+[Скачать Beta для Linux и Windows (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.2.1-beta/Shalebloom-0.2.1-beta.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.2.1-beta/SHA256SUMS) · [Описание релиза и установка](https://github.com/FmailX/shalebloom/releases/tag/v0.2.1-beta) · [Журнал изменений](https://github.com/FmailX/shalebloom/blob/main/CHANGELOG.ru.md)
 
 [Исходники нативного порта (патч)](https://github.com/FmailX/shalebloom/blob/main/source/README.ru.md) · [Условия исходников](https://github.com/FmailX/shalebloom/blob/main/source/SOURCE-TERMS.md)
 
 Патч нативного кода открыт для изучения. Не все отдельные исходники Java-загрузчика пока включены; полной воспроизводимой сборки JAR не заявляем.
+
+**0.2.1-beta:** Исправлена совместимость официальных WorldEdit Bukkit 7.3.8 и 7.3.9 с Open Bukkit Layer 0.1.37. Проверенный отдельный адаптер устанавливается автоматически при разрешённом автообновлении и автоустановке. Пользовательские адаптеры и данные миров сохраняются. Проверено на Linux и настоящей Windows 11.
 
 **0.2.0-beta:** один JAR для Linux и Windows x64. Проверка целостности нативного файла, исправлены пути Windows с пробелами и Unicode. При наличии плагинов Windows устанавливает отдельный проверенный GNU-адаптер Open Bukkit Layer. Перед обновлением остановите сервер и создайте резервную копию.
 
@@ -115,7 +117,7 @@ memory = 4096
 - Сохранение и повторное открытие мира после перезапуска без непреднамеренного обновления формата.
 ## Производительность
 
-**Linux-замеры кроссплатформенной сборки 0.2.0-beta QA4:** 18 запусков и 3 нагрузочных теста за одну сессию, AMD EPYC 9V45, 4 логических CPU, 9967 МиБ ОЗУ, Java 21, без плагинов. Исполняемые компоненты опубликованного JAR совпадают; обновлена только документация. Это не сравнение производительности Windows.
+**Linux-замеры кроссплатформенной сборки 0.2.0-beta QA4:** 18 запусков и 3 нагрузочных теста за одну сессию, AMD EPYC 9V45, 4 логических CPU, 9967 МиБ ОЗУ, Java 21, без плагинов. Исполняемые компоненты JAR 0.2.0-beta совпадали; обновлена только документация. Это не сравнение производительности Windows.
 
 | Ядро | Первый чанк (холодный) | Первый чанк (повторный) | RSS при повторном | RSS, 64 жителя | Тики/с |
 | :--- | ---: | ---: | ---: | ---: | ---: |
