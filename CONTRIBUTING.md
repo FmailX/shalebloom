@@ -4,7 +4,7 @@
 
 ## Русский
 
-Shalebloom рассчитан на Minecraft: Java Edition 1.21.1 для Linux. Первая [публичная Linux Beta 0.1.0-beta.1](https://github.com/FmailX/shalebloom/releases/tag/v0.1.0-beta.1) доступна для тестирования. В репозитории размещаются релизы и документация проекта; приём изменений исходного кода здесь пока не открыт.
+Shalebloom рассчитан на Minecraft: Java Edition 1.21.1 для Linux. Последняя [публичная Linux Beta 0.1.0-beta.2](https://github.com/FmailX/shalebloom/releases/tag/v0.1.0-beta.2) доступна для тестирования. В репозитории размещаются релизы и документация проекта; приём изменений исходного кода здесь пока не открыт.
 
 ### Сообщить об ошибке
 
@@ -20,7 +20,7 @@ Shalebloom рассчитан на Minecraft: Java Edition 1.21.1 для Linux. 
 
 ## English
 
-Shalebloom targets Minecraft: Java Edition 1.21.1 on Linux. The first [public Linux Beta 0.1.0-beta.1](https://github.com/FmailX/shalebloom/releases/tag/v0.1.0-beta.1) is available for testing. This repository hosts releases and project documentation; source-code contributions are not yet open here.
+Shalebloom targets Minecraft: Java Edition 1.21.1 on Linux. The latest [public Linux Beta 0.1.0-beta.2](https://github.com/FmailX/shalebloom/releases/tag/v0.1.0-beta.2) is available for testing. This repository hosts releases and project documentation; source-code contributions are not yet open here.
 
 ### Report a bug
 
@@ -36,7 +36,7 @@ For potential vulnerabilities, follow the [security policy](SECURITY.md) instead
 
 ## Українська
 
-Shalebloom розрахований на Minecraft: Java Edition 1.21.1 для Linux. Перша [публічна Linux Beta 0.1.0-beta.1](https://github.com/FmailX/shalebloom/releases/tag/v0.1.0-beta.1) доступна для тестування. У репозиторії розміщуються випуски та документація проєкту; приймання змін вихідного коду тут поки не відкрито.
+Shalebloom розрахований на Minecraft: Java Edition 1.21.1 для Linux. Остання [публічна Linux Beta 0.1.0-beta.2](https://github.com/FmailX/shalebloom/releases/tag/v0.1.0-beta.2) доступна для тестування. У репозиторії розміщуються випуски та документація проєкту; приймання змін вихідного коду тут поки не відкрито.
 
 ### Повідомити про помилку
 
