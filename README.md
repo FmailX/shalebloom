@@ -1,8 +1,8 @@
 <p align="center"><a name="shalebloom-banner"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/banner.svg" width="100%" alt="Shalebloom — native Rust server port for Java Edition 1.21.1"></a></p>
 
-<p align="center"><strong>JAR readiness</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg?status=beta73" width="520" alt="JAR readiness"></a></p>
+<p align="center"><strong>JAR readiness</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg?status=beta-0.1.0-beta.1" width="520" alt="JAR readiness"></a></p>
 
-<sub>Linux Beta .73: candidate packaged and smoke-tested. Load testing and publication clearance are still pending. This percentage is an engineering estimate.</sub>
+<sub>Linux Beta 0.1.0-beta.1: packaged and benchmarked. Distribution review and maintainer approval remain pending; percentage is an engineering estimate.</sub>
 
 <h1 align="center">Shalebloom</h1>
 <p align="center"><strong>Native Rust server port for Minecraft: Java Edition 1.21.1</strong></p>
@@ -14,9 +14,9 @@
 
 A native Rust server for **Minecraft: Java Edition 1.21.1** on **Linux x86‑64**. Start the server JAR with **Java 21**. Java plugin support is partial and uses an optional compatibility layer.
 
-<p align="center"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/showcase/linux-beta73.en.svg" width="1000" alt="Linux Beta .73 for Minecraft 1.21.1. Cold start, restart and memory compared with Paper and Spigot."></p>
+<p align="center"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/showcase.en.svg" width="1000" alt="Linux Beta 0.1.0-beta.1 for Minecraft 1.21.1. Cold start, restart and memory compared with Paper and Spigot."></p>
 
-These measurements cover first chunk delivery and memory, not multiplayer TPS.
+The charts include startup and memory; a separate 64-villager scenario measures observed tick progression, RAM and CPU.
 
 [Full benchmark and methodology](https://github.com/FmailX/shalebloom/blob/main/BENCHMARKS.md) · [Build and world-save logs](https://github.com/FmailX/shalebloom/blob/main/DEVELOPMENT.md)
 
@@ -29,7 +29,7 @@ The **server engine** accepts connections, runs the world one tick at a time, ge
 ### Why Rust?
 
 - **Memory control.** The Rust engine manages memory through [ownership](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html), without relying on a garbage collector.
-- **Room to optimize.** Native code and control over data layout let us tune memory use, chunk loading and tick time. Lower RAM usage and more consistent ticks are goals, not measured advantages over Paper.
+- **Room to optimize.** Native code and control over data layout let us tune memory use, chunk loading and tick time. Lower RAM consumption was measured in the controlled scenarios below; overall tick consistency and capacity are not established.
 - **Compatibility is separate.** A JAR launcher does not make Shalebloom a drop-in replacement for Paper or Spigot. World migration and Java plugin compatibility are tested separately and are not guaranteed.
 
 > [!NOTE]
@@ -42,7 +42,7 @@ The **server engine** accepts connections, runs the world one tick at a time, ge
 | Game version | Minecraft: Java Edition **1.21.1** |
 | Engine | Native **Rust** |
 | Distribution | Linux `server.jar` launcher |
-| Release status | Pre-release validation pending |
+| Release status | Beta tested; publication pending |
 
 ## Downloads
 
@@ -56,25 +56,25 @@ Verified builds and SHA-256 checksums will appear under [Releases](https://githu
 
 ## Performance
 
-Linux x86-64, Java Edition 1.21.1, one client, no server plugins. Medians of three trials per engine and mode.
+Exact Beta artifact; single virtual Linux host: **AMD EPYC 9V45 96-Core Processor**, four assigned logical CPUs (0,1,2,3), 9967 MiB reported RAM, Java 21. Three runs per engine and phase, plus separate 60-second 64-villager scenario. No plugins; one protocol client.
 
-| Engine | First chunk, cold | First chunk, restart | RSS after restart |
-| :--- | ---: | ---: | ---: |
-| **Shalebloom .73 (Linux Beta candidate)** | 36.38 s | 1.20 s | 205 MiB |
-| Paper 1.21.1 (133) | 51.35 s | 21.90 s | 1,037 MiB |
-| Spigot 1.21.1 (4344) | 35.28 s | 22.43 s | 699 MiB |
+| Engine | Cold first chunk | Warm first chunk | Warm RSS | 64-villager RSS | Observed ticks/s |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Shalebloom 0.1.0-beta.1 | 78.78 s | 1.20 s | 205 MiB | 150 MiB | 20.00 |
+| Paper 1.21.1 (133) | 84.11 s | 37.76 s | 1074 MiB | 1108 MiB | 20.17 |
+| Spigot 1.21.1 (4344) | 58.92 s | 33.22 s | 758 MiB | 1118 MiB | 19.26 |
 
-Shalebloom .73 used less memory and restarted fastest in this scenario. Spigot was slightly faster on a cold start. This is not a TPS or multiplayer load test.
+These measured results apply only to the tested scenarios; not a claim of overall superiority, maximum capacity or full parity.
 
-[Full comparison, figures and methodology](BENCHMARKS.md)
+[Full comparison and methodology](https://github.com/FmailX/shalebloom/blob/main/BENCHMARKS.md)
 
 ## Capabilities and plugins (Beta)
 
 The native Linux x86-64 server targets Minecraft: Java Edition 1.21.1. Test clients joined and loaded chunks; world saves, entity and chest persistence, and selected block and world-migration scenarios were checked. This is not a claim of full Vanilla parity.
 
 - **Native:** Linux shared libraries targeting the Soulshale plugin ABI. Rust is a supported option, not a requirement; binaries must match the host architecture and ABI. This candidate does not promise support for plugins written for a different Rust server.
-- **Java Bukkit/Spigot/Paper plugins:** supported on a compatibility basis through the optional Open Bukkit Layer, not directly by the Rust engine. Shalebloom’s Java launcher targets Java 21; the pinned Open Bukkit Layer 0.1.37 needs Java 25. The layer is not bundled. Compatibility varies, especially for plugins that rely on Paper or Minecraft internals (NMS).
-- **Verification:** LuckPerms and basic WorldEdit operations with an adapter were exercised on an earlier development build, not revalidated for this candidate. This benchmark uses no plugins. Windows and Fabric/NeoForge mod support are not part of this Beta.
+- **Java Bukkit/Spigot/Paper plugins:** supported on a compatibility basis through the optional Open Bukkit Layer, not directly by the Rust engine. Shalebloom’s Java launcher targets Java 21; the pinned Open Bukkit Layer 0.1.37 needs Java 25+. The layer is not bundled. Compatibility varies, especially for plugins that rely on Paper or Minecraft internals (NMS).
+- **Verification:** LuckPerms 5.5.71 and WorldEdit 7.3.9 set/undo/block orientation were rechecked on exact Beta with the separate corrected Open Bukkit Layer adapter (Java 27). No universal plugin compatibility, Windows or Fabric/NeoForge mod support is claimed.
 
 [Plugin architecture in the upstream docs](https://docs.soulshale.org/how-soulshale-works/plugins)
 

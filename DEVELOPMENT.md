@@ -1,23 +1,25 @@
-# Development & verification
+# Shalebloom Beta — development and verification
+English · [Русский](BENCHMARKS.ru.md) · [Українська](BENCHMARKS.uk.md)
 
-[Benchmarks (English)](BENCHMARKS.md) · [Результаты (русский)](BENCHMARKS.ru.md) · [Результати (українська)](BENCHMARKS.uk.md)
+**Version 0.1.0-beta.1**, Minecraft Java 1.21.1, Linux x86-64.
+The images below are real excerpts from compilation and protocol-client test logs laid out for readability, not game screenshots. Earlier RC tests were conducted separately.
 
-These cards use real build and test logs from Shalebloom Linux Beta .73 for Minecraft: Java Edition 1.21.1. The log excerpts were laid out for readability; they are not in-game screenshots.
+## English
 
-## Rust build and packaging
+![Verification](assets/benchmarks/beta-0.1.0-beta.1/verification.en.png)
 
-The Rust release build completed. The archive check verified that repackaging the documentation left the runtime files unchanged.
+[Benchmark report](BENCHMARKS.md)
 
-![Rust compiler output, archive verification, and license-file checks](development-build-beta73.png)
+## Русский
 
-## First launch and world persistence
+![Verification](assets/benchmarks/beta-0.1.0-beta.1/verification.ru.png)
 
-A clean launch fetched the required official server files. In a separate fixture, a Minecraft 1.21.1 test client moved items into a chest and confirmed the saved contents after a clean restart.
+[Benchmark report](BENCHMARKS.ru.md)
 
-![First-launch log, test-client connection, and chest persistence after restart](development-test-beta73.png)
+## Українська
 
-These checks cover the scenarios shown, not every game mechanic or plugin. See the [benchmark methodology](BENCHMARKS.md) for what the performance runs measured.
+![Verification](assets/benchmarks/beta-0.1.0-beta.1/verification.uk.png)
 
-## Upstream attribution
+[Benchmark report](BENCHMARKS.uk.md)
 
-Shalebloom ports [Soulshale](https://github.com/hthoene/soulshale) by [Hannes Thöne (@hthoene)](https://github.com/hthoene) and its [contributors](https://github.com/hthoene/soulshale/graphs/contributors). See the [official site](https://soulshale.org/) and the pinned upstream [LICENSE](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/LICENSE) and [NOTICE](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/NOTICE).
+Upstream: [Soulshale](https://github.com/hthoene/soulshale) by [Hannes Thöne](https://github.com/hthoene) and contributors. Port/development: [Noxar (@FmailX)](https://github.com/FmailX). Not affiliated with Mojang or Microsoft. No universal parity or legal clearance is claimed.

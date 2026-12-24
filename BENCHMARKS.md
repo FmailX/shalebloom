@@ -1,51 +1,83 @@
-# Shalebloom .73: startup and memory
+# Shalebloom Linux Beta comparison
 
 English · [Русский](BENCHMARKS.ru.md) · [Українська](BENCHMARKS.uk.md)
 
-**Experimental Linux Beta candidate · Minecraft: Java Edition 1.21.1 · tested December 20, 2026.**
+Same host · 3 trials per phase · Java 21 · view 5 / simulation 4 · no plugins.
+Cold: fresh world and generated caches, official inputs staged; no network.
+Median and min–max range. This is not a TPS or player-capacity benchmark.
 
-![Visual comparison of Shalebloom, Paper and Spigot](benchmark-comparison.en.png)
+| Core | Cold (seconds) | Warm (seconds) | Cold (MiB) | Warm (MiB) |
+|---|---:|---:|---:|---:|
+| Shalebloom Beta 0.1.0-beta.1 | 78.78 (74.08–85.79) | 1.20 (1.16–1.28) | 273 (269–274) | 205 (204–206) |
+| Paper 133 | 84.11 (83.74–92.28) | 37.76 (35.61–44.78) | 1295 (1216–1484) | 1074 (999–1165) |
+| Spigot 4344 | 58.92 (55.39–73.90) | 33.22 (31.86–37.98) | 858 (668–1012) | 758 (730–821) |
 
-## Results
+SHA-256:
 
-| Engine | First chunk, cold | First chunk, restart | RSS, cold | RSS, restart |
-| :--- | ---: | ---: | ---: | ---: |
-| Shalebloom .73 | 36.38 s | 1.20 s | 277 MiB | 205 MiB |
-| Paper 1.21.1 (build 133) | 51.35 s | 21.90 s | 1,204 MiB | 1,037 MiB |
-| Spigot 1.21.1 (4344) | 35.28 s | 22.43 s | 825 MiB | 699 MiB |
+- Shalebloom Beta 0.1.0-beta.1: 34b3b5315041379f7af83fd8eb1125eddc6974075347557e565379a980c24f95
+- Paper 133: 39bd8c00b9e18de91dcabd3cc3dcfa5328685a53b7187a2f63280c22e2d287b9
+- Spigot 4344: e2828227ed7ee5c8766043ae6f707e3c432563b7e9a33aaae507cbb8fdbfb452
 
-Shalebloom had the fastest restart and lowest sampled memory use in this scenario. Spigot reached the first chunk about 1.10 s sooner on a cold start. These results do not rank the engines under sustained player or plugin load.
 
-## Method
+![Comparison](assets/benchmarks/beta-0.1.0-beta.1/comparison.en.png)
 
-- 18 successful runs: three cold/restart pairs per engine. The run order rotated on the same Linux x86-64 host, with each test pinned to the same four logical CPUs. All engines were launched with Temurin Java 21.0.13.1 (256 MiB initial heap, 2 GiB maximum for the JVM; these limits do not bound Shalebloom’s native memory).
-- One local Minecraft 1.21.1 protocol test client, no server plugins, seed 42, view distance 5 and simulation distance 4. A cold run starts a fresh world and prepares local reports; a restart reopens the same world. Official downloads were staged before timing. Shalebloom used its optional parallel cache preparation.
-- Time runs from process launch to the client’s first usable chunk. Memory is process-tree RSS over a five-second window after that event, measured as the median per run, then summarized by the median across repeats. This is not PSS, peak memory, or a TPS test.
-- One Spigot pair was excluded and rerun from a fresh fixture after a nonzero shutdown. All reported pairs completed startup and shutdown successfully. The earlier Preview 6 test used different startup criteria, PSS and a different workload; the numbers are not directly comparable.
+Method: AMD EPYC 9V45 96-Core Processor, four logical CPUs (0,1,2,3), Temurin Java 21.0.13.1. All JVMs use -Xms256M -Xmx2G -XX:ActiveProcessorCount=2; the Rust native memory is not bounded by the JVM heap cap. Timing from process launch to first chunk observed by the local client. RSS sums the process tree for five seconds after first chunk; shared pages may be counted multiple times. Three pairs per core, rotating order, seed 42. All 18 starts and saves succeeded. These are one-host measured results, not a capacity guarantee.
 
-## Test log excerpts
+Separate load scenario: 64 living villagers, one connected client, same enclosed platform, count verified before and after each run. Game time sampled over 60 seconds after 25 seconds of settling. Values above 20 reflect catch-up/sampling, not sustained TPS above 20. Not an MSPT test, not large-scale player or plugin load.
 
-![Actual server and client output from the first successful cold run for each engine](benchmark-logs.en.png)
 
-## Capabilities and plugins (Beta)
+CPU: mean logical-core equivalents of the server process tree in the same post-first-chunk sample window (1.0 = one fully busy logical CPU); median of 3 runs per phase, not peak or load capacity.
 
-The native Linux x86-64 server targets Minecraft: Java Edition 1.21.1. Test clients joined and loaded chunks; world saves, entity and chest persistence, and selected block and world-migration scenarios were checked. This is not a claim of full Vanilla parity.
+| Engine | Cold CPU | Warm CPU |
+|---|---:|---:|
+| Shalebloom Beta 0.1.0-beta.1 | 1.498 | 0.092 |
+| Paper 133 | 2.800 | 3.466 |
+| Spigot 4344 | 3.356 | 2.726 |
 
-- **Native:** Linux shared libraries targeting the Soulshale plugin ABI. Rust is a supported option, not a requirement; binaries must match the host architecture and ABI. This candidate does not promise support for plugins written for a different Rust server.
-- **Java Bukkit/Spigot/Paper plugins:** supported on a compatibility basis through the optional Open Bukkit Layer, not directly by the Rust engine. Shalebloom’s Java launcher targets Java 21; the pinned Open Bukkit Layer 0.1.37 needs Java 25. The layer is not bundled. Compatibility varies, especially for plugins that rely on Paper or Minecraft internals (NMS).
-- **Verification:** LuckPerms and basic WorldEdit operations with an adapter were exercised on an earlier development build, not revalidated for this candidate. This benchmark uses no plugins. Windows and Fabric/NeoForge mod support are not part of this Beta.
+Exact Beta was separately tested with LuckPerms 5.5.71 and WorldEdit 7.3.9 (set/undo/block orientation) via Open Bukkit Layer 0.1.37 and the corrected optional adapter on Java 27. The core benchmark is without plugins; no universal compatibility is claimed.
 
-[Plugin architecture in the upstream docs](https://docs.soulshale.org/how-soulshale-works/plugins)
+![Real server/client log excerpts](assets/benchmarks/beta-0.1.0-beta.1/benchmark-logs.en.png)
 
-<details>
-<summary>Exact artifact hashes (SHA-256)</summary>
+## Extended 60-second scenario
 
-- Shalebloom .73: `3ab6241332dab811e3ff822dd01527d62f9b5670b36678d0f1ae0c98144672c3`
-- Paper 1.21.1 (build 133): `39bd8c00b9e18de91dcabd3cc3dcfa5328685a53b7187a2f63280c22e2d287b9`
-- Spigot 1.21.1 (4344): `078c50d34b1afc8e9dcb786c66260767786ba5d80a1265d650d5783ab4522ac2`
+Values above 20 reflect observed game-time progression during catch-up and sampling, not sustained TPS above Minecraft’s nominal 20. The extended measurement below is the primary load result. Identical 64-villager fixture, one protocol client, 25 seconds of settling, then 60 seconds of observation; counts verified before/after, all saves succeeded. RSS and CPU are measured during the same minute. This is not a measurement of MSPT, maximum concurrent players, or general feature parity.
 
-</details>
+| Engine | Ticks | Elapsed (s) | Observed ticks/s | RSS (MiB) | CPU cores |
+|---|---:|---:|---:|---:|---:|
+| Shalebloom Beta 0.1.0-beta.1 | 1201 | 60.054 | 19.999 | 150.2 | 0.076 |
+| Paper 133 | 1211 | 60.052 | 20.166 | 1108.3 | 0.938 |
+| Spigot 4344 | 1156 | 60.026 | 19.258 | 1118.2 | 1.583 |
 
-## Upstream attribution
+![Load comparison](assets/benchmarks/beta-0.1.0-beta.1/load-comparison.en.png)
 
-Shalebloom ports [Soulshale](https://github.com/hthoene/soulshale) by [Hannes Thöne (@hthoene)](https://github.com/hthoene) and its [contributors](https://github.com/hthoene/soulshale/graphs/contributors). See the [official site](https://soulshale.org/) and the pinned upstream [LICENSE](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/LICENSE) and [NOTICE](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/NOTICE).
+## Hardware and raw evidence
+
+Exact Beta artifact; single virtual Linux host: **AMD EPYC 9V45 96-Core Processor**, four assigned logical CPUs (0,1,2,3), 9967 MiB reported RAM, Java 21. Three runs per engine and phase, plus separate 60-second 64-villager scenario. No plugins; one protocol client.
+
+```text
+x86_64
+model name	: AMD EPYC 9V45 96-Core Processor
+Affinity: 0,1,2,3
+Host available logical CPUs: 9
+MemTotal:       10206448 kB
+MemAvailable:    9336660 kB
+Kernel: Linux 6.18.64
+OS: PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+CPU cgroup quota: not exposed
+Memory cgroup limit: not exposed
+Java: openjdk version "21.0.13.1" 2026-11-17 LTS
+```
+
+[CSV — startup](assets/benchmarks/beta-0.1.0-beta.1/trials.csv) · [CSV — 60s load](assets/benchmarks/beta-0.1.0-beta.1/load-60s.csv) · [Hashes](assets/benchmarks/beta-0.1.0-beta.1/artifact-hashes.txt) · [Visual report MP4](assets/benchmarks/beta-0.1.0-beta.1/summary.en.mp4)
+
+
+## First launch with 4 visible CPUs
+
+Optional flag `-Dshalebloom.cache.parallel=true`: 4 visible CPU cores and at least 3 GiB RAM recommended. Official inputs staged, empty generated cache; network downloads excluded. This comparison concerns startup only, not runtime. In these trials the flag was slower and used more peak memory; leave it off unless measured on your host.
+
+![First launch with 4 visible CPUs](assets/benchmarks/beta-0.1.0-beta.1/optional-cache.en.png)
+
+[CSV](assets/benchmarks/beta-0.1.0-beta.1/optional-cache.csv)
+
+![Test environment](assets/benchmarks/beta-0.1.0-beta.1/hardware.en.png)
+Video is a visual report based on real measurements and log excerpts, not recorded gameplay.

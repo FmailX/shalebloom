@@ -1,0 +1,5 @@
+round,mode,ready_seconds,startup_peak_rss_mib
+1,default,90.330975,545.668
+1,parallel,102.07132,874.402
+2,default,81.603543,533.535
+2,parallel,93.005119,878.395
