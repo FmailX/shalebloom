@@ -4,6 +4,12 @@
 
 Verified changes by public version. Beta releases are experimental; see the [release notes](https://github.com/FmailX/shalebloom/releases) for limitations and downloads.
 
+## [0.2.1-beta](https://github.com/FmailX/shalebloom/releases/tag/v0.2.1-beta) — 24 December 2026
+
+- **Fixed:** WorldEdit Bukkit 7.3.8/7.3.9 adapter compatibility with Open Bukkit Layer 0.1.37; stale WorldEdit and JVM class caches are refreshed selectively.
+- **Verified:** Linux and Windows 11, `//set`, `//undo`, restart, fresh layer installation, and clean saves. All published assets match SHA-256.
+- **Limitations:** partial plugin compatibility; Windows signing remains unresolved. No new full benchmark; existing measurements refer to 0.2.0-beta.
+
 ## [0.2.0-beta](https://github.com/FmailX/shalebloom/releases/tag/v0.2.0-beta) — 24 December 2026
 
 - **Added:** Windows x64 native executable in the same JAR as Linux x86-64.

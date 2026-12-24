@@ -1,8 +1,8 @@
 <p align="center"><a name="shalebloom-banner"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/banner.svg" width="100%" alt="Shalebloom — native Rust server port for Java Edition 1.21.1"></a></p>
 
-<p align="center"><strong>Cross-platform Beta release readiness</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg?status=published-beta-0.2.0-beta" width="520" alt="Cross-platform Beta release readiness"></a></p>
+<p align="center"><strong>Cross-platform Beta release readiness</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg?status=published-beta-0.2.1-beta" width="520" alt="Cross-platform Beta release readiness"></a></p>
 
-<sub>Shalebloom 0.2.0-beta released on 24 December 2026 for Linux and Windows. 100% refers to the Beta release milestone, not complete Vanilla parity or universal compatibility.</sub>
+<sub>Shalebloom 0.2.1-beta released on 24 December 2026 for Linux and Windows. 100% refers to the Beta release milestone, not complete Vanilla parity or universal compatibility.</sub>
 
 <p align="center"><a name="shalebloom-icon"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/branding/shalebloom-icon.png" width="104" alt="Shalebloom icon"></a></p>
 <h1 align="center">Shalebloom</h1>
@@ -45,15 +45,17 @@ The **server engine** accepts connections, runs the world one tick at a time, ge
 | Game version | Minecraft: Java Edition **1.21.1** |
 | Engine | Native **Rust** |
 | Distribution | Single `server.jar` launcher for Linux / Windows |
-| Release status | [Public Beta 0.2.0-beta](https://github.com/FmailX/shalebloom/releases/tag/v0.2.0-beta) · Pre-release |
+| Release status | [Public Beta 0.2.1-beta](https://github.com/FmailX/shalebloom/releases/tag/v0.2.1-beta) · Pre-release |
 
 ## Downloads
 
-[Download Linux / Windows Beta (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.2.0-beta/Shalebloom-0.2.0-beta.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.2.0-beta/SHA256SUMS) · [Release notes and installation](https://github.com/FmailX/shalebloom/releases/tag/v0.2.0-beta) · [Changelog](https://github.com/FmailX/shalebloom/blob/main/CHANGELOG.md)
+[Download Linux / Windows Beta (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.2.1-beta/Shalebloom-0.2.1-beta.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.2.1-beta/SHA256SUMS) · [Release notes and installation](https://github.com/FmailX/shalebloom/releases/tag/v0.2.1-beta) · [Changelog](https://github.com/FmailX/shalebloom/blob/main/CHANGELOG.md)
 
 [Native port source (review patch)](https://github.com/FmailX/shalebloom/tree/main/source) · [Source terms](https://github.com/FmailX/shalebloom/blob/main/source/SOURCE-TERMS.md)
 
 The native source patch is available for inspection. It does not yet include every separate Java bootstrap source file; a full reproducible JAR source distribution is not claimed.
+
+**0.2.1-beta:** Fixes official WorldEdit Bukkit 7.3.8 and 7.3.9 with Open Bukkit Layer 0.1.37. The verified separate adapter is installed automatically when auto-setup/auto-update permit it; custom adapters and world data are preserved. Tested on Linux and native Windows 11.
 
 **0.2.0-beta:** Linux and Windows x64 in one JAR. Native payload integrity is verified; Windows paths with spaces and Unicode work in tested scenarios. Windows Open Bukkit Layer installs from the separate verified adapter archive when plugins are present. Back up worlds before updating.
 
@@ -116,7 +118,7 @@ These are conservative starting settings, not measured player-capacity guarantee
 
 ## Performance
 
-**Linux benchmark of cross-platform 0.2.0-beta QA4:** 18 startup trials and 3 load runs in one session, AMD EPYC 9V45, four assigned logical CPUs, 9967 MiB RAM, Java 21, no plugins. The published JAR has identical executable payloads; its documentation was updated. These numbers are not Windows performance measurements.
+**Linux benchmark of cross-platform 0.2.0-beta QA4:** 18 startup trials and 3 load runs in one session, AMD EPYC 9V45, four assigned logical CPUs, 9967 MiB RAM, Java 21, no plugins. The 0.2.0-beta published JAR had identical executable payloads; its documentation was updated. These numbers are not Windows performance measurements.
 
 | Engine | Cold first chunk | Warm first chunk | Warm RSS | 64-villager RSS | Observed ticks/s |
 | :--- | ---: | ---: | ---: | ---: | ---: |
