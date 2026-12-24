@@ -1,8 +1,8 @@
 <p align="center"><a name="shalebloom-banner"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/banner.svg" width="100%" alt="Shalebloom — native Rust server port for Java Edition 1.21.1"></a></p>
 
-<p align="center"><strong>JAR readiness</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg?status=beta-0.1.0-beta.1" width="520" alt="JAR readiness"></a></p>
+<p align="center"><strong>Linux Beta release readiness</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg?status=published-beta-0.1.0-beta.1" width="520" alt="Linux Beta release readiness"></a></p>
 
-<sub>Linux Beta 0.1.0-beta.1: packaged and benchmarked. Release draft prepared; public-distribution review remains open. Percentage is an engineering estimate.</sub>
+<sub>Linux Beta 0.1.0-beta.1 released on 24 December 2026. 100% refers to this Beta release milestone, not complete Vanilla parity or universal compatibility.</sub>
 
 <h1 align="center">Shalebloom</h1>
 <p align="center"><strong>Native Rust server port for Minecraft: Java Edition 1.21.1</strong></p>
@@ -24,7 +24,7 @@ The charts include startup and memory; a separate 64-villager scenario measures 
 
 ## What is Shalebloom?
 
-Shalebloom is a standalone server for hosting multiplayer worlds in **Minecraft: Java Edition 1.21.1 on Linux (x86-64)**. It adapts [Soulshale](https://github.com/hthoene/soulshale) to run 1.21.1 natively, not just to let older clients connect. This repository is where you can follow development, report issues and download verified builds once they are released.
+Shalebloom is a standalone server for hosting multiplayer worlds in **Minecraft: Java Edition 1.21.1 on Linux (x86-64)**. It adapts [Soulshale](https://github.com/hthoene/soulshale) to run 1.21.1 natively, not just to let older clients connect. This repository is where you can follow development, report issues and download the published Beta.
 
 The **server engine** accepts connections, runs the world one tick at a time, generates chunks and saves world data. Shalebloom compiles that engine from Rust into a native Linux executable. The `server.jar` packages it with a Java launcher, so the startup command is still `java -jar server.jar`. Java Edition is the game edition, not the language of the engine.
 
@@ -35,7 +35,7 @@ The **server engine** accepts connections, runs the world one tick at a time, ge
 - **Compatibility is separate.** A JAR launcher does not make Shalebloom a drop-in replacement for Paper or Spigot. World migration and Java plugin compatibility are tested separately and are not guaranteed.
 
 > [!NOTE]
-> **In development.** No builds have been published for download. Test builds are not for production servers or original worlds.
+> **Public Beta.** Experimental build for isolated test servers and copies of worlds. Microsoft-authenticated graphical login and signed chat have not been independently verified. Not intended for production.
 
 ## At a glance
 
@@ -44,11 +44,13 @@ The **server engine** accepts connections, runs the world one tick at a time, ge
 | Game version | Minecraft: Java Edition **1.21.1** |
 | Engine | Native **Rust** |
 | Distribution | Linux `server.jar` launcher |
-| Release status | Beta tested; release draft prepared |
+| Release status | [Public Beta 0.1.0-beta.1](https://github.com/FmailX/shalebloom/releases/tag/v0.1.0-beta.1) · Pre-release |
 
 ## Downloads
 
-The verified Linux Beta and SHA-256 checksums are prepared for release. They will be publicly available under [Releases](https://github.com/FmailX/shalebloom/releases) once the distribution review is complete.
+[Download Linux Beta (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.1.0-beta.1/Shalebloom-0.1.0-beta.1-Linux.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.1.0-beta.1/SHA256SUMS) · [Release notes and installation](https://github.com/FmailX/shalebloom/releases/tag/v0.1.0-beta.1)
+
+Linux x86-64, Java 21+. First launch downloads official Minecraft 1.21.1 files from Mojang and prepares local reports. Run in a new directory with `java -jar Shalebloom-0.1.0-beta.1-Linux.jar nogui`. Read and accept the Minecraft EULA if you agree. Use an unprivileged user.
 
 ## What gets validated
 
