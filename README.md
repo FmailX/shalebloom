@@ -18,8 +18,6 @@
 
 <p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/performance-loop-smooth.uk.webp" width="960" alt="Анімоване порівняння продуктивності"></a></p>
 
-<sub>Фактичні результати без лічильників. Плавна анімація 90 FPS.</sub>
-
 На картках — запуск і пам’ять; окремий сценарій із 64 селянами вимірює перебіг тиків, ОЗУ та CPU.
 
 [Повне порівняння та методика](https://github.com/FmailX/shalebloom/blob/main/BENCHMARKS.uk.md) · [Журнали збірки та збереження світу](https://github.com/FmailX/shalebloom/blob/main/DEVELOPMENT.md)
