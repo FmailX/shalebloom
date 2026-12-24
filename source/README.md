@@ -1,5 +1,7 @@
 # Shalebloom native port source
 
+**0.2.0-beta update:** The original review patch below describes the 0.1.1-beta baseline. [Additional cross-platform source and provenance](windows-0.2.0/README.md) records the version, separate GNU Open Bukkit pin and launcher changes. The full separate Java bootstrap source has not yet been recovered; this is not a verified end-to-end reproducible JAR build.
+
 Source terms: [SOURCE-TERMS.md](SOURCE-TERMS.md) applies only to original Shalebloom modifications for which Noxar holds rights. Upstream Apache-2.0 rights are unaffected. This is source-available for review, not a blanket open-source grant for all changes.
 
 **Shalebloom 0.1.1-beta · Minecraft Java Edition 1.21.1 · Linux x86-64**

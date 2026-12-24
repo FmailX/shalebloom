@@ -1,0 +1,11 @@
+# Additional source review: Shalebloom 0.2.0-beta (Linux / Windows)
+
+Independent port and changes by Noxar (FmailX) with AI assistance, based on Soulshale 0.1.0-beta.33 by Hannes Thöne and contributors. See [upstream license](../LICENSE), [NOTICE](../NOTICE), [source terms](../SOURCE-TERMS.md). Source terms do not override third-party rights.
+
+Apply the [base native-port patch](../native-port.patch) against pinned upstream f0914e99e1509e4eb594141b0d664f8052a58183; the public review version includes notice-only modifications recorded in its manifest. Restore the exact baseline source hashes per that manifest before applying [native-0.2.0.patch](native-0.2.0.patch). It adds changes to five branding/version paths ([manifest](native-brand-manifest.json)) and two Open Bukkit pin paths. Modified native source files and separate launcher components are documented as changes by Shalebloom. Rust 1.99.0, GNU Windows target with MinGW GCC14, locked dependencies and release-fast profile. The exact upstream GNU adapter native build and corresponding Java sources are available as separate release assets: [source archive](https://github.com/FmailX/shalebloom/releases/download/v0.2.0-beta/openbukkit-0.1.37-x86_64-pc-windows-gnu-source.tar.gz).
+
+[Install.java](Install.java) and [Install.patch](Install.patch) record the cache integrity correction. [WindowsChildPaths.java](WindowsChildPaths.java), [PatchPaths.java](PatchPaths.java) and [path-compat-ledger.tsv](path-compat-ledger.tsv) record the Java 21-compatible child path helper and Java 25 ClassFile API transformation. These are supplemental review sources; not a complete recovered Java bootstrap source tree or proven end-to-end reproducible JAR build.
+
+Final universal JAR SHA-256 `04b8a6b5a148e84135664e31d12c81f31d930dd8432f31c406b8b6fdc6344eef`. Linux executable `eea8cb3488897d6ef76295869bd8d7a07e400634508ddf93422eba768c6e4c03`; Windows executable `a1892f4fdb6d8e18225e6e7623b57c29fa29cdcc9fe65d0a36d5fff2efc0d822`. Both code payloads identical to QA4. [Release](https://github.com/FmailX/shalebloom/releases/tag/v0.2.0-beta).
+
+No Mojang server JAR, mappings, game resource packs, generated caches or private logs distributed. No legal clearance or universal compatibility claimed.

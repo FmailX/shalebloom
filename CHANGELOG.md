@@ -4,6 +4,14 @@
 
 Verified changes by public version. Beta releases are experimental; see the [release notes](https://github.com/FmailX/shalebloom/releases) for limitations and downloads.
 
+## [0.2.0-beta](https://github.com/FmailX/shalebloom/releases/tag/v0.2.0-beta) — 24 December 2026
+
+- **Added:** Windows x64 native executable in the same JAR as Linux x86-64.
+- **Fixed:** stale/corrupt native cache re-extraction and child-JVM paths containing Unicode or spaces.
+- **Added:** separately distributed SHA-256-pinned Windows GNU Open Bukkit Layer 0.1.37 with verified local auto-install.
+- **Verified:** four isolated Windows test cases and Linux starts/saves; 18 startup comparisons and 3 load runs.
+- **Known limitations:** unsigned Windows native executable may be blocked by Smart App Control; BAT does not bypass this. Partial Java plugin compatibility; no universal Vanilla parity.
+
 ## [0.1.1-beta](https://github.com/FmailX/shalebloom/releases/tag/v0.1.1-beta) — 24 December 2026
 
 - **Fixed:** repetitive entity-tracking overload messages now appear as a first warning and minute-level summaries, with a recovery notice after sustained normal tracking.

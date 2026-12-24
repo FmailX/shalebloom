@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
-<title id="title">Shalebloom</title><desc id="desc">Shalebloom, Rust server port for Minecraft Java Edition 1.21.1 on Linux.</desc>
+<title id="title">Shalebloom</title><desc id="desc">Shalebloom, Rust server port for Minecraft Java Edition 1.21.1 on Linux and Windows x64.</desc>
 <defs>
   <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101C27"/><stop offset="1" stop-color="#0A131B"/></linearGradient>
   <linearGradient id="mint" x2="1" y2="1"><stop stop-color="#63E4B8"/><stop offset="1" stop-color="#23AE88"/></linearGradient>
@@ -22,5 +22,5 @@
 <text x="106" y="80" fill="#9EE8CF" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19" letter-spacing="3">SERVER ENGINE / RUST</text>
 <text x="66" y="177" fill="#F2FAFC" font-family="system-ui, Segoe UI, sans-serif" font-size="92" font-weight="760" letter-spacing="-4">Shalebloom</text>
 <text x="73" y="222" fill="#AEC1CC" font-family="system-ui, Segoe UI, sans-serif" font-size="26">Minecraft: Java Edition</text>
-<text x="73" y="276" fill="#81E7C3" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="20" letter-spacing="2">1.21.1  /  LINUX</text>
+<text x="73" y="276" fill="#81E7C3" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="20" letter-spacing="2">1.21.1  /  LINUX &amp; WINDOWS</text>
 </svg>

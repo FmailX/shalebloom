@@ -1,0 +1,164 @@
+--- a/crates/soulshale/src/main.rs
++++ b/crates/soulshale/src/main.rs
+@@ -25,7 +25,7 @@
+ use soulshale_server::{Ended, ServerBuilder, ServerHandle, StartError};
+ 
+ const USAGE: &str = "\
+-Shalebloom 0.1.1-beta for Minecraft Java 1.21.1\nLinux JAR: java -jar server.jar nogui\nNative CLI (upstream-compatible): soulshale [command] [options]
++Shalebloom 0.2.0-beta for Minecraft Java 1.21.1\nLinux / Windows x86-64 JAR: java -jar server.jar nogui\nNative CLI (upstream-compatible): soulshale [command] [options]
+ 
+ Commands:
+   run              Start the server (default)
+@@ -446,7 +446,7 @@
+ /// `Soulshale <version> (Minecraft <id>, <commit>)`.
+ fn version() -> String {
+     if soulshale_data::version::PROTOCOL_VERSION == 767 {
+-        return format!("Shalebloom 0.1.1-beta (Minecraft {}; upstream Soulshale {})", soulshale_data::version::VERSION_ID, env!("CARGO_PKG_VERSION"));
++        return format!("Shalebloom 0.2.0-beta (Minecraft {}; upstream Soulshale {})", soulshale_data::version::VERSION_ID, env!("CARGO_PKG_VERSION"));
+     }
+     format!(
+         "Soulshale {} (Minecraft {}, {})",
+--- a/crates/soulshale/src/license.rs
++++ b/crates/soulshale/src/license.rs
+@@ -59,7 +59,7 @@
+ /// placeholders filled and only the notes of this operating system kept.
+ fn readme() -> String {
+     if soulshale_data::version::PROTOCOL_VERSION == 767 {
+-        return "Shalebloom 0.1.1-beta | Minecraft Java Edition 1.21.1 | Linux x86-64\n\nDeveloped/ported by Noxar (@FmailX): https://github.com/FmailX/shalebloom\nBased on Soulshale 0.1.0-beta.33 by Hannes Thöne and contributors: https://soulshale.org\nUpstream: https://github.com/hthoene/soulshale\n\nJava 21+ launcher: java -jar server.jar nogui\nAccept the Minecraft EULA in eula.txt if you agree. First start downloads verified official inputs. Use an isolated copy of your world, not the only original. Type stop to shut down.\nCommands: /shalebloom help, /shalebloom version, /tps, /mspt, /plugins, /version. Legacy /soulshale commands, soulshale.toml, SOULSHALE_* variables and permission keys are retained for compatibility.\nOptional Bukkit/Paper plugins require Open Bukkit Layer and Java 25+; compatibility is partial. Linux beta, not production-ready or a universal Paper replacement. Windows and Bedrock unsupported. No Fabric/NeoForge mod loader.\nLICENSE and NOTICE preserve upstream attribution. See ABOUT-SHALEBLOOM.md, RELEASE-SCOPE.txt and THIRD-PARTY-NOTICES.md inside the JAR. Unofficial, not approved by Mojang or Microsoft.\n".to_owned();
++        return "Shalebloom 0.2.0-beta | Minecraft Java Edition 1.21.1 | Linux / Windows x86-64\n\nDeveloped/ported by Noxar (@FmailX): https://github.com/FmailX/shalebloom\nBased on Soulshale 0.1.0-beta.33 by Hannes Thöne and contributors: https://soulshale.org\nUpstream: https://github.com/hthoene/soulshale\n\nJava 21+ launcher: java -jar server.jar nogui\nAccept the Minecraft EULA in eula.txt if you agree. First start downloads verified official inputs. Use an isolated copy of your world, not the only original. Type stop to shut down.\nCommands: /shalebloom help, /shalebloom version, /tps, /mspt, /plugins, /version. Legacy /soulshale commands, soulshale.toml, SOULSHALE_* variables and permission keys are retained for compatibility.\nOptional Bukkit/Paper plugins require Open Bukkit Layer and Java 25+; compatibility is partial. Cross-platform beta, not production-ready or a universal Paper replacement. Bedrock unsupported. No Fabric/NeoForge mod loader.\nLICENSE and NOTICE preserve upstream attribution. See ABOUT-SHALEBLOOM.md, RELEASE-SCOPE.txt and THIRD-PARTY-NOTICES.md inside the JAR. Unofficial, not approved by Mojang or Microsoft.\n".to_owned();
+     }
+     let (start, os) = if cfg!(windows) {
+         ("soulshale.exe", "Windows:")
+--- a/crates/soulshale-server/src/server/builder.rs
++++ b/crates/soulshale-server/src/server/builder.rs
+@@ -85,7 +85,7 @@
+             configure: None,
+             safe_mode: false,
+             version: if soulshale_data::version::PROTOCOL_VERSION == 767 {
+-                format!("Shalebloom 0.1.1-beta (Minecraft {}; upstream Soulshale {})", soulshale_data::version::VERSION_ID, env!("CARGO_PKG_VERSION"))
++                format!("Shalebloom 0.2.0-beta (Minecraft {}; upstream Soulshale {})", soulshale_data::version::VERSION_ID, env!("CARGO_PKG_VERSION"))
+             } else { format!("Soulshale {} (Minecraft {})", env!("CARGO_PKG_VERSION"), soulshale_data::version::VERSION_ID) },
+         }
+     }
+--- a/crates/soulshale-server/src/commands/soulshale_cmd.rs
++++ b/crates/soulshale-server/src/commands/soulshale_cmd.rs
+@@ -1088,13 +1088,13 @@
+ 
+     #[test]
+     fn version_names_thanks_website_and_licence() {
+-        let lines = version_lines("Shalebloom 0.1.1-beta (Minecraft 1.21.1; upstream Soulshale 0.1.0-beta.33)");
++        let lines = version_lines("Shalebloom 0.2.0-beta (Minecraft 1.21.1; upstream Soulshale 0.1.0-beta.33)");
+         let text: Vec<String> = lines.iter().map(english).collect();
+         assert_eq!(
+             text,
+             [
+                 "--- Shalebloom ---",
+-                "Shalebloom 0.1.1-beta (Minecraft 1.21.1; upstream Soulshale 0.1.0-beta.33)",
++                "Shalebloom 0.2.0-beta (Minecraft 1.21.1; upstream Soulshale 0.1.0-beta.33)",
+                 "Developed/ported by Noxar (@FmailX). Based on Soulshale by Hannes Thöne and contributors.",
+                 "Website: https://github.com/FmailX/shalebloom",
+                 "Upstream license: Apache-2.0",
+--- a/crates/soulshale-server/src/commands/plugins_cmd.rs
++++ b/crates/soulshale-server/src/commands/plugins_cmd.rs
+@@ -298,7 +298,7 @@
+ 
+     #[test]
+     fn version_shows_server_and_plugins() {
+-        let server = "Shalebloom 0.1.1-beta (Minecraft 1.21.1; upstream Soulshale 0.1.0-beta.33)";
++        let server = "Shalebloom 0.2.0-beta (Minecraft 1.21.1; upstream Soulshale 0.1.0-beta.33)";
+         let mut essentials = entry(Some("Bukkit"), "Essentials", true);
+         essentials.description = "Essential commands".into();
+         essentials.website = "https://example.org".into();
+@@ -309,7 +309,7 @@
+         assert_eq!(
+             plain(&version_lines(server, &list, None)),
+             [
+-                "This server is running Shalebloom 0.1.1-beta (Minecraft 1.21.1; upstream Soulshale 0.1.0-beta.33)",
++                "This server is running Shalebloom 0.2.0-beta (Minecraft 1.21.1; upstream Soulshale 0.1.0-beta.33)",
+                 "Developed/ported by Noxar (@FmailX). Based on Soulshale by Hannes Thöne and contributors.",
+                 "Website: https://github.com/FmailX/shalebloom",
+                 "Upstream: https://soulshale.org",
+--- a/crates/soulshale-plugin-bridge/src/openbukkit.rs
++++ b/crates/soulshale-plugin-bridge/src/openbukkit.rs
+@@ -1,3 +1,4 @@
++// Shalebloom modification: pinned Windows GNU compatibility package and runtime targeting.
+ //! One-step setup of Paper and Spigot plugins (`plugins.openbukkit.auto-setup`): when `plugins/`
+ //! holds Bukkit plugin jars, the Open Bukkit Layer (a native plugin that hosts a
+ //! JVM) and a Java runtime are installed into `plugins/openbukkit/` before the plugins load.
+@@ -31,8 +32,15 @@
+ /// Where the former layer's folder is kept once the Open Bukkit Layer replaces it (below
+ /// `plugins/`).
+ const FORMER_LAYER_KEPT: &str = ".cache/bukkit-former-layer";
+-/// Where the layer releases are published.
++/// Where the original layer releases are published.
+ const RELEASES: &str = "https://github.com/hthoene/open-bukkit-layer/releases";
++/// Shalebloom's separately distributed GNU build of the exact pinned upstream layer.
++/// The upstream Windows archive is MSVC and cannot be loaded by the GNU native host.
++/// Only the separately recompiled Apache-2.0 native DLL differs from its upstream
++/// runtime files; the upstream Java components retain their own licenses.
++const GNU_WINDOWS_RELEASE: &str =
++    "https://github.com/FmailX/shalebloom/releases/download/v0.2.0-beta";
++
+ /// Oldest Java release the pinned layer runs on (an operator's Java of at least this is used as
+ /// it is): the pin's `java` line, which carries `java` of the layer's plugin.toml.
+ const JAVA: u32 = pinned_java(PINS.as_bytes());
+@@ -92,7 +100,11 @@
+         let file = file.trim().trim_start_matches('*');
+         if file == format!("{LAYER_ID}-{version}-{target}.tar.gz") {
+             return Some(Archive {
+-                url: format!("{RELEASES}/download/v{version}/{file}"),
++                url: if target == "x86_64-pc-windows-gnu" {
++                    format!("{GNU_WINDOWS_RELEASE}/{file}")
++                } else {
++                    format!("{RELEASES}/download/v{version}/{file}")
++                },
+                 file: file.to_owned(),
+                 sha256: sha256.to_ascii_lowercase(),
+                 version: version.clone(),
+@@ -519,6 +531,13 @@
+ 
+ /// The pinned Java runtime of `target`: `(version, file name, URL, SHA-256)`.
+ fn pinned_runtime(pins: &str, target: &str) -> Result<(String, String, String, String)> {
++    // The pinned Temurin JVM is a Windows x64 process, not a Rust ABI plugin.
++    // The same JRE is valid for both Windows Rust toolchain targets.
++    let target = if target == "x86_64-pc-windows-gnu" {
++        "x86_64-pc-windows-msvc"
++    } else {
++        target
++    };
+     let mut version = None;
+     for line in pins.lines().map(str::trim) {
+         if let Some(v) = line.strip_prefix("version ") {
+@@ -898,6 +917,24 @@
+     fn write(path: &Path, text: &str) {
+         assert!(fs::create_dir_all(path.parent().unwrap_or(path)).is_ok());
+         assert!(fs::write(path, text).is_ok());
++    }
++
++    #[test]
++    fn shalebloom_windows_gnu_layer_has_its_own_archive_and_the_same_windows_jre() {
++        let gnu = pinned("x86_64-pc-windows-gnu").unwrap();
++        let msvc = pinned("x86_64-pc-windows-msvc").unwrap();
++        let linux = pinned("x86_64-unknown-linux-gnu").unwrap();
++        assert_eq!(gnu.version, "0.1.37");
++        assert_eq!(gnu.file, "openbukkit-0.1.37-x86_64-pc-windows-gnu.tar.gz");
++        assert_eq!(gnu.sha256, "af445062e602bde0bbf62138cc20d278a61f1c820eacbbd7fc1b4fb568d298f8");
++        assert_eq!(gnu.url, format!("{GNU_WINDOWS_RELEASE}/{}", gnu.file));
++        assert_ne!(gnu.sha256, msvc.sha256);
++        assert!(msvc.url.starts_with(RELEASES));
++        assert!(linux.url.starts_with(RELEASES));
++        assert_eq!(
++            pinned_runtime(RUNTIME_PINS, "x86_64-pc-windows-gnu").unwrap(),
++            pinned_runtime(RUNTIME_PINS, "x86_64-pc-windows-msvc").unwrap()
++        );
+     }
+ 
+     #[test]
+--- a/crates/soulshale-plugin-bridge/openbukkit.txt
++++ b/crates/soulshale-plugin-bridge/openbukkit.txt
+@@ -12,3 +12,5 @@
+ ff4a3fd9980c293c86c902c73e22d98e626a689ba7151f0fda23febd4a8bb68e  openbukkit-0.1.37-x86_64-apple-darwin.tar.gz
+ e93444e0f20c383ef6e50fb8984b10019191ec5bf5ab2afa9b1e79f19c1b8fd4  openbukkit-0.1.37-x86_64-pc-windows-msvc.tar.gz
+ f35b3e3b8cb8fe3c01a34b9bed9b9534903b898bcd3122814b19765a219f7184  openbukkit-0.1.37-x86_64-unknown-linux-gnu.tar.gz
++# Shalebloom modification: separate GNU build, pinned to its exact candidate archive.
++af445062e602bde0bbf62138cc20d278a61f1c820eacbbd7fc1b4fb568d298f8  openbukkit-0.1.37-x86_64-pc-windows-gnu.tar.gz

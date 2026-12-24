@@ -1,32 +1,32 @@
 <p align="center"><a name="shalebloom-banner"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/banner.svg" width="100%" alt="Shalebloom — native Rust server port for Java Edition 1.21.1"></a></p>
 
-<p align="center"><strong>Linux Beta release readiness</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg?status=published-beta-0.1.1-beta" width="520" alt="Linux Beta release readiness"></a></p>
+<p align="center"><strong>Cross-platform Beta release readiness</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg?status=published-beta-0.2.0-beta" width="520" alt="Cross-platform Beta release readiness"></a></p>
 
-<sub>Linux Beta 0.1.1-beta released on 24 December 2026. 100% refers to this Beta release milestone, not complete Vanilla parity or universal compatibility.</sub>
+<sub>Shalebloom 0.2.0-beta released on 24 December 2026 for Linux and Windows. 100% refers to the Beta release milestone, not complete Vanilla parity or universal compatibility.</sub>
 
 <h1 align="center">Shalebloom</h1>
 <p align="center"><strong>Native Rust server port for Minecraft: Java Edition 1.21.1</strong></p>
-<p align="center"><a name="shalebloom-project-tech"><img alt="Rust" src="https://img.shields.io/badge/Rust-46566B?style=flat&amp;logo=rust&amp;logoColor=white">&nbsp; <img alt="Minecraft 1.21.1" src="https://img.shields.io/badge/Minecraft%201.21.1-286B56?style=flat">&nbsp; <img alt="Linux x86-64" src="https://img.shields.io/badge/Linux%20x86--64-46566B?style=flat&amp;logo=linux&amp;logoColor=white"></a></p>
+<p align="center"><a name="shalebloom-project-tech"><img alt="Rust" src="https://img.shields.io/badge/Rust-46566B?style=flat&amp;logo=rust&amp;logoColor=white">&nbsp; <img alt="Minecraft 1.21.1" src="https://img.shields.io/badge/Minecraft%201.21.1-286B56?style=flat">&nbsp; <img alt="Linux x86-64" src="https://img.shields.io/badge/Linux%20x86--64-46566B?style=flat&amp;logo=linux&amp;logoColor=white">&nbsp; <img alt="Windows x64" src="https://img.shields.io/badge/Windows%20x64-3168AC?style=flat&amp;logo=windows&amp;logoColor=white"></a></p>
 <p align="center">English · <a href="https://github.com/FmailX/shalebloom/tree/ru">Русский</a> · <a href="https://github.com/FmailX/shalebloom/tree/uk">Українська</a></p>
 <p align="center"><a href="https://github.com/FmailX/shalebloom/issues/new/choose"><img alt="Report a bug" src="https://img.shields.io/badge/Report%20a%20bug-8E4B66?style=flat"></a>&nbsp; <a href="https://github.com/FmailX/shalebloom/issues"><img alt="Browse issues" src="https://img.shields.io/badge/Browse%20issues-344B61?style=flat&amp;logo=github&amp;logoColor=white"></a>&nbsp; <a href="https://github.com/FmailX/shalebloom/releases"><img alt="Releases" src="https://img.shields.io/badge/Releases-24685E?style=flat"></a>&nbsp; <a href="https://boosty.to/fmalix/donate"><img alt="Support on Boosty" src="https://img.shields.io/badge/Support%20on%20Boosty-A9572B?style=flat&amp;logo=boosty&amp;logoColor=white"></a>&nbsp; <a href="https://discord.com/users/571002723294773261"><img alt="Contact on Discord" src="https://img.shields.io/badge/Contact%20on%20Discord-505DC1?style=flat&amp;logo=discord&amp;logoColor=white"></a>&nbsp; <a href="https://discord.gg/UMjK2jKj2J"><img alt="Soulshale Discord" src="https://img.shields.io/badge/Soulshale%20Discord-3E4BA6?style=flat&amp;logo=discord&amp;logoColor=white"></a></p>
 
-## Linux Beta at a glance
+## Beta at a glance
 
-A native Rust server for **Minecraft: Java Edition 1.21.1** on **Linux x86‑64**. Start the server JAR with **Java 21**. Java plugin support is partial and uses an optional compatibility layer.
+A native Rust server for **Minecraft: Java Edition 1.21.1** on **Linux x86-64 and Windows x64**. One server JAR, Java 21+. Java plugin support is partial and uses an optional compatibility layer.
 
-<p align="center"><a name="performance-showcase"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/current/showcase.en.svg" width="1000" alt="Shalebloom Beta performance"></a></p>
+<p align="center"><a name="performance-showcase"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/current/startup.en.png" width="1000" alt="Shalebloom Beta Linux startup benchmark"></a></p>
 
-<p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/current/performance-loop-smooth.en.webp" width="960" alt="Animated performance matrix"></a></p>
+<p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/current/performance-loop-02.en.webp" width="960" alt="Shalebloom Beta Linux benchmark animation"></a></p>
 
-The charts include startup and memory; a separate 64-villager scenario measures observed tick progression, RAM and CPU.
+The charts compare Linux measurements of the cross-platform build. Windows compatibility was tested separately; no Windows performance comparison is implied.
 
-[Full benchmark and methodology](https://github.com/FmailX/shalebloom/blob/main/BENCHMARKS.md) · [Build and world-save logs](https://github.com/FmailX/shalebloom/blob/main/DEVELOPMENT.md)
+[Full benchmark and methodology](https://github.com/FmailX/shalebloom/blob/main/BENCHMARKS.md) · [Development and verification](https://github.com/FmailX/shalebloom/blob/main/DEVELOPMENT.md)
 
 ## What is Shalebloom?
 
-Shalebloom is a standalone server for hosting multiplayer worlds in **Minecraft: Java Edition 1.21.1 on Linux (x86-64)**. It adapts [Soulshale](https://github.com/hthoene/soulshale) to run 1.21.1 natively, not just to let older clients connect. This repository is where you can follow development, report issues and download the published Beta.
+Shalebloom is a standalone server for hosting multiplayer worlds in **Minecraft: Java Edition 1.21.1 on Linux x86-64 and Windows x64**. It adapts [Soulshale](https://github.com/hthoene/soulshale) to run 1.21.1 natively, not just to let older clients connect. This repository is where you can follow development, report issues and download the published Beta.
 
-The **server engine** accepts connections, runs the world one tick at a time, generates chunks and saves world data. Shalebloom compiles that engine from Rust into a native Linux executable. The `server.jar` packages it with a Java launcher, so the startup command is still `java -jar server.jar`. Java Edition is the game edition, not the language of the engine.
+The **server engine** accepts connections, runs the world one tick at a time, generates chunks and saves world data. Shalebloom compiles that engine from Rust into native Linux and Windows executables. The `server.jar` packages it with a Java launcher, so the startup command is still `java -jar server.jar`. Java Edition is the game edition, not the language of the engine.
 
 ### Why Rust?
 
@@ -43,20 +43,32 @@ The **server engine** accepts connections, runs the world one tick at a time, ge
 | :--- | :--- |
 | Game version | Minecraft: Java Edition **1.21.1** |
 | Engine | Native **Rust** |
-| Distribution | Linux `server.jar` launcher |
-| Release status | [Public Beta 0.1.1-beta](https://github.com/FmailX/shalebloom/releases/tag/v0.1.1-beta) · Pre-release |
+| Distribution | Single `server.jar` launcher for Linux / Windows |
+| Release status | [Public Beta 0.2.0-beta](https://github.com/FmailX/shalebloom/releases/tag/v0.2.0-beta) · Pre-release |
 
 ## Downloads
 
-[Download Linux Beta (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.1.1-beta/Shalebloom-0.1.1-beta-Linux.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.1.1-beta/SHA256SUMS) · [Release notes and installation](https://github.com/FmailX/shalebloom/releases/tag/v0.1.1-beta) · [Changelog](https://github.com/FmailX/shalebloom/blob/main/CHANGELOG.md)
+[Download Linux / Windows Beta (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.2.0-beta/Shalebloom-0.2.0-beta.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.2.0-beta/SHA256SUMS) · [Release notes and installation](https://github.com/FmailX/shalebloom/releases/tag/v0.2.0-beta) · [Changelog](https://github.com/FmailX/shalebloom/blob/main/CHANGELOG.md)
 
 [Native port source (review patch)](https://github.com/FmailX/shalebloom/tree/main/source) · [Source terms](https://github.com/FmailX/shalebloom/blob/main/source/SOURCE-TERMS.md)
 
 The native source patch is available for inspection. It does not yet include every separate Java bootstrap source file; a full reproducible JAR source distribution is not claimed.
 
-**0.1.1-beta:** reduces repetitive overload warnings without changing tick scheduling or the world format. Back up your world, stop the server, replace the JAR, and restart. The performance report below measures the earlier 0.1.0-beta.2 build, not this hotfix.
+**0.2.0-beta:** Linux and Windows x64 in one JAR. Native payload integrity is verified; Windows paths with spaces and Unicode work in tested scenarios. Windows Open Bukkit Layer installs from the separate verified adapter archive when plugins are present. Back up worlds before updating.
 
-Linux x86-64, Java 21+. First launch downloads official Minecraft 1.21.1 files from Mojang and prepares local reports. Run in a new directory with `java -jar Shalebloom-0.1.1-beta-Linux.jar nogui`. Read and accept the Minecraft EULA if you agree. Use an unprivileged user.
+> [!WARNING]
+> **Windows Smart App Control:** the unsigned native engine may be blocked when Smart App Control is enabled; this happened in testing. A BAT file does not bypass this protection. Use Linux or wait for a trusted signed build if blocked. Do not disable your security protection.
+
+### Windows start.bat (Java 21+)
+Rename the downloaded file to `server.jar` and create `start.bat` alongside it:
+```bat
+@echo off
+cd /d "%~dp0"
+java -jar server.jar nogui
+pause
+```
+
+Linux: `java -jar server.jar nogui`. First launch downloads official Minecraft 1.21.1 files from Mojang and prepares local reports. Accept the EULA only if you agree. Use an unprivileged user. Optional Bukkit plugins require Java 25+ and the separate Open Bukkit Layer.
 
 ## What gets validated
 
@@ -66,27 +78,25 @@ Linux x86-64, Java 21+. First launch downloads official Minecraft 1.21.1 files f
 
 ## Performance
 
-Exact measured artifact: Shalebloom 0.1.0-beta.2; 18 startup trials in one virtual session and 3 load runs together after recovery on matching hardware configuration: **AMD EPYC 9V45 96-Core Processor**, four assigned logical CPUs (0,1,2,3), 9967 MiB reported RAM, Java 21. No plugins; one protocol client. See the full methodology.
+**Linux benchmark of cross-platform 0.2.0-beta QA4:** 18 startup trials and 3 load runs in one session, AMD EPYC 9V45, four assigned logical CPUs, 9967 MiB RAM, Java 21, no plugins. The published JAR has identical executable payloads; its documentation was updated. These numbers are not Windows performance measurements.
 
 | Engine | Cold first chunk | Warm first chunk | Warm RSS | 64-villager RSS | Observed ticks/s |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Shalebloom Beta | 83.01 s | 1.03 s | 204 MiB | 172 MiB | 20.00 |
-| Paper 1.21.1 (133) | 76.65 s | 35.57 s | 986 MiB | 1047 MiB | 18.98 |
-| Spigot 1.21.1 (4344) | 65.07 s | 32.96 s | 647 MiB | 991 MiB | 20.02 |
+| Shalebloom Beta | 105.32 s | 2.06 s | 204 MiB | 151 MiB | 20.01 |
+| Paper 1.21.1 (133) | 108.67 s | 41.42 s | 991 MiB | 1320 MiB | 20.31 |
+| Spigot 1.21.1 (4344) | 81.58 s | 40.32 s | 648 MiB | 781 MiB | 18.11 |
 
-Observed game-time progression can slightly exceed 20 due to catch-up and sampling; it is not sustained TPS above 20.
-
-These measured results apply only to the tested scenarios; not a claim of overall superiority, maximum capacity or full parity.
+Observed progression above 20 reflects catch-up/sampling, not sustained TPS above 20. The results apply to the tested scenarios, not a guarantee of overall superiority or capacity. Cold starts are slower than Spigot in this test.
 
 [Full comparison and methodology](https://github.com/FmailX/shalebloom/blob/main/BENCHMARKS.md)
 
 ## Capabilities and plugins (Beta)
 
-The native Linux x86-64 server targets Minecraft: Java Edition 1.21.1. Test clients joined and loaded chunks; world saves, entity and chest persistence, and selected block and world-migration scenarios were checked. This is not a claim of full Vanilla parity.
+The native Linux and Windows x64 server targets Minecraft: Java Edition 1.21.1. Test clients joined and loaded chunks; world saves, entity and chest persistence, and selected block and world-migration scenarios were checked. This is not a claim of full Vanilla parity.
 
-- **Native:** Linux shared libraries targeting the Soulshale plugin ABI. Rust is a supported option, not a requirement; binaries must match the host architecture and ABI. This candidate does not promise support for plugins written for a different Rust server.
+- **Native:** Linux shared libraries and Windows DLLs targeting the Soulshale plugin ABI. Rust is a supported option, not a requirement; binaries must match the host architecture and ABI. This candidate does not promise support for plugins written for a different Rust server.
 - **Java Bukkit/Spigot/Paper plugins:** supported on a compatibility basis through the optional Open Bukkit Layer, not directly by the Rust engine. Shalebloom’s Java launcher targets Java 21; the pinned Open Bukkit Layer 0.1.37 needs Java 25+. The layer is not bundled. Compatibility varies, especially for plugins that rely on Paper or Minecraft internals (NMS).
-- **Verification:** LuckPerms 5.5.71 and WorldEdit 7.3.9 set/undo/block orientation were rechecked on exact Beta 0.1.0-beta.1 with the separate corrected Open Bukkit Layer adapter (Java 27). No universal plugin compatibility, Windows or Fabric/NeoForge mod support is claimed.
+- **Verification:** LuckPerms 5.5.71 and WorldEdit 7.3.9 set/undo/block orientation were rechecked on exact Beta 0.1.0-beta.1 with the separate corrected Open Bukkit Layer adapter (Java 27). QA4 additionally verified LuckPerms 5.5.71 on actual Windows, including automatic installation of the pinned local GNU adapter, corrupt archive rejection and permission persistence. No universal plugin compatibility or Fabric/NeoForge mod support is claimed.
 
 [Plugin architecture in the upstream docs](https://docs.soulshale.org/how-soulshale-works/plugins)
 
