@@ -16,9 +16,9 @@
 
 <p align="center"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/showcase.ru.svg" width="1000" alt="Linux Beta 0.1.0-beta.1 для Minecraft 1.21.1. Сравнение первого запуска, перезапуска и памяти с Paper и Spigot."></p>
 
-<p align="center"><a href="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/summary.ru.mp4?v=motion2"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/motion-preview.ru.gif" width="800" alt="Смотреть видеосравнение"></a><br><a href="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/summary.ru.mp4?v=motion2"><strong>▶ Смотреть видеосравнение · MP4 · 34 s</strong></a></p>
+<p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/performance-loop.ru.webp" width="960" alt="Анимированное сравнение производительности"></a></p>
 
-<sub>Анимация запуска ядер, реальные замеры памяти за 60 секунд и журналы тестов. Не запись игрового процесса.</sub>
+<sub>Фактические результаты без счётчиков. Плавная анимация 60 FPS.</sub>
 
 На карточках — запуск и память; отдельный сценарий с 64 жителями измеряет ход тиков, ОЗУ и CPU.
 
