@@ -50,6 +50,10 @@ Shalebloom — самостоятельный сервер для многопо
 
 [Скачать Linux Beta (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.1.1-beta/Shalebloom-0.1.1-beta-Linux.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.1.1-beta/SHA256SUMS) · [Описание релиза и установка](https://github.com/FmailX/shalebloom/releases/tag/v0.1.1-beta) · [Журнал изменений](https://github.com/FmailX/shalebloom/blob/main/CHANGELOG.ru.md)
 
+[Исходники нативного порта (патч)](https://github.com/FmailX/shalebloom/blob/main/source/README.ru.md) · [Условия исходников](https://github.com/FmailX/shalebloom/blob/main/source/SOURCE-TERMS.md)
+
+Патч нативного кода открыт для изучения. Не все отдельные исходники Java-загрузчика пока включены; полной воспроизводимой сборки JAR не заявляем.
+
 **0.1.1-beta:** сокращает дублирование предупреждений о перегрузке без изменения планировщика тиков и формата мира. Перед заменой JAR остановите сервер и создайте резервную копию мира. В отчёте ниже приведены замеры предыдущей сборки 0.1.0-beta.2, а не этого обновления.
 
 Linux x86-64, Java 21+. При первом запуске нужные официальные файлы Minecraft 1.21.1 загружаются напрямую с серверов Mojang, подготавливаются локальные отчёты. В новой папке запустите `java -jar Shalebloom-0.1.1-beta-Linux.jar nogui`. Прочитайте EULA Minecraft и примите её, если согласны. Используйте непривилегированного пользователя.
@@ -97,6 +101,8 @@ Linux x86-64, Java 21+. При первом запуске нужные офиц
 [Официальный сайт](https://soulshale.org/) · [Документация](https://docs.soulshale.org/) · [Soulshale Discord](https://discord.gg/UMjK2jKj2J) · [Исходная ревизия `f0914e9`](https://github.com/hthoene/soulshale/commit/f0914e99e1509e4eb594141b0d664f8052a58183) · [Лицензия Apache-2.0](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/LICENSE) · [Оригинальный NOTICE](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/NOTICE)
 
 [Условия распространения JAR](https://github.com/FmailX/shalebloom/blob/main/LICENSE-SHALEBLOOM.md)
+
+[Область действия лицензий](https://github.com/FmailX/shalebloom/blob/main/LICENSE-SCOPE.md) · [Условия исходников](https://github.com/FmailX/shalebloom/blob/main/source/SOURCE-TERMS.md) — только для собственных изменений, права на которые принадлежат Noxar; права по Apache-2.0 сохраняются.
 
 Неофициальный проект. Не связан с Mojang или Microsoft и не одобрен ими.
 
