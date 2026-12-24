@@ -14,9 +14,9 @@
 
 Ядро на Rust для **Minecraft: Java Edition 1.21.1** на **Linux x86‑64**. Серверний JAR запускається через **Java 21**. Підтримка Java-плагінів часткова й потребує додаткового шару сумісності.
 
-<p align="center"><a name="performance-showcase"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/showcase.uk.svg" width="1000" alt="Linux Beta 0.1.0-beta.1 для Minecraft 1.21.1. Порівняння першого запуску, перезапуску й пам’яті з Paper та Spigot."></a></p>
+<p align="center"><a name="performance-showcase"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/current/showcase.uk.svg" width="1000" alt="Shalebloom Beta performance"></a></p>
 
-<p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/performance-loop-smooth.uk.webp" width="960" alt="Анімоване порівняння продуктивності"></a></p>
+<p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/current/performance-loop-smooth.uk.webp" width="960" alt="Анімоване порівняння продуктивності"></a></p>
 
 На картках — запуск і пам’ять; окремий сценарій із 64 селянами вимірює перебіг тиків, ОЗУ та CPU.
 
@@ -50,7 +50,7 @@ Shalebloom — самостійний сервер для багатокорис
 
 [Завантажити Linux Beta (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.1.1-beta/Shalebloom-0.1.1-beta-Linux.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.1.1-beta/SHA256SUMS) · [Опис релізу та встановлення](https://github.com/FmailX/shalebloom/releases/tag/v0.1.1-beta) · [Журнал змін](https://github.com/FmailX/shalebloom/blob/main/CHANGELOG.uk.md)
 
-**0.1.1-beta:** зменшує повторювання попереджень про перевантаження без зміни планувальника тіків і формату світу. Перед заміною JAR зупиніть сервер і створіть резервну копію світу. Вимірювання нижче стосуються окремо перевіреної Beta 1.
+**0.1.1-beta:** зменшує повторювання попереджень про перевантаження без зміни планувальника тіків і формату світу. Перед заміною JAR зупиніть сервер і створіть резервну копію світу. У звіті нижче наведено вимірювання попередньої збірки 0.1.0-beta.2, а не цього оновлення.
 
 Linux x86-64, Java 21+. Під час першого запуску потрібні офіційні файли Minecraft 1.21.1 завантажуються безпосередньо з Mojang, готуються локальні звіти. У новій папці запустіть `java -jar Shalebloom-0.1.1-beta-Linux.jar nogui`. Прочитайте EULA Minecraft та прийміть її, якщо згодні. Використовуйте непривілейованого користувача.
 
@@ -61,13 +61,15 @@ Linux x86-64, Java 21+. Під час першого запуску потріб
 - Збереження й повторне відкриття світу після перезапуску без ненавмисного оновлення формату.
 ## Продуктивність
 
-Точна збірка Beta 0.1.0-beta.1; один віртуальний Linux-хост: **AMD EPYC 9V45 96-Core Processor**, чотири виділені логічні CPU (0,1,2,3), 9967 МіБ доступної системі ОЗУ, Java 21. Три прогони для кожного ядра й режиму; окремо 60 секунд із 64 селянами. Без плагінів, один протокольний клієнт.
+Перевірена збірка: Shalebloom 0.1.0-beta.2; 18 запусків в одній віртуальній сесії, 3 навантажувальні прогони разом після відновлення на відповідній конфігурації: **AMD EPYC 9V45 96-Core Processor**, чотири виділені логічні CPU (0,1,2,3), 9967 МіБ ОЗП, Java 21. Без плагінів; один протокольний клієнт. Подробиці в методиці.
 
 | Ядро | Перший чанк (холодний) | Перший чанк (повторний) | RSS при повторному | RSS, 64 селяни | Тики/с |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Shalebloom 0.1.0-beta.1 | 78,78 с | 1,20 с | 205 МіБ | 150 МіБ | 20,00 |
-| Paper 1.21.1 (133) | 84,11 с | 37,76 с | 1074 МіБ | 1108 МіБ | 20,17 |
-| Spigot 1.21.1 (4344) | 58,92 с | 33,22 с | 758 МіБ | 1118 МіБ | 19,26 |
+| Shalebloom Beta | 83,01 с | 1,03 с | 204 МіБ | 172 МіБ | 20,00 |
+| Paper 1.21.1 (133) | 76,65 с | 35,57 с | 986 МіБ | 1047 МіБ | 18,98 |
+| Spigot 1.21.1 (4344) | 65,07 с | 32,96 с | 647 МіБ | 991 МіБ | 20,02 |
+
+Спостережуваний перебіг ігрового часу може трохи перевищувати 20 через компенсацію відставання та дискретне вимірювання; це не сталі TPS понад 20.
 
 Результати стосуються лише перевірених сценаріїв, а не гарантують перевагу, максимальний онлайн чи повну сумісність.
 
