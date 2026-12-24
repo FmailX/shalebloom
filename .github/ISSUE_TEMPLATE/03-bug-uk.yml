@@ -1,0 +1,41 @@
+name: "🐛 Повідомити про помилку · Українська"
+description: "Повідомте про відтворювану помилку Shalebloom українською мовою."
+body:
+  - type: markdown
+    attributes:
+      value: "Спочатку пошукайте схожий звіт. Відтворіть проблему в тестовому світі або його копії, за можливості з вимкненими плагінами. Не публікуйте подробиці вразливостей — дотримуйтеся [політики безпеки](https://github.com/FmailX/shalebloom/blob/main/SECURITY.md#українська)."
+  - type: input
+    id: build
+    attributes:
+      label: "Збірка Shalebloom"
+      description: "Точна версія, тег або SHA-256"
+      placeholder: "0.1.0-beta.1"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: "Середовище"
+      description: "ОС, архітектура CPU, версії Java та клієнта Minecraft, проксі та шар плагінів, якщо використовуються."
+      placeholder: "Linux x86-64, Java 21, Minecraft 1.21.1"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Кроки відтворення"
+      placeholder: "1. ...\n2. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: "Очікуваний і фактичний результат"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Журнал сервера"
+      description: "Видаліть токени, паролі, приватні IP-адреси й дані гравців."
+      render: text

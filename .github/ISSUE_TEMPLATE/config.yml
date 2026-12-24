@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "🔒 Security · Безопасность · Безпека"
+    url: "https://github.com/FmailX/shalebloom/blob/main/SECURITY.md"
+    about: "Report vulnerabilities privately / Сообщайте об уязвимостях лично / Повідомляйте про вразливості приватно."

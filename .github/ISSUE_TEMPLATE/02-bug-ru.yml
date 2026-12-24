@@ -1,0 +1,41 @@
+name: "🐛 Сообщить об ошибке · Русский"
+description: "Сообщите о воспроизводимой ошибке Shalebloom на русском языке."
+body:
+  - type: markdown
+    attributes:
+      value: "Сначала поищите похожий отчёт. Воспроизведите проблему в тестовом мире или его копии, по возможности с отключёнными плагинами. Не публикуйте подробности уязвимостей — следуйте [политике безопасности](https://github.com/FmailX/shalebloom/blob/main/SECURITY.md#русский)."
+  - type: input
+    id: build
+    attributes:
+      label: "Сборка Shalebloom"
+      description: "Точная версия, тег или SHA-256"
+      placeholder: "0.1.0-beta.1"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: "Среда"
+      description: "ОС, архитектура CPU, версии Java и клиента Minecraft, прокси и слой плагинов, если используются."
+      placeholder: "Linux x86-64, Java 21, Minecraft 1.21.1"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Шаги воспроизведения"
+      placeholder: "1. ...\n2. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: "Ожидаемый и фактический результат"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Журнал сервера"
+      description: "Удалите токены, пароли, частные IP-адреса и данные игроков."
+      render: text
