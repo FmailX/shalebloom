@@ -50,6 +50,10 @@ The **server engine** accepts connections, runs the world one tick at a time, ge
 
 [Download Linux Beta (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.1.1-beta/Shalebloom-0.1.1-beta-Linux.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.1.1-beta/SHA256SUMS) · [Release notes and installation](https://github.com/FmailX/shalebloom/releases/tag/v0.1.1-beta) · [Changelog](https://github.com/FmailX/shalebloom/blob/main/CHANGELOG.md)
 
+[Native port source (review patch)](https://github.com/FmailX/shalebloom/tree/main/source) · [Source terms](https://github.com/FmailX/shalebloom/blob/main/source/SOURCE-TERMS.md)
+
+The native source patch is available for inspection. It does not yet include every separate Java bootstrap source file; a full reproducible JAR source distribution is not claimed.
+
 **0.1.1-beta:** reduces repetitive overload warnings without changing tick scheduling or the world format. Back up your world, stop the server, replace the JAR, and restart. The performance report below measures the earlier 0.1.0-beta.2 build, not this hotfix.
 
 Linux x86-64, Java 21+. First launch downloads official Minecraft 1.21.1 files from Mojang and prepares local reports. Run in a new directory with `java -jar Shalebloom-0.1.1-beta-Linux.jar nogui`. Read and accept the Minecraft EULA if you agree. Use an unprivileged user.
@@ -99,6 +103,8 @@ Use the bug report form for reproducible problems. Ideas and questions are welco
 [Official site](https://soulshale.org/) · [Documentation](https://docs.soulshale.org/) · [Soulshale Discord](https://discord.gg/UMjK2jKj2J) · [Upstream revision `f0914e9`](https://github.com/hthoene/soulshale/commit/f0914e99e1509e4eb594141b0d664f8052a58183) · [Apache-2.0 LICENSE](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/LICENSE) · [Upstream NOTICE](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/NOTICE)
 
 [Shalebloom JAR terms](https://github.com/FmailX/shalebloom/blob/main/LICENSE-SHALEBLOOM.md)
+
+[License scope](https://github.com/FmailX/shalebloom/blob/main/LICENSE-SCOPE.md) · [Source terms](https://github.com/FmailX/shalebloom/blob/main/source/SOURCE-TERMS.md) — these apply only to original Shalebloom modifications for which Noxar holds rights; upstream Apache-2.0 rights are unaffected.
 
 An unofficial project. Not affiliated with or endorsed by Mojang or Microsoft.
 

@@ -1,0 +1,29 @@
+# Shalebloom native port source
+
+Source terms: [SOURCE-TERMS.md](SOURCE-TERMS.md) applies only to original Shalebloom modifications for which Noxar holds rights. Upstream Apache-2.0 rights are unaffected. This is source-available for review, not a blanket open-source grant for all changes.
+
+**Shalebloom 0.1.1-beta · Minecraft Java Edition 1.21.1 · Linux x86-64**
+
+Shalebloom is an independent, AI-assisted port by Noxar (@FmailX), based on Soulshale 0.1.0-beta.33 by Hannes Thöne and contributors. [Upstream](https://github.com/hthoene/soulshale) · [Website](https://soulshale.org) · [Release](https://github.com/FmailX/shalebloom/releases/tag/v0.1.1-beta)
+
+## Review the changes
+
+The patch contains the native server port's changes to upstream, rather than a second unmodified copy of the upstream repository. There are 507 affected source/build files: 466 modified and 41 added. Each changed file includes a prominent modification notice. The upstream and release-source hashes are in source-manifest.tsv. The extra notice-only comment in each distributed file is independently recorded; removing that exact line at the documented offset restores the release's source ledger hash. The source patch was applied and every resulting file hash verified.
+
+```sh
+git clone https://github.com/hthoene/soulshale.git
+cd soulshale
+git checkout --detach f0914e99e1509e4eb594141b0d664f8052a58183
+git apply --check /path/to/native-port.patch
+git apply /path/to/native-port.patch
+```
+
+The released Linux native engine used a locked Rust dependency build with the release-fast profile and the 1.21.1 runtime compatibility path enabled. The JAR requires Java 21 or newer; optional Open Bukkit support requires Java 25 or newer. Minecraft's official files and generated local reports must be obtained and generated separately by the operator. They are not included here.
+
+**Scope:** This is the native port source patch, including tracked changes to the upstream launcher source tree. Separate custom Java bootstrap source recovery is ongoing; this is not yet a complete source distribution or a proven end-to-end reproducible build of the released JAR. The release-specific binary SHA-256 is `7cdec418aac416a9356e4cef34f4ffc3c3eaeac72eb56b1c78582ed2adb6d919`.
+
+No Mojang server JAR, mappings, game resource packs, generated cache, private credentials, test worlds, or compiled binaries are distributed in this source directory. The patch still contains technical compatibility code, identifiers and factual metadata; this origin review does not constitute a legal clearance or approval by Mojang/Microsoft.
+
+## Credits and notices
+
+Upstream is [Apache-2.0](LICENSE); [NOTICE](NOTICE) and [third-party notices](THIRD-PARTY-NOTICES.md) are preserved. The changes do not replace or restrict upstream license rights. Shalebloom is unofficial, not affiliated with Mojang or Microsoft.
