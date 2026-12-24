@@ -14,9 +14,9 @@
 
 Ядро на Rust для **Minecraft: Java Edition 1.21.1** на **Linux x86‑64**. Серверный JAR запускается через **Java 21**. Поддержка Java-плагинов частичная и требует дополнительного слоя совместимости.
 
-<p align="center"><a name="performance-showcase"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/showcase.ru.svg" width="1000" alt="Linux Beta 0.1.0-beta.1 для Minecraft 1.21.1. Сравнение первого запуска, перезапуска и памяти с Paper и Spigot."></a></p>
+<p align="center"><a name="performance-showcase"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/current/showcase.ru.svg" width="1000" alt="Shalebloom Beta performance"></a></p>
 
-<p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/performance-loop-smooth.ru.webp" width="960" alt="Анимированное сравнение производительности"></a></p>
+<p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/current/performance-loop-smooth.ru.webp" width="960" alt="Анимированное сравнение производительности"></a></p>
 
 На карточках — запуск и память; отдельный сценарий с 64 жителями измеряет ход тиков, ОЗУ и CPU.
 
@@ -50,7 +50,7 @@ Shalebloom — самостоятельный сервер для многопо
 
 [Скачать Linux Beta (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.1.1-beta/Shalebloom-0.1.1-beta-Linux.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.1.1-beta/SHA256SUMS) · [Описание релиза и установка](https://github.com/FmailX/shalebloom/releases/tag/v0.1.1-beta) · [Журнал изменений](https://github.com/FmailX/shalebloom/blob/main/CHANGELOG.ru.md)
 
-**0.1.1-beta:** сокращает дублирование предупреждений о перегрузке без изменения планировщика тиков и формата мира. Перед заменой JAR остановите сервер и создайте резервную копию мира. Замеры ниже относятся к отдельно проверенной Beta 1.
+**0.1.1-beta:** сокращает дублирование предупреждений о перегрузке без изменения планировщика тиков и формата мира. Перед заменой JAR остановите сервер и создайте резервную копию мира. В отчёте ниже приведены замеры предыдущей сборки 0.1.0-beta.2, а не этого обновления.
 
 Linux x86-64, Java 21+. При первом запуске нужные официальные файлы Minecraft 1.21.1 загружаются напрямую с серверов Mojang, подготавливаются локальные отчёты. В новой папке запустите `java -jar Shalebloom-0.1.1-beta-Linux.jar nogui`. Прочитайте EULA Minecraft и примите её, если согласны. Используйте непривилегированного пользователя.
 
@@ -61,13 +61,15 @@ Linux x86-64, Java 21+. При первом запуске нужные офиц
 - Сохранение и повторное открытие мира после перезапуска без непреднамеренного обновления формата.
 ## Производительность
 
-Точная сборка Beta 0.1.0-beta.1; один виртуальный Linux-хост: **AMD EPYC 9V45 96-Core Processor**, четыре выделенных логических CPU (0,1,2,3), 9967 МиБ доступной системе ОЗУ, Java 21. Три прогона для каждого ядра и режима; отдельно 60 секунд с 64 жителями. Без плагинов, один протокольный клиент.
+Проверенная сборка: Shalebloom 0.1.0-beta.2; 18 запусков в одной виртуальной сессии, 3 нагрузочных прогона вместе после восстановления на совпадающей конфигурации: **AMD EPYC 9V45 96-Core Processor**, четыре выделенных логических CPU (0,1,2,3), 9967 МиБ ОЗУ, Java 21. Без плагинов; один протокольный клиент. Подробности в методике.
 
 | Ядро | Первый чанк (холодный) | Первый чанк (повторный) | RSS при повторном | RSS, 64 жителя | Тики/с |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Shalebloom 0.1.0-beta.1 | 78,78 с | 1,20 с | 205 МиБ | 150 МиБ | 20,00 |
-| Paper 1.21.1 (133) | 84,11 с | 37,76 с | 1074 МиБ | 1108 МиБ | 20,17 |
-| Spigot 1.21.1 (4344) | 58,92 с | 33,22 с | 758 МиБ | 1118 МиБ | 19,26 |
+| Shalebloom Beta | 83,01 с | 1,03 с | 204 МиБ | 172 МиБ | 20,00 |
+| Paper 1.21.1 (133) | 76,65 с | 35,57 с | 986 МиБ | 1047 МиБ | 18,98 |
+| Spigot 1.21.1 (4344) | 65,07 с | 32,96 с | 647 МиБ | 991 МиБ | 20,02 |
+
+Наблюдаемое продвижение игрового времени может слегка превышать 20 из-за компенсации отставания и дискретного измерения; это не устойчивые TPS выше 20.
 
 Результаты относятся только к проверенным сценариям, а не гарантируют превосходство, максимальный онлайн или полную совместимость.
 
