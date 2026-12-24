@@ -9,7 +9,7 @@ body:
     attributes:
       label: "Shalebloom build"
       description: "Exact build, tag or SHA-256"
-      placeholder: "0.1.0-beta.2"
+      placeholder: "0.1.1-beta"
     validations:
       required: true
   - type: textarea
