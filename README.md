@@ -14,9 +14,9 @@
 
 A native Rust server for **Minecraft: Java Edition 1.21.1** on **Linux x86‑64**. Start the server JAR with **Java 21**. Java plugin support is partial and uses an optional compatibility layer.
 
-<p align="center"><a name="performance-showcase"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/showcase.en.svg" width="1000" alt="Linux Beta 0.1.0-beta.1 for Minecraft 1.21.1. Cold start, restart and memory compared with Paper and Spigot."></a></p>
+<p align="center"><a name="performance-showcase"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/current/showcase.en.svg" width="1000" alt="Shalebloom Beta performance"></a></p>
 
-<p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/performance-loop-smooth.en.webp" width="960" alt="Animated performance matrix"></a></p>
+<p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/current/performance-loop-smooth.en.webp" width="960" alt="Animated performance matrix"></a></p>
 
 The charts include startup and memory; a separate 64-villager scenario measures observed tick progression, RAM and CPU.
 
@@ -50,7 +50,7 @@ The **server engine** accepts connections, runs the world one tick at a time, ge
 
 [Download Linux Beta (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.1.1-beta/Shalebloom-0.1.1-beta-Linux.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.1.1-beta/SHA256SUMS) · [Release notes and installation](https://github.com/FmailX/shalebloom/releases/tag/v0.1.1-beta) · [Changelog](https://github.com/FmailX/shalebloom/blob/main/CHANGELOG.md)
 
-**0.1.1-beta:** reduces repetitive overload warnings without changing tick scheduling or the world format. Back up your world, stop the server, replace the JAR, and restart. Performance figures below are from the independently measured Beta 1 build.
+**0.1.1-beta:** reduces repetitive overload warnings without changing tick scheduling or the world format. Back up your world, stop the server, replace the JAR, and restart. The performance report below measures the earlier 0.1.0-beta.2 build, not this hotfix.
 
 Linux x86-64, Java 21+. First launch downloads official Minecraft 1.21.1 files from Mojang and prepares local reports. Run in a new directory with `java -jar Shalebloom-0.1.1-beta-Linux.jar nogui`. Read and accept the Minecraft EULA if you agree. Use an unprivileged user.
 
@@ -62,13 +62,15 @@ Linux x86-64, Java 21+. First launch downloads official Minecraft 1.21.1 files f
 
 ## Performance
 
-Exact Beta 0.1.0-beta.1 artifact; single virtual Linux host: **AMD EPYC 9V45 96-Core Processor**, four assigned logical CPUs (0,1,2,3), 9967 MiB reported RAM, Java 21. Three runs per engine and phase, plus separate 60-second 64-villager scenario. No plugins; one protocol client.
+Exact measured artifact: Shalebloom 0.1.0-beta.2; 18 startup trials in one virtual session and 3 load runs together after recovery on matching hardware configuration: **AMD EPYC 9V45 96-Core Processor**, four assigned logical CPUs (0,1,2,3), 9967 MiB reported RAM, Java 21. No plugins; one protocol client. See the full methodology.
 
 | Engine | Cold first chunk | Warm first chunk | Warm RSS | 64-villager RSS | Observed ticks/s |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Shalebloom 0.1.0-beta.1 | 78.78 s | 1.20 s | 205 MiB | 150 MiB | 20.00 |
-| Paper 1.21.1 (133) | 84.11 s | 37.76 s | 1074 MiB | 1108 MiB | 20.17 |
-| Spigot 1.21.1 (4344) | 58.92 s | 33.22 s | 758 MiB | 1118 MiB | 19.26 |
+| Shalebloom Beta | 83.01 s | 1.03 s | 204 MiB | 172 MiB | 20.00 |
+| Paper 1.21.1 (133) | 76.65 s | 35.57 s | 986 MiB | 1047 MiB | 18.98 |
+| Spigot 1.21.1 (4344) | 65.07 s | 32.96 s | 647 MiB | 991 MiB | 20.02 |
+
+Observed game-time progression can slightly exceed 20 due to catch-up and sampling; it is not sustained TPS above 20.
 
 These measured results apply only to the tested scenarios; not a claim of overall superiority, maximum capacity or full parity.
 

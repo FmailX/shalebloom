@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="440" viewBox="0 0 1000 440" role="img">
+<title>Linux Beta · Продуктивність</title>
+<rect x="1" y="1" width="998" height="438" rx="20" fill="#101B24" stroke="#314753"/>
+<text x="34" y="54" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="31" fill="#F2F9FA" font-weight="750">Linux Beta · Продуктивність</text>
+<text x="34" y="86" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="17" fill="#BACBD1" font-weight="500">Minecraft Java Edition 1.21.1  /  2980cd59…</text>
+<rect x="34" y="107" width="932" height="1" rx="0" fill="#314753" stroke="none"/>
+<text x="50" y="150" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="17" fill="#A9BBC4" font-weight="650">Core</text>
+<text x="380" y="150" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="17" fill="#A9BBC4" font-weight="650">Перший чанк</text>
+<text x="590" y="150" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="17" fill="#A9BBC4" font-weight="650">Перезапуск</text>
+<text x="775" y="150" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="17" fill="#A9BBC4" font-weight="650">Пам’ять після перезапуску</text>
+<rect x="34" y="171" width="932" height="48" rx="12" fill="#163731" stroke="none"/>
+<text x="50" y="201" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="21" fill="#99F2CD" font-weight="750">Shalebloom Beta</text>
+<text x="380" y="201" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="20" fill="#E1EBEF" font-weight="500">83,01 сек</text>
+<text x="590" y="201" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="20" fill="#99F2CD" font-weight="700">1,03 сек</text>
+<text x="775" y="201" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="20" fill="#99F2CD" font-weight="700">204 МіБ</text>
+<rect x="34" y="229" width="932" height="48" rx="12" fill="#192732" stroke="none"/>
+<text x="50" y="259" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="21" fill="#F2F9FA" font-weight="750">Paper 133</text>
+<text x="380" y="259" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="20" fill="#E1EBEF" font-weight="500">76,65 сек</text>
+<text x="590" y="259" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="20" fill="#E1EBEF" font-weight="500">35,57 сек</text>
+<text x="775" y="259" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="20" fill="#E1EBEF" font-weight="500">986 МіБ</text>
+<rect x="34" y="287" width="932" height="48" rx="12" fill="#192732" stroke="none"/>
+<text x="50" y="317" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="21" fill="#F2F9FA" font-weight="750">Spigot 4344</text>
+<text x="380" y="317" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="20" fill="#99F2CD" font-weight="700">65,07 сек</text>
+<text x="590" y="317" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="20" fill="#E1EBEF" font-weight="500">32,96 сек</text>
+<text x="775" y="317" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="20" fill="#E1EBEF" font-weight="500">647 МіБ</text>
+<text x="34" y="372" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="16" fill="#C2D2D8" font-weight="500">Один хост · 3 прогони на режим · 1 клієнт · без плагінів</text>
+<text x="34" y="404" font-family="Inter,DejaVu Sans,Arial,sans-serif" font-size="15" fill="#C2D2D8" font-weight="500">Медіани вимірів · не загальна оцінка TPS чи місткості</text>
+</svg>

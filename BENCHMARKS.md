@@ -2,29 +2,28 @@
 
 English · [Русский](BENCHMARKS.ru.md) · [Українська](BENCHMARKS.uk.md)
 
-<p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/performance-loop-smooth.en.webp" width="960" alt="Animated performance matrix"></a></p>
+<p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/current/performance-loop-smooth.en.webp" width="960" alt="Performance"></a></p>
 
+**Artifact provenance:** Shalebloom release 0.1.0-beta.2 (SHA-256 below). The 18 startup trials were captured in one cloud session; after cloud recovery the three load runs were repeated together on the matching virtual hardware configuration, using cloned warm-world templates and the exact pinned artifacts. The physical host is not asserted to be identical. Reported RAM: 9967 MiB; Debian 13, Linux 6.18.64. No 0.1.1-beta comparison is implied.
 
-
-Raw 60-second RSS traces: [Shalebloom](assets/benchmarks/beta-0.1.0-beta.1/load-trace.shale.csv) · [Paper](assets/benchmarks/beta-0.1.0-beta.1/load-trace.paper.csv) · [Spigot](assets/benchmarks/beta-0.1.0-beta.1/load-trace.spigot.csv)
 Same host · 3 trials per phase · Java 21 · view 5 / simulation 4 · no plugins.
 Cold: fresh world and generated caches, official inputs staged; no network.
 Median and min–max range. This is not a TPS or player-capacity benchmark.
 
 | Core | Cold (seconds) | Warm (seconds) | Cold (MiB) | Warm (MiB) |
 |---|---:|---:|---:|---:|
-| Shalebloom Beta 0.1.0-beta.1 | 78.78 (74.08–85.79) | 1.20 (1.16–1.28) | 273 (269–274) | 205 (204–206) |
-| Paper 133 | 84.11 (83.74–92.28) | 37.76 (35.61–44.78) | 1295 (1216–1484) | 1074 (999–1165) |
-| Spigot 4344 | 58.92 (55.39–73.90) | 33.22 (31.86–37.98) | 858 (668–1012) | 758 (730–821) |
+| Shalebloom Beta | 83.01 (78.95–94.71) | 1.03 (0.94–1.62) | 276 (274–280) | 204 (201–208) |
+| Paper 133 | 76.65 (66.09–92.02) | 35.57 (31.04–40.92) | 1239 (1217–1262) | 986 (876–1040) |
+| Spigot 4344 | 65.07 (53.92–72.28) | 32.96 (30.20–33.62) | 681 (680–750) | 647 (636–788) |
 
 SHA-256:
 
-- Shalebloom Beta 0.1.0-beta.1: 34b3b5315041379f7af83fd8eb1125eddc6974075347557e565379a980c24f95
+- Shalebloom Beta: 2980cd59649d4783ca81164e9b7ae87a3973961c63b4d11403ef320785368f99
 - Paper 133: 39bd8c00b9e18de91dcabd3cc3dcfa5328685a53b7187a2f63280c22e2d287b9
 - Spigot 4344: e2828227ed7ee5c8766043ae6f707e3c432563b7e9a33aaae507cbb8fdbfb452
 
 
-![Comparison](assets/benchmarks/beta-0.1.0-beta.1/comparison.en.png)
+![Comparison](assets/benchmarks/current/comparison.en.png)
 
 Method: AMD EPYC 9V45 96-Core Processor, four logical CPUs (0,1,2,3), Temurin Java 21.0.13.1. All JVMs use -Xms256M -Xmx2G -XX:ActiveProcessorCount=2; the Rust native memory is not bounded by the JVM heap cap. Timing from process launch to first chunk observed by the local client. RSS sums the process tree for five seconds after first chunk; shared pages may be counted multiple times. Three pairs per core, rotating order, seed 42. All 18 starts and saves succeeded. These are one-host measured results, not a capacity guarantee.
 
@@ -35,13 +34,13 @@ CPU: mean logical-core equivalents of the server process tree in the same post-f
 
 | Engine | Cold CPU | Warm CPU |
 |---|---:|---:|
-| Shalebloom Beta 0.1.0-beta.1 | 1.498 | 0.092 |
-| Paper 133 | 2.800 | 3.466 |
-| Spigot 4344 | 3.356 | 2.726 |
+| Shalebloom Beta | 0.891 | 0.114 |
+| Paper 133 | 3.334 | 3.469 |
+| Spigot 4344 | 3.320 | 3.164 |
 
-Exact Beta was separately tested with LuckPerms 5.5.71 and WorldEdit 7.3.9 (set/undo/block orientation) via Open Bukkit Layer 0.1.37 and the corrected optional adapter on Java 27. The core benchmark is without plugins; no universal compatibility is claimed.
+Earlier QA10/RC1: separate optional plugin compatibility tested with LuckPerms 5.5.71 and WorldEdit 7.3.8 using adapted Open Bukkit Layer 0.1.37. The benchmark is without plugins; no universal compatibility is claimed.
 
-![Real server/client log excerpts](assets/benchmarks/beta-0.1.0-beta.1/benchmark-logs.en.png)
+![Real server/client log excerpts](assets/benchmarks/current/benchmark-logs.en.png)
 
 ## Extended 60-second scenario
 
@@ -49,15 +48,14 @@ Values above 20 reflect observed game-time progression during catch-up and sampl
 
 | Engine | Ticks | Elapsed (s) | Observed ticks/s | RSS (MiB) | CPU cores |
 |---|---:|---:|---:|---:|---:|
-| Shalebloom Beta 0.1.0-beta.1 | 1201 | 60.054 | 19.999 | 150.2 | 0.076 |
-| Paper 133 | 1211 | 60.052 | 20.166 | 1108.3 | 0.938 |
-| Spigot 4344 | 1156 | 60.026 | 19.258 | 1118.2 | 1.583 |
+| Shalebloom Beta | 1201 | 60.053 | 19.999 | 171.8 | 0.085 |
+| Paper 133 | 1140 | 60.051 | 18.984 | 1046.5 | 1.892 |
+| Spigot 4344 | 1202 | 60.052 | 20.016 | 990.7 | 1.073 |
 
-![Load comparison](assets/benchmarks/beta-0.1.0-beta.1/load-comparison.en.png)
+![Load comparison](assets/benchmarks/current/load-comparison.en.png)
+
 
 ## Hardware and raw evidence
-
-Exact Beta artifact; single virtual Linux host: **AMD EPYC 9V45 96-Core Processor**, four assigned logical CPUs (0,1,2,3), 9967 MiB reported RAM, Java 21. Three runs per engine and phase, plus separate 60-second 64-villager scenario. No plugins; one protocol client.
 
 ```text
 x86_64
@@ -65,23 +63,14 @@ model name	: AMD EPYC 9V45 96-Core Processor
 Affinity: 0,1,2,3
 Host available logical CPUs: 9
 MemTotal:       10206448 kB
-MemAvailable:    9336660 kB
+MemAvailable:    8296504 kB
 Kernel: Linux 6.18.64
 OS: PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
-CPU cgroup quota: not exposed
-Memory cgroup limit: not exposed
-Java: openjdk version "21.0.13.1" 2026-11-17 LTS
+CPU cgroup quota: Memory cgroup limit: Java: openjdk version "21.0.13.1" 2026-11-17 LTS
 ```
 
-[CSV — startup](assets/benchmarks/beta-0.1.0-beta.1/trials.csv) · [CSV — 60s load](assets/benchmarks/beta-0.1.0-beta.1/load-60s.csv) · [Hashes](assets/benchmarks/beta-0.1.0-beta.1/artifact-hashes.txt)
+[Startup CSV](assets/benchmarks/current/trials.csv) · [Load CSV](assets/benchmarks/current/load-60s.csv) · [SHA-256](assets/benchmarks/current/artifact-hashes.txt)
 
+[Shalebloom trace](assets/benchmarks/current/load-trace.shale.csv) · [Paper trace](assets/benchmarks/current/load-trace.paper.csv) · [Spigot trace](assets/benchmarks/current/load-trace.spigot.csv)
 
-## First launch with 4 visible CPUs
-
-Optional flag `-Dshalebloom.cache.parallel=true`: 4 visible CPU cores and at least 3 GiB RAM recommended. Official inputs staged, empty generated cache; network downloads excluded. This comparison concerns startup only, not runtime. In these trials the flag was slower and used more peak memory; leave it off unless measured on your host.
-
-![First launch with 4 visible CPUs](assets/benchmarks/beta-0.1.0-beta.1/optional-cache.en.png)
-
-[CSV](assets/benchmarks/beta-0.1.0-beta.1/optional-cache.csv)
-
-![Test environment](assets/benchmarks/beta-0.1.0-beta.1/hardware.en.png)
+[Previous Beta 1 results (historical)](https://github.com/FmailX/shalebloom/blob/ad33835a483abb4acda57aa5d4074e012bc0e208/BENCHMARKS.md)

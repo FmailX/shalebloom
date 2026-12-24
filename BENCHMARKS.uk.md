@@ -2,29 +2,28 @@
 
 [English](BENCHMARKS.md) · [Русский](BENCHMARKS.ru.md) · Українська
 
-<p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/performance-loop-smooth.uk.webp" width="960" alt="Анімоване порівняння продуктивності"></a></p>
+<p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/current/performance-loop-smooth.uk.webp" width="960" alt="Performance"></a></p>
 
+**Походження даних:** перевірена збірка Shalebloom 0.1.0-beta.2 (SHA-256 нижче). Усі 18 запусків виміряні в одній хмарній сесії; після відновлення хмари три навантажувальні тести повторено разом на відповідній конфігурації віртуального обладнання, із копіями раніше прогрітих світів і точно закріпленими файлами. Збіг фізичного хоста не стверджується. ОЗП: 9967 МіБ; Debian 13, Linux 6.18.64. Це не порівняння версії 0.1.1-beta.
 
-
-Вихідні виміри RSS за 60 секунд: [Shalebloom](assets/benchmarks/beta-0.1.0-beta.1/load-trace.shale.csv) · [Paper](assets/benchmarks/beta-0.1.0-beta.1/load-trace.paper.csv) · [Spigot](assets/benchmarks/beta-0.1.0-beta.1/load-trace.spigot.csv)
 Один хост · 3 виміри на етап · Java 21 · огляд 5 / симуляція 4 · без плагінів.
 Перший: новий світ і порожній згенерований кеш, офіційні файли підготовлено. Без мережі.
 Медіана та діапазон. Не є тестом TPS або місткості сервера.
 
 | Ядро | Перший (сек) | Повторний (сек) | Перший (МіБ) | Повторний (МіБ) |
 |---|---:|---:|---:|---:|
-| Shalebloom Beta 0.1.0-beta.1 | 78.78 (74.08–85.79) | 1.20 (1.16–1.28) | 273 (269–274) | 205 (204–206) |
-| Paper 133 | 84.11 (83.74–92.28) | 37.76 (35.61–44.78) | 1295 (1216–1484) | 1074 (999–1165) |
-| Spigot 4344 | 58.92 (55.39–73.90) | 33.22 (31.86–37.98) | 858 (668–1012) | 758 (730–821) |
+| Shalebloom Beta | 83.01 (78.95–94.71) | 1.03 (0.94–1.62) | 276 (274–280) | 204 (201–208) |
+| Paper 133 | 76.65 (66.09–92.02) | 35.57 (31.04–40.92) | 1239 (1217–1262) | 986 (876–1040) |
+| Spigot 4344 | 65.07 (53.92–72.28) | 32.96 (30.20–33.62) | 681 (680–750) | 647 (636–788) |
 
 SHA-256:
 
-- Shalebloom Beta 0.1.0-beta.1: 34b3b5315041379f7af83fd8eb1125eddc6974075347557e565379a980c24f95
+- Shalebloom Beta: 2980cd59649d4783ca81164e9b7ae87a3973961c63b4d11403ef320785368f99
 - Paper 133: 39bd8c00b9e18de91dcabd3cc3dcfa5328685a53b7187a2f63280c22e2d287b9
 - Spigot 4344: e2828227ed7ee5c8766043ae6f707e3c432563b7e9a33aaae507cbb8fdbfb452
 
 
-![Comparison](assets/benchmarks/beta-0.1.0-beta.1/comparison.uk.png)
+![Comparison](assets/benchmarks/current/comparison.uk.png)
 
 Методика: AMD EPYC 9V45 96-Core Processor, чотири логічні CPU (0,1,2,3), Temurin Java 21.0.13.1. Усі JVM: -Xms256M -Xmx2G -XX:ActiveProcessorCount=2; ліміт Java-кучі не обмежує нативну пам’ять Rust. Час від запуску процесу до першого чанка локального клієнта. RSS — сума процесів за 5 секунд після першого чанка; спільні сторінки можуть враховуватися кілька разів. Три пари запусків на ядро, чергування порядку, сід 42. Усі 18 запусків і збережень успішні. Це результати одного хоста, не гарантія місткості.
 
@@ -35,13 +34,13 @@ CPU: середнє навантаження дерева процесів в е
 
 | Ядро | CPU перший запуск | CPU повторний запуск |
 |---|---:|---:|
-| Shalebloom Beta 0.1.0-beta.1 | 1.498 | 0.092 |
-| Paper 133 | 2.800 | 3.466 |
-| Spigot 4344 | 3.356 | 2.726 |
+| Shalebloom Beta | 0.891 | 0.114 |
+| Paper 133 | 3.334 | 3.469 |
+| Spigot 4344 | 3.320 | 3.164 |
 
-На точній Beta окремо перевірено LuckPerms 5.5.71 і WorldEdit 7.3.9 (set/undo, орієнтація блоків) через Open Bukkit Layer 0.1.37 з виправленим окремим адаптером на Java 27. Порівняння ядер проведено без плагінів; універсальна сумісність не заявлена.
+У попередній QA10/RC1 окремо перевірено LuckPerms 5.5.71 і WorldEdit 7.3.8 через Open Bukkit Layer 0.1.37 з виправленим адаптером. Порівняння проведено без плагінів; універсальна сумісність не заявлена.
 
-![Фактичні рядки журналу сервера й клієнта](assets/benchmarks/beta-0.1.0-beta.1/benchmark-logs.uk.png)
+![Фактичні рядки журналу сервера й клієнта](assets/benchmarks/current/benchmark-logs.uk.png)
 
 ## Розширений сценарій на 60 секунд
 
@@ -49,15 +48,14 @@ CPU: середнє навантаження дерева процесів в е
 
 | Ядро | Тики | Час (с) | Спостережувані тики/с | RSS (МіБ) | Ядра CPU |
 |---|---:|---:|---:|---:|---:|
-| Shalebloom Beta 0.1.0-beta.1 | 1201 | 60.054 | 19.999 | 150.2 | 0.076 |
-| Paper 133 | 1211 | 60.052 | 20.166 | 1108.3 | 0.938 |
-| Spigot 4344 | 1156 | 60.026 | 19.258 | 1118.2 | 1.583 |
+| Shalebloom Beta | 1201 | 60.053 | 19.999 | 171.8 | 0.085 |
+| Paper 133 | 1140 | 60.051 | 18.984 | 1046.5 | 1.892 |
+| Spigot 4344 | 1202 | 60.052 | 20.016 | 990.7 | 1.073 |
 
-![Load comparison](assets/benchmarks/beta-0.1.0-beta.1/load-comparison.uk.png)
+![Load comparison](assets/benchmarks/current/load-comparison.uk.png)
 
-## Пристрій і вихідні результати
 
-Точна збірка Beta; один віртуальний Linux-хост: **AMD EPYC 9V45 96-Core Processor**, чотири виділені логічні CPU (0,1,2,3), 9967 МіБ доступної системі ОЗУ, Java 21. Три прогони для кожного ядра й режиму; окремо 60 секунд із 64 селянами. Без плагінів, один протокольний клієнт.
+## Обладнання та вихідні дані
 
 ```text
 x86_64
@@ -65,23 +63,14 @@ model name	: AMD EPYC 9V45 96-Core Processor
 Affinity: 0,1,2,3
 Host available logical CPUs: 9
 MemTotal:       10206448 kB
-MemAvailable:    9336660 kB
+MemAvailable:    8296504 kB
 Kernel: Linux 6.18.64
 OS: PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
-CPU cgroup quota: not exposed
-Memory cgroup limit: not exposed
-Java: openjdk version "21.0.13.1" 2026-11-17 LTS
+CPU cgroup quota: Memory cgroup limit: Java: openjdk version "21.0.13.1" 2026-11-17 LTS
 ```
 
-[CSV — startup](assets/benchmarks/beta-0.1.0-beta.1/trials.csv) · [CSV — 60s load](assets/benchmarks/beta-0.1.0-beta.1/load-60s.csv) · [Hashes](assets/benchmarks/beta-0.1.0-beta.1/artifact-hashes.txt)
+[Startup CSV](assets/benchmarks/current/trials.csv) · [Load CSV](assets/benchmarks/current/load-60s.csv) · [SHA-256](assets/benchmarks/current/artifact-hashes.txt)
 
+[Shalebloom trace](assets/benchmarks/current/load-trace.shale.csv) · [Paper trace](assets/benchmarks/current/load-trace.paper.csv) · [Spigot trace](assets/benchmarks/current/load-trace.spigot.csv)
 
-## Перший запуск із чотирма видимими CPU
-
-Необов’язковий прапорець `-Dshalebloom.cache.parallel=true`: рекомендовано 4 видимі CPU та щонайменше 3 ГіБ ОЗУ. Офіційні вхідні файли підготовлено, згенерований кеш порожній; мережеве завантаження не вимірювали. Це порівняння запуску, а не роботи ядра. У цих вимірах паралельний режим був повільнішим і потребував більше пікової пам’яті; на цій конфігурації залишаємо його вимкненим.
-
-![Перший запуск із чотирма видимими CPU](assets/benchmarks/beta-0.1.0-beta.1/optional-cache.uk.png)
-
-[CSV](assets/benchmarks/beta-0.1.0-beta.1/optional-cache.csv)
-
-![Випробувальне середовище](assets/benchmarks/beta-0.1.0-beta.1/hardware.uk.png)
+[Історичні результати Beta 1](https://github.com/FmailX/shalebloom/blob/ad33835a483abb4acda57aa5d4074e012bc0e208/BENCHMARKS.uk.md)
