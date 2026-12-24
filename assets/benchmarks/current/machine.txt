@@ -3,7 +3,7 @@ model name	: AMD EPYC 9V45 96-Core Processor
 Affinity: 0,1,2,3
 Host available logical CPUs: 9
 MemTotal:       10206448 kB
-MemAvailable:    8296504 kB
+MemAvailable:    9375980 kB
 Kernel: Linux 6.18.64
 OS: PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
 CPU cgroup quota: Memory cgroup limit: Java: openjdk version "21.0.13.1" 2026-11-17 LTS
