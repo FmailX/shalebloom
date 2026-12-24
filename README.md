@@ -16,6 +16,10 @@
 
 <p align="center"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/showcase.uk.svg" width="1000" alt="Linux Beta 0.1.0-beta.1 для Minecraft 1.21.1. Порівняння першого запуску, перезапуску й пам’яті з Paper та Spigot."></p>
 
+<p align="center"><a href="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/summary.uk.mp4?v=motion2"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/motion-preview.uk.gif" width="800" alt="Дивитися відеопорівняння"></a><br><a href="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/beta-0.1.0-beta.1/summary.uk.mp4?v=motion2"><strong>▶ Дивитися відеопорівняння · MP4 · 34 s</strong></a></p>
+
+<sub>Анімація запуску ядер, фактичні виміри пам’яті за 60 секунд і журнали тестів. Не запис ігрового процесу.</sub>
+
 На картках — запуск і пам’ять; окремий сценарій із 64 селянами вимірює перебіг тиків, ОЗУ та CPU.
 
 [Повне порівняння та методика](https://github.com/FmailX/shalebloom/blob/main/BENCHMARKS.uk.md) · [Журнали збірки та збереження світу](https://github.com/FmailX/shalebloom/blob/main/DEVELOPMENT.md)
