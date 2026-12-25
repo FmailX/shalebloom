@@ -1,27 +1,29 @@
-<p align="center"><a name="shalebloom-banner"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/banner.svg" width="100%" alt="Shalebloom — native Rust server port for Java Edition 1.21.1"></a></p>
+<p align="center"><a href="https://github.com/FmailX/shalebloom">← All Minecraft versions</a></p>
 
-<p align="center"><strong>Cross-platform Beta release readiness</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/jar-progress.svg?status=published-beta-0.2.1-beta" width="520" alt="Cross-platform Beta release readiness"></a></p>
+<p align="center"><a name="shalebloom-banner"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.21.1/banner.svg" width="100%" alt="Shalebloom — native Rust server port for Java Edition 1.21.1"></a></p>
+
+<p align="center"><strong>Cross-platform Beta release readiness</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.21.1/jar-progress.svg?status=published-beta-0.2.1-beta" width="520" alt="Cross-platform Beta release readiness"></a></p>
 
 <sub>Shalebloom 0.2.1-beta released on 24 December 2026 for Linux and Windows. 100% refers to the Beta release milestone, not complete Vanilla parity or universal compatibility.</sub>
 
-<p align="center"><a name="shalebloom-icon"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/branding/shalebloom-icon.png" width="104" alt="Shalebloom icon"></a></p>
+<p align="center"><a name="shalebloom-icon"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.21.1/assets/branding/shalebloom-icon.png" width="104" alt="Shalebloom icon"></a></p>
 <h1 align="center">Shalebloom</h1>
 <p align="center"><strong>Native Rust server port for Minecraft: Java Edition 1.21.1</strong></p>
 <p align="center"><a name="shalebloom-project-tech"><img alt="Rust" src="https://img.shields.io/badge/Rust-46566B?style=flat&amp;logo=rust&amp;logoColor=white">&nbsp; <img alt="Minecraft 1.21.1" src="https://img.shields.io/badge/Minecraft%201.21.1-286B56?style=flat">&nbsp; <img alt="Linux x86-64" src="https://img.shields.io/badge/Linux%20x86--64-46566B?style=flat&amp;logo=linux&amp;logoColor=white">&nbsp; <img alt="Windows x64" src="https://img.shields.io/badge/Windows%20x64-3168AC?style=flat&amp;logo=windows&amp;logoColor=white"></a></p>
-<p align="center">English · <a href="https://github.com/FmailX/shalebloom/tree/ru">Русский</a> · <a href="https://github.com/FmailX/shalebloom/tree/uk">Українська</a></p>
+<p align="center">English · <a href="https://github.com/FmailX/shalebloom/tree/minecraft/1.21.1-ru">Русский</a> · <a href="https://github.com/FmailX/shalebloom/tree/minecraft/1.21.1-uk">Українська</a></p>
 <p align="center"><a href="https://github.com/FmailX/shalebloom/issues/new/choose"><img alt="Report a bug" src="https://img.shields.io/badge/Report%20a%20bug-8E4B66?style=flat"></a>&nbsp; <a href="https://github.com/FmailX/shalebloom/issues"><img alt="Browse issues" src="https://img.shields.io/badge/Browse%20issues-344B61?style=flat&amp;logo=github&amp;logoColor=white"></a>&nbsp; <a href="https://github.com/FmailX/shalebloom/releases"><img alt="Releases" src="https://img.shields.io/badge/Releases-24685E?style=flat"></a>&nbsp; <a href="https://boosty.to/fmalix/donate"><img alt="Support on Boosty" src="https://img.shields.io/badge/Support%20on%20Boosty-A9572B?style=flat&amp;logo=boosty&amp;logoColor=white"></a>&nbsp; <a href="https://discord.com/users/571002723294773261"><img alt="Contact on Discord" src="https://img.shields.io/badge/Contact%20on%20Discord-505DC1?style=flat&amp;logo=discord&amp;logoColor=white"></a>&nbsp; <a href="https://discord.gg/UMjK2jKj2J"><img alt="Soulshale Discord" src="https://img.shields.io/badge/Soulshale%20Discord-3E4BA6?style=flat&amp;logo=discord&amp;logoColor=white"></a></p>
 
 ## Beta at a glance
 
 A native Rust server for **Minecraft: Java Edition 1.21.1** on **Linux x86-64 and Windows x64**. One server JAR, Java 21+. Java plugin support is partial and uses an optional compatibility layer.
 
-<p align="center"><a name="performance-showcase"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/current/startup.en.png" width="1000" alt="Shalebloom Beta Linux startup benchmark"></a></p>
+<p align="center"><a name="performance-showcase"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.21.1/assets/benchmarks/current/startup.en.png" width="1000" alt="Shalebloom Beta Linux startup benchmark"></a></p>
 
-<p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/benchmarks/current/performance-loop-02.en.webp" width="960" alt="Shalebloom Beta Linux benchmark animation"></a></p>
+<p align="center"><a name="performance-animation"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.21.1/assets/benchmarks/current/performance-loop-02.en.webp" width="960" alt="Shalebloom Beta Linux benchmark animation"></a></p>
 
 The charts compare Linux measurements of the cross-platform build. Windows compatibility was tested separately; no Windows performance comparison is implied.
 
-[Full benchmark and methodology](https://github.com/FmailX/shalebloom/blob/main/BENCHMARKS.md) · [Development and verification](https://github.com/FmailX/shalebloom/blob/main/DEVELOPMENT.md)
+[Full benchmark and methodology](https://github.com/FmailX/shalebloom/blob/minecraft/1.21.1/BENCHMARKS.md) · [Development and verification](https://github.com/FmailX/shalebloom/blob/minecraft/1.21.1/DEVELOPMENT.md)
 
 ## What is Shalebloom?
 
@@ -49,9 +51,9 @@ The **server engine** accepts connections, runs the world one tick at a time, ge
 
 ## Downloads
 
-[Download Linux / Windows Beta (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.2.1-beta/Shalebloom-0.2.1-beta.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.2.1-beta/SHA256SUMS) · [Release notes and installation](https://github.com/FmailX/shalebloom/releases/tag/v0.2.1-beta) · [Changelog](https://github.com/FmailX/shalebloom/blob/main/CHANGELOG.md)
+[Download Linux / Windows Beta (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.2.1-beta/Shalebloom-0.2.1-beta.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.2.1-beta/SHA256SUMS) · [Release notes and installation](https://github.com/FmailX/shalebloom/releases/tag/v0.2.1-beta) · [Changelog](https://github.com/FmailX/shalebloom/blob/minecraft/1.21.1/CHANGELOG.md)
 
-[Native port source (review patch)](https://github.com/FmailX/shalebloom/tree/main/source) · [Source terms](https://github.com/FmailX/shalebloom/blob/main/source/SOURCE-TERMS.md)
+[Native port source (review patch)](https://github.com/FmailX/shalebloom/tree/main/source) · [Source terms](https://github.com/FmailX/shalebloom/blob/minecraft/1.21.1/source/SOURCE-TERMS.md)
 
 The native source patch is available for inspection. It does not yet include every separate Java bootstrap source file; a full reproducible JAR source distribution is not claimed.
 
@@ -128,7 +130,7 @@ These are conservative starting settings, not measured player-capacity guarantee
 
 Observed progression above 20 reflects catch-up/sampling, not sustained TPS above 20. The results apply to the tested scenarios, not a guarantee of overall superiority or capacity. Cold starts are slower than Spigot in this test.
 
-[Full comparison and methodology](https://github.com/FmailX/shalebloom/blob/main/BENCHMARKS.md)
+[Full comparison and methodology](https://github.com/FmailX/shalebloom/blob/minecraft/1.21.1/BENCHMARKS.md)
 
 ## Capabilities and plugins (Beta)
 
@@ -152,9 +154,9 @@ Use the bug report form for reproducible problems. Ideas and questions are welco
 
 [Official site](https://soulshale.org/) · [Documentation](https://docs.soulshale.org/) · [Soulshale Discord](https://discord.gg/UMjK2jKj2J) · [Upstream revision `f0914e9`](https://github.com/hthoene/soulshale/commit/f0914e99e1509e4eb594141b0d664f8052a58183) · [Apache-2.0 LICENSE](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/LICENSE) · [Upstream NOTICE](https://github.com/hthoene/soulshale/blob/f0914e99e1509e4eb594141b0d664f8052a58183/NOTICE)
 
-[Shalebloom JAR terms](https://github.com/FmailX/shalebloom/blob/main/LICENSE-SHALEBLOOM.md)
+[Shalebloom JAR terms](https://github.com/FmailX/shalebloom/blob/minecraft/1.21.1/LICENSE-SHALEBLOOM.md)
 
-[License scope](https://github.com/FmailX/shalebloom/blob/main/LICENSE-SCOPE.md) · [Source terms](https://github.com/FmailX/shalebloom/blob/main/source/SOURCE-TERMS.md) — these apply only to original Shalebloom modifications for which Noxar holds rights; upstream Apache-2.0 rights are unaffected.
+[License scope](https://github.com/FmailX/shalebloom/blob/minecraft/1.21.1/LICENSE-SCOPE.md) · [Source terms](https://github.com/FmailX/shalebloom/blob/minecraft/1.21.1/source/SOURCE-TERMS.md) — these apply only to original Shalebloom modifications for which Noxar holds rights; upstream Apache-2.0 rights are unaffected.
 
 An unofficial project. Not affiliated with or endorsed by Mojang or Microsoft.
 
