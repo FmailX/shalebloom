@@ -82,7 +82,7 @@ A public Beta is for testing, not a promise of complete Vanilla parity or univer
 
 1. Choose a published Minecraft version above and review its compatibility notes.
 2. Download its JAR and verify the checksum; create a separate test directory and back up your worlds.
-3. For the published 1.21.1 Beta, install Java 21+ and launch the server:
+3. For the published 1.21.1 Beta, install Java 21+, rename the downloaded JAR to `server.jar`, then launch the server:
 
 ```bash
 java -jar server.jar nogui
