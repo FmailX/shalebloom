@@ -4,7 +4,7 @@
 <h1 align="center">Shalebloom</h1>
 <p align="center"><strong>Нативное серверное ядро на Rust для Minecraft: Java Edition</strong></p>
 
-<p align="center"><img alt="Rust" src="https://img.shields.io/badge/Rust-46566B?style=flat&amp;logo=rust&amp;logoColor=white"> <img alt="Minecraft Java Edition" src="https://img.shields.io/badge/Minecraft-Java%20Edition-286B56?style=flat"> <img alt="Status" src="https://img.shields.io/badge/Project-Active-24685E?style=flat"></p>
+<p align="center"><a name="shalebloom-project-tech"><img alt="Rust" src="https://img.shields.io/badge/Rust-46566B?style=flat&amp;logo=rust&amp;logoColor=white"> <img alt="Minecraft Java Edition" src="https://img.shields.io/badge/Minecraft-Java%20Edition-286B56?style=flat"> <img alt="Status" src="https://img.shields.io/badge/Project-Active-24685E?style=flat"></a></p>
 
 <p align="center"><a href="https://github.com/FmailX/shalebloom">English</a> · Русский · <a href="https://github.com/FmailX/shalebloom/tree/uk">Українська</a></p>
 
