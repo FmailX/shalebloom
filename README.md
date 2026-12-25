@@ -1,6 +1,6 @@
 <p align="center"><a href="https://github.com/FmailX/shalebloom/tree/uk">← Усі версії Minecraft</a></p>
 
-<p align="center"><a name="shalebloom-banner"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.21.1/banner.svg" width="100%" alt="Shalebloom: серверне ядро на Rust для Java Edition 1.21.1"></a></p>
+<p align="center"><a name="shalebloom-banner"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.21.1/banner.uk.svg" width="100%" alt="Shalebloom: серверне ядро на Rust для Java Edition 1.21.1"></a></p>
 
 <p align="center"><strong>Готовність випуску Beta для Linux та Windows</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.21.1/jar-progress.svg?status=published-beta-0.2.1-beta" width="520" alt="Готовність випуску Beta для Linux та Windows"></a></p>
 
