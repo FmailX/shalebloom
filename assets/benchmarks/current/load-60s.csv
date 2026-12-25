@@ -1,4 +1,0 @@
-engine,game_ticks,elapsed_seconds,observed_game_ticks_per_second,median_process_tree_rss_mib,mean_process_tree_cpu_cores
-shale,1201,60.029,20.007,150.949,0.126
-paper,1220,60.082,20.306,1319.547,1.96
-spigot,1087,60.028,18.108,780.918,2.468

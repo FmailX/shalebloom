@@ -1,4 +1,0 @@
-engine,game_ticks,elapsed_seconds,observed_game_ticks_per_second,median_process_tree_rss_mib,mean_process_tree_cpu_cores
-Shalebloom Beta 0.1.0-beta.1,1201,60.054,19.999,150.156,0.076
-Paper 133,1211,60.052,20.166,1108.27,0.938
-Spigot 4344,1156,60.026,19.258,1118.156,1.583

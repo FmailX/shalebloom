@@ -1,3 +1,0 @@
-d95e5adf8f34ad72c524b977565a388c5a79cd636787da275e93ca11d838f3c6  Shalebloom-0.2.0-beta-dual-platform-QA4.jar
-39bd8c00b9e18de91dcabd3cc3dcfa5328685a53b7187a2f63280c22e2d287b9  paper.jar
-e2828227ed7ee5c8766043ae6f707e3c432563b7e9a33aaae507cbb8fdbfb452  spigot-1.21.1.jar
