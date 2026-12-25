@@ -13,10 +13,10 @@
 | Minecraft version | Status | Explore |
 | :--- | :--- | :--- |
 | **1.21.1** | 🟢 **Public Beta** | [Version page and documentation](https://github.com/FmailX/shalebloom/tree/minecraft/1.21.1) · [Beta release](https://github.com/FmailX/shalebloom/releases/tag/v0.2.1-beta) |
-| **1.12.2** | 🟡 **In development** | [Port announcement](https://github.com/FmailX/shalebloom/tree/minecraft/1.12.2) |
+| **1.12.2** | 🟡 **In development** | [Development and roadmap](https://github.com/FmailX/shalebloom/tree/minecraft/1.12.2) |
 
 > [!NOTE]
-> The 1.12.2 branch is an announcement only; there is no public build yet. Performance and compatibility results are version-specific.
+> The 1.12.2 branch contains a development overview and roadmap; there is no public build yet. Performance and compatibility results are version-specific.
 
 ## About Shalebloom
 
