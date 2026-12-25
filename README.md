@@ -9,7 +9,7 @@
 <p align="center"><a name="shalebloom-icon"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.12.2/assets/branding/shalebloom-icon.png" width="104" alt="Shalebloom"></a></p>
 <h1 align="center">Shalebloom</h1>
 <p align="center"><strong>Нативное серверное ядро на Rust для Minecraft: Java Edition 1.12.2</strong></p>
-<p align="center"><img alt="Rust" src="https://img.shields.io/badge/Rust-46566B?style=flat&amp;logo=rust&amp;logoColor=white"> <img alt="Minecraft 1.12.2" src="https://img.shields.io/badge/Minecraft%201.12.2-286B56?style=flat"> <img alt="In development" src="https://img.shields.io/badge/Status-In%20development-D5A126?style=flat"></p>
+<p align="center"><a name="shalebloom-project-tech"><img alt="Rust" src="https://img.shields.io/badge/Rust-46566B?style=flat&amp;logo=rust&amp;logoColor=white"> <img alt="Minecraft 1.12.2" src="https://img.shields.io/badge/Minecraft%201.12.2-286B56?style=flat"> <img alt="In development" src="https://img.shields.io/badge/Status-In%20development-D5A126?style=flat"></a></p>
 <p align="center"><a href="https://github.com/FmailX/shalebloom/tree/minecraft/1.12.2">English</a> · Русский · <a href="https://github.com/FmailX/shalebloom/tree/minecraft/1.12.2-uk">Українська</a></p>
 
 > [!IMPORTANT]
