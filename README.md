@@ -10,7 +10,7 @@
 <h1 align="center">Shalebloom</h1>
 <p align="center"><strong>Native Rust server port for Minecraft: Java Edition 1.12.2</strong></p>
 <p align="center"><img alt="Rust" src="https://img.shields.io/badge/Rust-46566B?style=flat&amp;logo=rust&amp;logoColor=white"> <img alt="Minecraft 1.12.2" src="https://img.shields.io/badge/Minecraft%201.12.2-286B56?style=flat"> <img alt="In development" src="https://img.shields.io/badge/Status-In%20development-D5A126?style=flat"></p>
-<p align="center">English · <a href="https://github.com/FmailX/shalebloom/blob/minecraft/1.12.2/README.ru.md">Русский</a> · <a href="https://github.com/FmailX/shalebloom/blob/minecraft/1.12.2/README.uk.md">Українська</a></p>
+<p align="center">English · <a href="https://github.com/FmailX/shalebloom/tree/minecraft/1.12.2-ru">Русский</a> · <a href="https://github.com/FmailX/shalebloom/tree/minecraft/1.12.2-uk">Українська</a></p>
 
 > [!IMPORTANT]
 > **Under development.** No public 1.12.2 JAR or source release is available. The private test runtime is not a production server.
