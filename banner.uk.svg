@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+<title id="title">Shalebloom</title><desc id="desc">Shalebloom, Rust server port for Minecraft Java Edition 1.21.1 on Linux and Windows x64.</desc>
+<defs>
+  <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101C27"/><stop offset="1" stop-color="#0A131B"/></linearGradient>
+  <linearGradient id="mint" x2="1" y2="1"><stop stop-color="#63E4B8"/><stop offset="1" stop-color="#23AE88"/></linearGradient>
+  <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#253F44" stroke-width="1"/></pattern>
+</defs>
+<rect x="1" y="1" width="1198" height="318" rx="25" fill="url(#bg)" stroke="#345257" stroke-width="2"/>
+<rect x="788" y="27" width="375" height="266" rx="20" fill="url(#grid)" opacity=".55"/>
+<path d="M789 238l51 26 56-28 55 27 56-28 55 27 55-27 46 23M789 260l51 26 56-28 55 27 56-28 55 27 55-27 46 23" stroke="#366E62" fill="none" opacity=".55"/>
+<g stroke="#10272A" stroke-width="3" stroke-linejoin="round">
+  <path d="m981 173 98-47v47l-98 49-98-49v-47z" fill="#18483F"/>
+  <path d="m981 208 98-49v32l-98 49-98-49v-32z" fill="#163832"/>
+  <path d="m981 222 98-49v18l-98 49-98-49v-18z" fill="#266955"/>
+  <path d="m981 76 98 50-98 50-98-50z" fill="url(#mint)"/>
+  <path d="m981 176 98-50v28l-98 50z" fill="#217C66"/>
+  <path d="m981 176-98-50v28l98 50z" fill="#299778"/>
+</g>
+<path d="m930 126 51-26 51 26-51 26z" fill="none" stroke="#D8FFF0" stroke-width="2" opacity=".75"/>
+<circle cx="1104" cy="93" r="3" fill="#F7B783"/><path d="M1104 72v10m0 22v10m-21-21h10m22 0h10" stroke="#F7B783" stroke-width="2" opacity=".7"/>
+<path d="M70 73h22" stroke="#6CE7B9" stroke-width="3" stroke-linecap="round"/>
+<text x="106" y="80" fill="#9EE8CF" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19" letter-spacing="3">СЕРВЕРНЕ ЯДРО / RUST</text>
+<text x="66" y="177" fill="#F2FAFC" font-family="system-ui, Segoe UI, sans-serif" font-size="92" font-weight="760" letter-spacing="-4">Shalebloom</text>
+<text x="73" y="222" fill="#AEC1CC" font-family="system-ui, Segoe UI, sans-serif" font-size="26">Minecraft: Java Edition</text>
+<text x="73" y="276" fill="#81E7C3" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="20" letter-spacing="2">1.21.1  /  LINUX І WINDOWS</text>
+</svg>
