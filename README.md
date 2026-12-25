@@ -13,7 +13,7 @@
 | Версия Minecraft | Статус | Подробнее |
 | :--- | :--- | :--- |
 | **1.21.1** | 🟢 **Публичная Beta** | [Страница версии и документация](https://github.com/FmailX/shalebloom/tree/minecraft/1.21.1-ru) · [Beta-релиз](https://github.com/FmailX/shalebloom/releases/tag/v0.2.1-beta) |
-| **1.12.2** | 🟡 **В разработке** | [Разработка и готовность](https://github.com/FmailX/shalebloom/blob/minecraft/1.12.2/README.ru.md) |
+| **1.12.2** | 🟡 **В разработке** | [Разработка и готовность](https://github.com/FmailX/shalebloom/tree/minecraft/1.12.2-ru) |
 
 > [!NOTE]
 > Ветка 1.12.2 содержит описание разработки и дорожную карту; публичной сборки ещё нет. Результаты производительности и совместимости относятся к конкретным версиям.
