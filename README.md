@@ -13,7 +13,7 @@
 | Версія Minecraft | Статус | Докладніше |
 | :--- | :--- | :--- |
 | **1.21.1** | 🟢 **Публічна Beta** | [Сторінка версії та документація](https://github.com/FmailX/shalebloom/tree/minecraft/1.21.1-uk) · [Beta-реліз](https://github.com/FmailX/shalebloom/releases/tag/v0.2.1-beta) |
-| **1.12.2** | 🟡 **У розробці** | [Розробка та готовність](https://github.com/FmailX/shalebloom/blob/minecraft/1.12.2/README.uk.md) |
+| **1.12.2** | 🟡 **У розробці** | [Розробка та готовність](https://github.com/FmailX/shalebloom/tree/minecraft/1.12.2-uk) |
 
 > [!NOTE]
 > Гілка 1.12.2 містить опис розробки й дорожню карту; публічної збірки ще немає. Результати продуктивності та сумісності стосуються конкретних версій.
