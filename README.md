@@ -1,10 +1,10 @@
-<p align="center"><a name="shalebloom-banner"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/branding/overview-banner.svg" width="100%" alt="Shalebloom — native Rust server software"></a></p>
+<p align="center"><a name="shalebloom-banner"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/branding/overview-banner.ru.svg" width="100%" alt="Shalebloom — нативное серверное ядро на Rust"></a></p>
 
 <p align="center"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/main/assets/branding/shalebloom-icon.png" width="104" alt="Shalebloom"></p>
 <h1 align="center">Shalebloom</h1>
 <p align="center"><strong>Нативное серверное ядро на Rust для Minecraft: Java Edition</strong></p>
 
-<p align="center"><a name="shalebloom-project-tech"><img alt="Rust" src="https://img.shields.io/badge/Rust-46566B?style=flat&amp;logo=rust&amp;logoColor=white"> <img alt="Minecraft Java Edition" src="https://img.shields.io/badge/Minecraft-Java%20Edition-286B56?style=flat"> <img alt="Status" src="https://img.shields.io/badge/Project-Active-24685E?style=flat"></a></p>
+<p align="center"><a name="shalebloom-project-tech"><img alt="Rust" src="https://img.shields.io/badge/Rust-46566B?style=flat&amp;logo=rust&amp;logoColor=white"> <img alt="Minecraft Java Edition" src="https://img.shields.io/badge/Minecraft-Java%20Edition-286B56?style=flat"> <img alt="Статус" src="https://img.shields.io/badge/%D0%9F%D1%80%D0%BE%D0%B5%D0%BA%D1%82-%D0%90%D0%BA%D1%82%D0%B8%D0%B2%D0%B5%D0%BD-24685E?style=flat"></a></p>
 
 <p align="center"><a href="https://github.com/FmailX/shalebloom">English</a> · Русский · <a href="https://github.com/FmailX/shalebloom/tree/uk">Українська</a></p>
 
