@@ -1,76 +1,76 @@
-<p align="center"><a href="https://github.com/FmailX/shalebloom">← All Minecraft versions</a></p>
+<p align="center"><a href="https://github.com/FmailX/shalebloom/tree/uk">← Усі версії Minecraft</a></p>
 
 <p align="center"><a name="shalebloom-banner"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.12.2/banner.svg" width="100%" alt="Shalebloom Minecraft 1.12.2"></a></p>
 
-<p align="center"><strong>Beta roadmap readiness</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.12.2/jar-progress.svg?status=qa81" width="520" alt="33% — 4/12 milestones"></a></p>
+<p align="center"><strong>Готовність до випуску Beta</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.12.2/jar-progress.svg?status=qa81" width="520" alt="33% — 4/12 milestones"></a></p>
 
-<p align="center"><sub>33% = 4 of 12 defined development milestones completed at a verified baseline (25 December 2026). Each milestone is weighted equally; this is not complete gameplay compatibility or a release date.</sub></p>
+<p align="center"><sub>33% = 4 із 12 визначених етапів розробки пройдено на перевіреному базовому рівні (25 грудня 2026 р.). Етапи мають однакову вагу; це не відсоток повної ігрової сумісності й не дата релізу.</sub></p>
 
 <p align="center"><a name="shalebloom-icon"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.12.2/assets/branding/shalebloom-icon.png" width="104" alt="Shalebloom"></a></p>
 <h1 align="center">Shalebloom</h1>
-<p align="center"><strong>Native Rust server port for Minecraft: Java Edition 1.12.2</strong></p>
+<p align="center"><strong>Нативне серверне ядро на Rust для Minecraft: Java Edition 1.12.2</strong></p>
 <p align="center"><img alt="Rust" src="https://img.shields.io/badge/Rust-46566B?style=flat&amp;logo=rust&amp;logoColor=white"> <img alt="Minecraft 1.12.2" src="https://img.shields.io/badge/Minecraft%201.12.2-286B56?style=flat"> <img alt="In development" src="https://img.shields.io/badge/Status-In%20development-D5A126?style=flat"></p>
-<p align="center">English · <a href="https://github.com/FmailX/shalebloom/blob/minecraft/1.12.2/README.ru.md">Русский</a> · <a href="https://github.com/FmailX/shalebloom/blob/minecraft/1.12.2/README.uk.md">Українська</a></p>
+<p align="center"><a href="https://github.com/FmailX/shalebloom/tree/minecraft/1.12.2">English</a> · <a href="https://github.com/FmailX/shalebloom/tree/minecraft/1.12.2-ru">Русский</a> · Українська</p>
 
 > [!IMPORTANT]
-> **Under development.** No public 1.12.2 JAR or source release is available. The private test runtime is not a production server.
+> **У розробці.** Публічного JAR і вихідного коду версії 1.12.2 ще немає. Приватний тестовий сервер не призначено для експлуатації.
 
-## About this port
+## Про порт
 
-Shalebloom is developing an independent native Rust port based on Soulshale for Minecraft: Java Edition 1.12.2. It targets the older edition’s own protocol, mechanics and world format, not a proxy that merely accepts old clients. The published 1.21.1 Beta remains a separate branch.
+Shalebloom розробляє незалежний нативний порт на Rust для Minecraft: Java Edition 1.12.2 на основі Soulshale. Мета — власний протокол, механіки та формат світів старої версії, а не проксі, що лише дозволяє підключення старих клієнтів. Опублікована Beta 1.21.1 залишається окремою гілкою.
 
-## Technical targets
+## Технічні характеристики
 
-| Parameter | Target / state |
+| Параметр | Мета / стан |
 | :--- | :--- |
-| Game version | Minecraft: Java Edition 1.12.2 |
-| Network protocol | 340 |
-| World data version | 1343 / Anvil |
-| Engine | Native Rust |
-| Planned distribution | JAR launcher for Linux and Windows x64 (not verified yet) |
-| State | Private development and verification |
+| Версія гри | Minecraft: Java Edition 1.12.2 |
+| Мережевий протокол | 340 |
+| Версія даних світу | 1343 / Anvil |
+| Ядро | Нативний Rust |
+| Заплановане постачання | JAR-завантажувач для Linux і Windows x64 (ще не перевірений) |
+| Статус | Приватна розробка й тестування |
 
-## What has been verified so far
+## Що вже перевірено
 
-- Private protocol 340 TCP test clients can connect, load chunks and persist player state in bounded test scenarios.
-- Native Overworld terrain, biome, cave and non-structure population routines have been compared against the original game on selected fixtures.
-- World and player saves, initial block interactions, selected crafting and furnace operations, and item/experience physics passed targeted tests.
-- The current private runtime deliberately rejects unsupported operations rather than silently modifying unknown data.
+- Приватні TCP-клієнти протоколу 340 підключаються, отримують чанки й зберігають стан гравців в обмежених тестових сценаріях.
+- Нативний рельєф звичайного світу, біоми, печери й генерацію без структур зіставлено з оригінальною грою на обраних тестових світах.
+- Перевірено збереження світів та гравців, окремі дії з блоками, крафт, печі, фізику предметів і досвіду.
+- Поточна приватна реалізація відхиляє непідтримувані операції, а не змінює невідомі дані без повідомлення.
 
-## Development roadmap
+## План розвитку
 
-<p align="center"><a name="roadmap"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.12.2/assets/branding/roadmap.en.svg" width="100%" alt="Native port · Road to Beta"></a></p>
+<p align="center"><a name="roadmap"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.12.2/assets/branding/roadmap.uk.svg" width="100%" alt="Нативний порт · Шлях до Beta"></a></p>
 
-A completed stage means its stated baseline passed; broader coverage is tracked separately. The percentage is updated when a milestone is verified, not when code is merely written.
+Пройдений етап означає, що перевірено зазначену базову функціональність; розширене покриття враховується окремо. Відсоток оновлюється після перевірки етапу, а не лише написання коду.
 
-- [x] Reference data and repeatable test runner
-- [x] Private protocol connection and chunk transfer
-- [x] Basic Overworld terrain and non-structure population
-- [x] Local player/world persistence and recovery
-- [ ] Full survival inventory and block interactions
-- [ ] Structures and remaining world generation
-- [ ] Entity behavior, combat and environmental ticks
-- [ ] Nether, End and dimension transitions
-- [ ] Production protocol integration and authentication
-- [ ] Plugin compatibility validation
-- [ ] Linux and Windows distributable builds
-- [ ] End-to-end release QA and distribution review
+- [x] Еталонні дані та відтворюваний тестовий стенд
+- [x] Приватне підключення за протоколом і передавання чанків
+- [x] Базовий рельєф звичайного світу й генерація без структур
+- [x] Локальне збереження світу, гравців і відновлення
+- [ ] Повний інвентар виживання та взаємодія з блоками
+- [ ] Структури та решта генерації світу
+- [ ] Поведінка сутностей, бій і тики оточення
+- [ ] Нижній світ, Енд і переходи між вимірами
+- [ ] Інтеграція протоколу й робоча авторизація
+- [ ] Перевірка сумісності плагінів
+- [ ] Дистрибутиви Linux і Windows
+- [ ] Наскрізні тести Beta та перевірка поширення
 
-## Still to verify
+## Що ще потрібно перевірити
 
-Full gameplay, remaining structures and dimensions, production authentication, mature plugin support and cross-platform packages. No performance comparisons will be published until a suitable 1.12.2 build has been tested.
+Повноцінні ігрові механіки, решта структур і вимірів, робоча авторизація, плагіни та збірки для обох ОС. Порівняння продуктивності з’являться лише після тестування відповідної збірки 1.12.2.
 
-## Community and feedback
+## Спільнота та зворотний зв’язок
 
 [Issues](https://github.com/FmailX/shalebloom/issues) · [Discord](https://discord.com/users/571002723294773261) · [Soulshale Discord](https://discord.gg/UMjK2jKj2J) · [Boosty](https://boosty.to/fmalix/donate)
 
-## Credits and licensing
+## Автори та ліцензії
 
-**Shalebloom developer:** [Noxar (@FmailX)](https://github.com/FmailX).  
-**Upstream engine:** [Soulshale](https://github.com/hthoene/soulshale), [Hannes Thöne (@hthoene)](https://github.com/hthoene) · [Contributors](https://github.com/hthoene/soulshale/graphs/contributors).
+**Розробник Shalebloom:** [Noxar (@FmailX)](https://github.com/FmailX).  
+**Вихідний рушій:** [Soulshale](https://github.com/hthoene/soulshale), [Hannes Thöne (@hthoene)](https://github.com/hthoene) · [Contributors](https://github.com/hthoene/soulshale/graphs/contributors).
 
 [Soulshale](https://soulshale.org/) · [Documentation](https://docs.soulshale.org/)
 
-[Apache-2.0 upstream license](LICENSE) · [Original Soulshale NOTICE](NOTICE) · [License scope](LICENSE-SCOPE.md) · [Shalebloom JAR distribution terms](LICENSE-SHALEBLOOM.md) (no 1.12.2 JAR published).
+[Ліцензія Apache-2.0 вихідного проєкту](LICENSE) · [Оригінальний NOTICE Soulshale](NOTICE) · [Сфера дії ліцензій](LICENSE-SCOPE.md) · [Умови поширення JAR Shalebloom](LICENSE-SHALEBLOOM.md) (JAR 1.12.2 ще не опубліковано).
 
-<sub>Unofficial and independent; not affiliated with Mojang or Microsoft. AI tools assisted development.</sub>
+<sub>Неофіційний незалежний проєкт, не пов’язаний із Mojang чи Microsoft. У розробці використовувалися інструменти ШІ.</sub>
