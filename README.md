@@ -6,6 +6,10 @@
 
 <sub>Shalebloom 0.2.1-beta опубликована 24 декабря 2026 года для Linux и Windows. 100% означает завершённый этап выпуска Beta, а не полную совместимость с Vanilla и всеми плагинами.</sub>
 
+> [!WARNING]
+> **WorldGuard 7.0.12 пока небезопасен для защиты регионов на Shalebloom 0.2.1-beta.** Изолированная проверка двумя клиентами подтвердила, что некоторые запрещённые взаимодействия с блоками не блокировались при ошибке обработки событий в слое Open Bukkit. Не полагайтесь на WorldGuard для защиты доступа в этой сборке. Исправление проверяется; см. [сведения о совместимости](COMPATIBILITY.md).
+
+
 <p align="center"><a name="shalebloom-icon"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.21.1/assets/branding/shalebloom-icon.png" width="104" alt="Иконка Shalebloom"></a></p>
 <h1 align="center">Shalebloom</h1>
 <p align="center"><strong>Нативное серверное ядро на Rust для Minecraft: Java Edition 1.21.1</strong></p>
