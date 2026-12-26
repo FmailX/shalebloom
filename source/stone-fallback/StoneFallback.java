@@ -14,10 +14,36 @@ import java.util.*;
 
 public final class StoneFallback {
     record Hop(String from, String to, String block, int state, int expected, int sourceSize, int targetSize) {}
+    // Fixed reviewed single-state full cubes; copper retains native weathering.
     static final List<Hop> HOPS = List.of(
         new Hop("1.20.3", "1.20.2", "tuff_bricks", 21904, 21081, 26644, 24276),
+        new Hop("1.20.3", "1.20.2", "polished_tuff", 21492, 21081, 26644, 24276),
+        new Hop("1.20.3", "1.20.2", "chiseled_tuff", 21903, 6541, 26644, 24276),
+        new Hop("1.20.3", "1.20.2", "chiseled_tuff_bricks", 22315, 21081, 26644, 24276),
         new Hop("1.19.4", "1.19.3", "cherry_planks", 20, 19, 23725, 23232),
-        new Hop("1.17", "1.16.2", "copper_block", 17817, 1429, 20342, 17112)
+        new Hop("1.19.3", "1.19", "bamboo_planks", 22, 17, 23232, 21448),
+        new Hop("1.19.3", "1.19", "bamboo_mosaic", 23, 17, 23232, 21448),
+        new Hop("1.19", "1.18", "mud_bricks", 4873, 1485, 21448, 20342),
+        new Hop("1.19", "1.18", "packed_mud", 4872, 1485, 21448, 20342),
+        new Hop("1.17", "1.16.2", "tuff", 17714, 14, 20342, 17112),
+        new Hop("1.17", "1.16.2", "copper_block", 17817, 1429, 20342, 17112),
+        new Hop("1.17", "1.16.2", "raw_copper_block", 20338, 1428, 20342, 17112),
+        new Hop("1.17", "1.16.2", "raw_iron_block", 20337, 1428, 20342, 17112),
+        new Hop("1.17", "1.16.2", "raw_gold_block", 20339, 1427, 20342, 17112),
+        new Hop("1.17", "1.16.2", "deepslate_bricks", 19919, 15847, 20342, 17112),
+        new Hop("1.17", "1.16.2", "deepslate_tiles", 19508, 15847, 20342, 17112),
+        new Hop("1.17", "1.16.2", "polished_deepslate", 19097, 16258, 20342, 17112),
+        new Hop("1.17", "1.16.2", "cobbled_deepslate", 18686, 16258, 20342, 17112),
+        new Hop("1.17", "1.16.2", "calcite", 17715, 5, 20342, 17112),
+        new Hop("1.17", "1.16.2", "smooth_basalt", 20336, 4002, 20342, 17112),
+        new Hop("1.17", "1.16.2", "cracked_deepslate_tiles", 20332, 15847, 20342, 17112),
+        new Hop("1.17", "1.16.2", "cracked_deepslate_bricks", 20331, 15847, 20342, 17112),
+        new Hop("1.17", "1.16.2", "chiseled_deepslate", 20330, 15847, 20342, 17112),
+        new Hop("1.16", "1.15", "netherite_block", 15826, 1433, 17104, 11337),
+        new Hop("1.16", "1.15", "blackstone", 15839, 4999, 17104, 11337),
+        new Hop("1.16", "1.15", "polished_blackstone", 16250, 8719, 17104, 11337),
+        new Hop("1.16", "1.15", "polished_blackstone_bricks", 16251, 8719, 17104, 11337),
+        new Hop("1.16", "1.15", "cracked_polished_blackstone_bricks", 16252, 8719, 17104, 11337)
     );
     static final Map<String,String> SHA = Map.of(
         "ViaVersion-5.13.2.jar","89272f936bc2248a0329a35962f1d8ef56ce0fb4f1bab203ecb6145502f4dc00",
@@ -53,9 +79,9 @@ public final class StoneFallback {
     }
     static void header(DataOutputStream out,int t,String name)throws IOException{out.writeByte(t);out.writeUTF(name);}
     static void integer(DataOutputStream out,String n,int val)throws IOException{header(out,3,n);out.writeInt(val);}
-    static byte[] encode(Mappings m,Hop h)throws IOException{
+    static byte[] encode(Mappings m,Set<Integer> states)throws IOException{
         ByteArrayOutputStream data=new ByteArrayOutputStream();int last=0;
-        for(int i=0;i<m.size();i++){int v=i==h.state?1:m.getNewId(i);zigzag(data,v-last);last=v;}
+        for(int i=0;i<m.size();i++){int v=states.contains(i)?1:m.getNewId(i);zigzag(data,v-last);last=v;}
         ByteArrayOutputStream root=new ByteArrayOutputStream();
         try(DataOutputStream out=new DataOutputStream(root)){
             header(out,10,"");integer(out,"version",2);header(out,10,"blockstates");
@@ -76,28 +102,46 @@ public final class StoneFallback {
         MappingDataLoader v=new MappingDataLoader(MappingDataLoader.class,"assets/viaversion/data/");
         MappingDataLoader.loadGlobalIdentifiers();
         List<Generated> generated=new ArrayList<>();
+        Map<String,List<Hop>> grouped=new LinkedHashMap<>();
+        Set<String> names=new HashSet<>();
         for(Hop h:HOPS){
-            var from=v.identifiersFromGlobalIds(v.loadNBT("identifiers-"+h.from+".nbt"),"blocks");
-            var to=v.identifiersFromGlobalIds(v.loadNBT("identifiers-"+h.to+".nbt"),"blocks");
-            require(from.contains(h.block)&&!to.contains(h.block)&&from.contains("stone")&&to.contains("stone"),"Block availability precondition: "+h.block);
-            String filename="mappings-"+h.from+"to"+h.to+".nbt";
+            require(names.add(h.block),"Duplicate reviewed block "+h.block);
+            grouped.computeIfAbsent("mappings-"+h.from+"to"+h.to+".nbt",k->new ArrayList<>()).add(h);
+        }
+        int totalChanges=0;
+        for(var group:grouped.entrySet()){
+            String filename=group.getKey();
+            Hop first=group.getValue().get(0);
+            var from=v.identifiersFromGlobalIds(v.loadNBT("identifiers-"+first.from+".nbt"),"blocks");
+            var to=v.identifiersFromGlobalIds(v.loadNBT("identifiers-"+first.to+".nbt"),"blocks");
+            require(from.contains("stone")&&to.contains("stone"),"Stone unavailable: "+filename);
             CompoundTag original=a.loadNBT(filename);
             Mappings m=a.loadMappings(original,"blockstates");
-            require(m.size()==h.sourceSize&&m.mappedSize()==h.targetSize&&m.getNewId(h.state)==h.expected&&m.getNewId(1)==1,"Mapping preimage changed: "+h.block);
-            byte[] bytes=encode(m,h);
+            Set<Integer> states=new HashSet<>();
+            for(Hop h:group.getValue()){
+                require(from.contains(h.block)&&!to.contains(h.block),"Block availability precondition: "+h.block);
+                require(m.size()==h.sourceSize&&m.mappedSize()==h.targetSize&&m.getNewId(h.state)==h.expected&&m.getNewId(1)==1&&h.expected!=1,"Mapping preimage changed: "+h.block);
+                require(states.add(h.state),"Duplicate reviewed state: "+h.state);
+            }
+            byte[] bytes=encode(m,states);
             CompoundTag parsed=MappingDataLoader.MAPPINGS_READER.read(new ByteArrayInputStream(bytes));
             require(parsed.keySet().equals(Set.of("version","blockstates")),"Unexpected non-blockstate mapping");
             Mappings candidate=a.loadMappings(parsed,"blockstates");
             require(candidate.size()==m.size()&&candidate.mappedSize()==m.mappedSize(),"Wrong table size");
             int changes=0;
             for(int i=0;i<m.size();i++){
-                if(candidate.getNewId(i)!=m.getNewId(i)){require(i==h.state&&candidate.getNewId(i)==1,"Unexpected changed state "+i);changes++;}
+                if(candidate.getNewId(i)!=m.getNewId(i)){
+                    require(states.contains(i)&&candidate.getNewId(i)==1,"Unexpected changed state "+i);changes++;
+                }
             }
-            require(changes==1,"Expected exactly one changed state");
+            require(changes==states.size(),"Incorrect changed state count");
+            totalChanges+=changes;
             generated.add(new Generated(filename,bytes));
-            System.out.printf(Locale.ROOT,"%s %s -> %s: state %d %d -> 1; %d other states unchanged; items untouched%n",h.block,h.from,h.to,h.state,h.expected,m.size()-1);
+            for(Hop h:group.getValue())System.out.printf(Locale.ROOT,"%s %s -> %s: state %d %d -> 1%n",h.block,h.from,h.to,h.state,h.expected);
+            System.out.printf(Locale.ROOT,"%s: %d reviewed states changed; %d other states unchanged; items untouched%n",filename,changes,m.size()-changes);
         }
+        require(totalChanges==HOPS.size(),"Incorrect total changed state count");
         for(Generated g:generated){Path dest=dir.resolve(g.file);Files.write(dest,g.bytes,StandardOpenOption.CREATE_NEW);System.out.println(g.file+" SHA-256 "+sha(dest));}
-        System.out.println("Generated exactly three local overrides. No JAR, item mapping, or server world changed.");
+        System.out.println("Generated "+generated.size()+" local overrides for "+totalChanges+" reviewed blocks. No JAR, item mapping, or server world changed.");
     }
 }

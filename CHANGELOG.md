@@ -4,6 +4,12 @@
 
 Verified changes by public version. Beta releases are experimental; see the [release notes](https://github.com/FmailX/shalebloom/releases) for limitations and downloads.
 
+## Development update — 27 December 2026 (source only, no binary release)
+
+- **Added:** Expanded optional external stone fallback from three to 28 reviewed full cubes across six version transitions, retaining 132,467 other mapping entries.
+- **Verified:** 33 block states across five real TCP protocol clients; fresh 1.8 and 1.12.2 chunks. Canonical Survival placement, five repeated placement requests, false creative-slot claim, throw and pickup to legacy and native clients; independent saved inventory counts and canonical world blocks after restart.
+- **Limitations:** External proxy experiment, no universal compatibility/anti-duplication claim and no new binary or performance benchmark.
+
 ## Development update — 26 December 2026 (source only, no binary release)
 
 - **Added:** Optional [external ViaBackwards stone fallback generator](source/stone-fallback/README.md) for three single-state cubes, exact pinned artifact verification and non-overwriting local output.
