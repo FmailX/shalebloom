@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "updates": [
+    {
+      "id": "1211-e1390b055caca8848d0df8234b301f2fa21c91e3",
+      "minecraft": "1.21.1",
+      "commit": "e1390b055caca8848d0df8234b301f2fa21c91e3",
+      "published_at": "2026-12-26T21:56:21Z",
+      "source_path": "source/native-767-maintenance",
+      "summary": {
+        "en": "• Corrected the native protocol 767 configuration and mismatch diagnostics.\n• Preserved compatibility with existing `all` settings; unsupported versions are clearly rejected.\n• Verified 47 network tests, 37 configuration tests, and an offline Linux CLI compile check. The released JAR is unchanged.",
+        "ru": "• Исправлена конфигурация протокола 767 и диагностика несовместимых клиентов.\n• Старое значение `all` остаётся допустимым; неподдерживаемые версии корректно отклоняются.\n• Проверены 47 сетевых и 37 конфигурационных тестов, а также компиляция Linux. Опубликованный JAR не изменён.",
+        "uk": "• Виправлено конфігурацію протоколу 767 і діагностику несумісних клієнтів.\n• Старе значення `all` залишається допустимим; непідтримувані версії коректно відхиляються.\n• Перевірено 47 мережевих і 37 конфігураційних тестів, а також компіляцію Linux. Опублікований JAR не змінено."
+      }
+    }
+  ]
+}
