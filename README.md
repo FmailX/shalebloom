@@ -8,6 +8,7 @@
 
 > [!WARNING]
 > **WorldGuard 7.0.12 is not safe for production region protection on Shalebloom 0.2.1-beta.** Isolated two-client testing confirmed that some denied block interactions were not enforced when the Open Bukkit compatibility layer raised an event-dispatch error. Do not rely on WorldGuard for access control in this build. A repair is being tested; see [compatibility notes](COMPATIBILITY.md).
+> A source-only experimental patch passed all seven region checks before and after restart on Linux (14/14). The public JAR remains unchanged; coverage is limited. [Experimental source patch](https://github.com/FmailX/shalebloom/tree/9ad612f480bba4b4738676027ee9498d2cf65017/source/worldguard-compat).
 
 
 <p align="center"><a name="shalebloom-icon"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.21.1/assets/branding/shalebloom-icon.png" width="104" alt="Shalebloom icon"></a></p>
