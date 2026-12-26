@@ -1,0 +1,27 @@
+# Cross-version client compatibility — verified 2026-12-26
+
+The published **0.2.1-beta** JAR was tested on Linux with Java 21, real TCP protocol clients, a loopback-only backend, a separate Velocity proxy with modern forwarding, and pinned Via plugins. Offline-mode identities were used only in an isolated test; this is not a production security configuration. The backend remained Minecraft 1.21.1 (protocol 767). PASS means login, Join Game, acknowledged position and initial chunk receipt, **not all gameplay mechanics**.
+
+| Client | Protocol | Velocity + Via | Direct Bukkit Via |
+|---|---:|---|---|
+| 1.8.x | 47 | PASS | FAIL |
+| 1.12.2 | 340 | PASS | FAIL |
+| 1.20.5–1.20.6 | 766 | PASS | FAIL |
+| 1.21–1.21.1 | 767 | PASS | PASS (native protocol only) |
+| 1.21.2–1.21.3 | 768 | PASS | FAIL |
+
+Direct installation on Open Bukkit Layer 0.1.37 did not initialize ViaVersion: `NoClassDefFoundError: io/netty/util/concurrent/GenericFutureListener`. ViaBackwards and ViaRewind then failed because the ViaVersion platform was not loaded. Native 767 continued to work. Use a separate compatible proxy for experiments; do not assume direct Bukkit Via support.
+
+## Block translation and inventory integrity
+
+A real 1.12.2 protocol client received the following visual substitutions from the proxy: stone → stone (16); cherry planks → acacia planks (84); copper block → bricks (720); tuff bricks → cobblestone (64). The numbers are legacy combined block state IDs. These are display substitutes, not server-side changes. In Survival, mining tuff bricks with a diamond pickaxe produced exactly one original `minecraft:tuff_bricks`. A restart, repeated dig attempts at the now-air block, and a forged creative-slot diamond stack sent while in Survival did not add items in this scenario. An independent player NBT reader confirmed one pickaxe and one tuff brick block; no stone, cobblestone or diamonds. This does not establish a general anti-duplication guarantee. Uniform stone substitutions are not implemented. Legacy clients have rendering and feature limitations, including unsupported vertical world ranges and blocks/items.
+
+## Tested artifact SHA-256
+
+- [Shalebloom 0.2.1-beta](https://github.com/FmailX/shalebloom/releases/tag/v0.2.1-beta): `14d989e02d5a48c025c2a25b8000e144177d6434c3e7813250969837da4cde15`
+- [Velocity 3.5.1 build 615](https://papermc.io/downloads/velocity): `b4e3164df5377346854dc6cb9e6a78022b1946ff69e89676313f5f6f1c6f0fb3`
+- [ViaVersion 5.13.2](https://github.com/ViaVersion/ViaVersion/releases/tag/5.13.2): `89272f936bc2248a0329a35962f1d8ef56ce0fb4f1bab203ecb6145502f4dc00`
+- [ViaBackwards 5.13.2](https://github.com/ViaVersion/ViaBackwards/releases/tag/5.13.2): `5fa205c1fc9d2c87553bae9ef6f97a1519f4c17c71b5438ae58a46ac0e600dc0`
+- [ViaRewind 4.2.1](https://github.com/ViaVersion/ViaRewind/releases/tag/4.2.1): `6a3e948325025d521c881fc1be55aca4069ad58e1e8eca00aea90f0c2d4f74a6`
+
+These are documentation-only findings; no new binary or performance claim.

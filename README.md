@@ -136,7 +136,7 @@ Observed progression above 20 reflects catch-up/sampling, not sustained TPS abov
 
 The native Linux and Windows x64 server targets Minecraft: Java Edition 1.21.1. Test clients joined and loaded chunks; world saves, entity and chest persistence, and selected block and world-migration scenarios were checked. This is not a claim of full Vanilla parity.
 
-**Client versions:** Direct Java connections target Minecraft 1.21.1 (protocol 767). The published 0.2.1-beta JAR was checked in an isolated offline login test: protocol 767 reached login success, while protocols 340 (1.12.2), 766 and 768 were rejected without stopping the server. Built-in cross-version translation is disabled for this port. ViaVersion/ViaBackwards/ViaRewind support, including through an external proxy, has not been verified. Do not assume these plugins enable other client versions; back up worlds before testing a compatibility layer.
+**Client versions:** Native Java connections target Minecraft 1.21.1 (protocol 767). Isolated TCP tests on the published 0.2.1-beta JAR verified login and initial chunk delivery for protocols 47, 340, 766, 767 and 768 using separate Velocity + ViaVersion/ViaBackwards/ViaRewind. Direct Bukkit Via initialization failed. Built-in cross-version translation remains disabled; full gameplay and anti-duplication compatibility are not established. [Test results and limitations](COMPATIBILITY.md).
 
 **Maintenance source update:** [Native 767 protocol policy and verified tests](source/native-767-maintenance/README.md) (source only; published JAR unchanged).
 
