@@ -28,3 +28,9 @@ These are documentation-only findings; no new binary or performance claim.
 
 
 **Optional source-only experiment (27 December):** [stone fallback for 28 reviewed full cubes](source/stone-fallback/README.md). ViaBackwards on a separate pinned proxy displays missing block identifiers as stone, without changing server-side items or blocks. 33 block states verified simultaneously on actual protocol clients 1.8, 1.12.2, 1.16.5, 1.19.3 and 1.21.1; supported states and fresh 1.8/1.12.2 chunks were correct. Survival placement, repeat claims, throwing and pickup preserved canonical item identities in tested cases. Not universal cross-version safety; no updated JAR.
+
+## WorldGuard region protection (2026-12-27)
+
+> [!WARNING]
+> **WorldGuard 7.0.12 is not safe for production region protection on Shalebloom 0.2.1-beta.** Isolated two-client testing confirmed that some denied block interactions were not enforced when the Open Bukkit compatibility layer raised an event-dispatch error. Do not rely on WorldGuard for access control in this build. A repair is being tested.
+
