@@ -138,6 +138,9 @@ The native Linux and Windows x64 server targets Minecraft: Java Edition 1.21.1. 
 
 **Client versions:** Native Java connections target Minecraft 1.21.1 (protocol 767). Isolated TCP tests on the published 0.2.1-beta JAR verified login and initial chunk delivery for protocols 47, 340, 766, 767 and 768 using separate Velocity + ViaVersion/ViaBackwards/ViaRewind. Direct Bukkit Via initialization failed. Built-in cross-version translation remains disabled; full gameplay and anti-duplication compatibility are not established. [Test results and limitations](COMPATIBILITY.md).
 
+**Optional source-only experiment (26 December):** [stone fallback for three unsupported full cubes](source/stone-fallback/README.md). On a separate pinned ViaBackwards proxy, tuff bricks, cherry planks and copper block become visually stone for clients lacking those identifiers. Native 1.21.1 and five supported controls remain exact. Actual legacy/full-chunk, mining, two-client shared-chest transfer and restart tests preserved canonical server items. No universal cross-version safety claim, no new JAR.
+
+
 **Maintenance source update:** [Native 767 protocol policy and verified tests](source/native-767-maintenance/README.md) (source only; published JAR unchanged).
 
 - **Native:** Linux shared libraries and Windows DLLs targeting the Soulshale plugin ABI. Rust is a supported option, not a requirement; binaries must match the host architecture and ABI. This candidate does not promise support for plugins written for a different Rust server.

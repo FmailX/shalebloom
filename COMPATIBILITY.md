@@ -14,7 +14,7 @@ Direct installation on Open Bukkit Layer 0.1.37 did not initialize ViaVersion: `
 
 ## Block translation and inventory integrity
 
-A real 1.12.2 protocol client received the following visual substitutions from the proxy: stone → stone (16); cherry planks → acacia planks (84); copper block → bricks (720); tuff bricks → cobblestone (64). The numbers are legacy combined block state IDs. These are display substitutes, not server-side changes. In Survival, mining tuff bricks with a diamond pickaxe produced exactly one original `minecraft:tuff_bricks`. A restart, repeated dig attempts at the now-air block, and a forged creative-slot diamond stack sent while in Survival did not add items in this scenario. An independent player NBT reader confirmed one pickaxe and one tuff brick block; no stone, cobblestone or diamonds. This does not establish a general anti-duplication guarantee. Uniform stone substitutions are not implemented. Legacy clients have rendering and feature limitations, including unsupported vertical world ranges and blocks/items.
+A real 1.12.2 protocol client received the following visual substitutions from the proxy: stone → stone (16); cherry planks → acacia planks (84); copper block → bricks (720); tuff bricks → cobblestone (64). The numbers are legacy combined block state IDs. These are display substitutes, not server-side changes. In Survival, mining tuff bricks with a diamond pickaxe produced exactly one original `minecraft:tuff_bricks`. A restart, repeated dig attempts at the now-air block, and a forged creative-slot diamond stack sent while in Survival did not add items in this scenario. An independent player NBT reader confirmed one pickaxe and one tuff brick block; no stone, cobblestone or diamonds. This does not establish a general anti-duplication guarantee. A blanket stone substitution is not implemented. A limited, optional external proxy generator for three blocks is now available (see below). Legacy clients have rendering and feature limitations, including unsupported vertical world ranges and blocks/items.
 
 ## Tested artifact SHA-256
 
@@ -25,3 +25,6 @@ A real 1.12.2 protocol client received the following visual substitutions from t
 - [ViaRewind 4.2.1](https://github.com/ViaVersion/ViaRewind/releases/tag/4.2.1): `6a3e948325025d521c881fc1be55aca4069ad58e1e8eca00aea90f0c2d4f74a6`
 
 These are documentation-only findings; no new binary or performance claim.
+
+
+**Optional source-only experiment (26 December):** [stone fallback for three unsupported full cubes](source/stone-fallback/README.md). On a separate pinned ViaBackwards proxy, tuff bricks, cherry planks and copper block become visually stone for clients lacking those identifiers. Native 1.21.1 and five supported controls remain exact. Actual legacy/full-chunk, mining, two-client shared-chest transfer and restart tests preserved canonical server items. No universal cross-version safety claim, no new JAR.
