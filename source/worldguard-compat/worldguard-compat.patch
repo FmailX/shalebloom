@@ -1,0 +1,76 @@
+--- a/LegacyNames.java
++++ b/LegacyNames.java
+@@ -123,6 +123,9 @@
+                                     "TOTEM TOTEM_OF_UNDYING"),
+                     "org/bukkit/entity/EntityType",
+                             pairs(
++                                    "BOAT OAK_BOAT",
++                                    "CHEST_BOAT OAK_CHEST_BOAT",
++                                    "POTION SPLASH_POTION",
+                                     "DROPPED_ITEM ITEM",
+                                     "LEASH_HITCH LEASH_KNOT",
+                                     "ENDER_SIGNAL EYE_OF_ENDER",
+@@ -388,6 +391,23 @@
+                 && m.type().equalsString("()[Lorg/bukkit/Material;");
+     }
+ 
++    private static boolean trimTemplates(FieldRefEntry f, ClassLoader api) {
++        return f.owner().asInternalName().equals("org/bukkit/Tag")
++                && f.name().equalsString("ITEMS_TRIM_TEMPLATES")
++                && f.type().equalsString("Lorg/bukkit/Tag;")
++                && !exists("org/bukkit/Tag", "ITEMS_TRIM_TEMPLATES", api);
++    }
++
++    /** Resolve the exact Minecraft 1.21.1 item tag through the native registry. */
++    public static org.bukkit.Tag<org.bukkit.Material> trimTemplates1211() {
++        var tag = org.openbukkit.registry.VTag.get(org.bukkit.Tag.REGISTRY_ITEMS,
++                org.bukkit.NamespacedKey.minecraft("trim_templates"), org.bukkit.Material.class);
++        if (tag == null || tag.getValues().size() != 18) {
++            throw new IllegalStateException("Missing Minecraft 1.21.1 trim_templates registry tag");
++        }
++        return tag;
++    }
++
+     /**
+      * The class with renamed constants replaced; the same array when nothing needs it. Stack maps
+      * are computed again with the class hierarchy read from the plugin's class files (its own
+@@ -401,7 +421,7 @@
+         ClassModel model = ClassFile.of().parse(bytes);
+         boolean any = false;
+         for (PoolEntry e : model.constantPool()) {
+-            if ((e instanceof FieldRefEntry f && !rename(f, api).isEmpty())
++            if ((e instanceof FieldRefEntry f && (!rename(f, api).isEmpty() || trimTemplates(f, api)))
+                     || (e instanceof MethodRefEntry m
+                             && (materialValues(m)
+                                     || enchantmentByName(m)
+@@ -419,6 +439,10 @@
+         }
+         CodeTransform code = (cob, ce) -> {
+             if (ce instanceof FieldInstruction fi && fi.opcode() == Opcode.GETSTATIC) {
++                if (trimTemplates(fi.field(), api)) {
++                    cob.invokestatic(LEGACY_NAMES, "trimTemplates1211", MethodTypeDesc.ofDescriptor("()Lorg/bukkit/Tag;"));
++                    return;
++                }
+                 String to = rename(fi.field(), api);
+                 if (!to.isEmpty()) {
+                     cob.getstatic(fi.owner().asSymbol(), to, fi.typeSymbol());
+@@ -487,7 +511,7 @@
+ 
+     /** The owners of renamed constants and the former classes. */
+     private static final byte[][] NEEDLES = java.util.stream.Stream.concat(
+-                    java.util.Arrays.stream(OWNERS), java.util.stream.Stream.of(INVENTORY_VIEW_BYTES))
++                    java.util.Arrays.stream(OWNERS), java.util.stream.Stream.of(INVENTORY_VIEW_BYTES, "org/bukkit/Tag".getBytes(StandardCharsets.ISO_8859_1)))
+             .toArray(byte[][]::new);
+ 
+     /**
+--- a/LegacyApi.java
++++ b/LegacyApi.java
+@@ -78,7 +78,7 @@
+  */
+ final class LegacyApi {
+     /** Part of the cache key: raise when the rewritten bytecode changes. */
+-    private static final int VERSION = 4;
++    private static final int VERSION = 6;
+ 
+     private static final ClassDesc HELPERS = ClassDesc.of("org.openbukkit.LegacyEnums");
+     private static final ClassDesc ADAPTERS = ClassDesc.of("org.openbukkit.LegacyAdapters");
