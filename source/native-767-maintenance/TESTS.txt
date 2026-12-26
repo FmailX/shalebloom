@@ -1,0 +1,11 @@
+Shalebloom 1.21.1 maintenance source verification, 2026-12-26.
+Base 0.2.1-beta released JAR: 29450303 bytes SHA256 14d989e02d5a48c025c2a25b8000e144177d6434c3e7813250969837da4cde15.
+Restored 507/507 modified baseline source hashes and 28/28 public 0.2.1 selected build-source hashes; the unchanged affected upstream files were compared to pinned f0914e99e1509e4eb594141b0d664f8052a58183. Exact 5-path patch git apply --check and post hashes passed.
+Actual source-linked tests, Linux:
+- 3 native multiversion policy tests pass.
+- 47 net unit tests reported pass; translated-only upstream test returns early when SUPPORTED is empty.
+- Actual TCP status and login policy test passes: 8 status requests, 6 mismatched logins, 2 native admissions and login success, all bound to 127.0.0.1, offline, external authenticator not used.
+- 37 config unit tests pass; 20 actual profile/config parser combinations pass.
+- Source-linked diagnostic label probe passes.
+- Full offline cargo check --locked --offline --profile release-fast -j 1 --no-default-features -p soulshale --bin soulshale completed in 5m 49s; existing warnings, no errors.
+No patched release JAR, Windows runtime test or complete gameplay/translator compatibility claim.

@@ -1,5 +1,7 @@
 # Shalebloom native port source
 
+**Maintenance source update (26 Dec):** [Native protocol 767 policy and regression tests](native-767-maintenance/README.md). Verified source patch for a future build; 0.2.1-beta binary unchanged.
+
 **Browsable Rust source (0.2.1-beta):** [28 selected native Rust files and checksum manifest](rust-0.2.1/README.md), reconstructed solely from the public patches and pinned upstream. This does not constitute a complete buildable workspace.
 
 **0.2.1-beta:** [WorldEdit repair code and source provenance](worldedit-0.2.1/README.md). The separate GPL adapter and its corresponding source are linked from the release.
