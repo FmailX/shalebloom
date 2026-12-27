@@ -1,0 +1,16 @@
+--- a/VTag.java
++++ b/VTag.java
+@@ -101,6 +101,13 @@
+             return (Tag<T>) cached;
+         }
+         List<String> entries = lines(registry, key.toString());
++        // Paper's newer supports_bamboo name replaces the 1.21.1 block tag.
++        // Query the live native old tag, not a hardcoded or empty membership.
++        if (entries == null && registry.equals("minecraft:block")
++                && key.toString().equals("minecraft:supports_bamboo")
++                && type == Material.class) {
++            entries = lines(registry, "minecraft:bamboo_plantable_on");
++        }
+         if (entries == null) {
+             return null;
+         }
