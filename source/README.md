@@ -1,5 +1,7 @@
 # Shalebloom native port source
 
+**0.2.2-beta corresponding source:** [Download the verified source archive](https://github.com/FmailX/shalebloom/releases/download/v0.2.2-beta/Shalebloom-0.2.2-beta-source.tar.gz) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.2.2-beta/SHA256SUMS). Includes the exact 519-file native overlay against the pinned Soulshale source, reproducible overlay reconstruction, build controls, the complete corresponding bundled GPL compatibility source, and verified launcher modifications. Original upstream notices and third-party rights are preserved. Historical unchanged launcher portions are not all source-byte verified; no claim of fully reproducible entire JAR. The official Minecraft files are obtained directly from Mojang rather than included.
+
 **Maintenance source update (26 Dec):** [Native protocol 767 policy and regression tests](native-767-maintenance/README.md). Verified source patch for a future build; 0.2.1-beta binary unchanged.
 
 **Browsable Rust source (0.2.1-beta):** [28 selected native Rust files and checksum manifest](rust-0.2.1/README.md), reconstructed solely from the public patches and pinned upstream. This does not constitute a complete buildable workspace.
