@@ -1,0 +1,26 @@
+{
+  "crates/soulshale-abi/conformance/cases.h": {
+    "post_sha256": "0886bcdd55307e6cbc8990e0be74526cdc7fce539d227e4693ce9935f66caf31",
+    "pre_sha256": "9f2f8a5f2ad9465a8e0557827c1fec3dacd6389f0a7951781f9f286ecf39ee14"
+  },
+  "crates/soulshale-abi/include/soulshale.h": {
+    "post_sha256": "d91b17053204d2ef586eef05ffd056f56e328ee4ee68fb18e9145081323b59d0",
+    "pre_sha256": "8b9c7cdcd1a762466bc6e980a26c8a16f3823ea2e4be9ab15df9c9d968c1a928"
+  },
+  "crates/soulshale-abi/snapshots/items.snapshot": {
+    "post_sha256": "0bbace5d6a169c8397f47951701393b33a2a748de9fcb40b3b15142b1b6e8764",
+    "pre_sha256": "451ae1d82dd18b8777c60d098a261edd7a7538899d75639b5362df4bfd9e85cb"
+  },
+  "crates/soulshale-abi/src/items.rs": {
+    "post_sha256": "302e4f172a1c376917e63a6a77929239fb6cbbfd2999dac9b6b56c5dc9536009",
+    "pre_sha256": "b6b45c8241661b7cfefd4b7bdb86764360d7d36ab76b08cdab7021ad6c91353d"
+  },
+  "crates/soulshale-plugin-bridge/src/item_wire_767.rs": {
+    "post_sha256": "8c6689f32f604f34f4eeb92e76c3b933e0a1f296bc06ccd6e63830bded9eb7a3",
+    "pre_sha256": null
+  },
+  "crates/soulshale-plugin-bridge/src/items.rs": {
+    "post_sha256": "f9d482f2bb044eaf459508e2f630dab9d3198a529adb2e29f52b37813838dd46",
+    "pre_sha256": "b2437abaaf30fb72aa263f1f4a2ccb7a78861284b96cb42d5e1af2b1a47e06a8"
+  }
+}

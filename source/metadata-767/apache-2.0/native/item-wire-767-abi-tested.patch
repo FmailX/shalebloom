@@ -1,0 +1,359 @@
+--- a/crates/soulshale-abi/src/items.rs
++++ b/crates/soulshale-abi/src/items.rs
+@@ -12,7 +12,7 @@
+ 
+ interface! {
+     /// Item stacks.
+-    pub interface Items = "soulshale.items" (1, 2), export soulshale_items {
++    pub interface Items = "soulshale.items" (1, 3), export soulshale_items {
+         /// A new stack of an item type; [`status::NOT_FOUND`] for an unknown item.
+         fn create(plugin: PluginId, kind: Key, count: u32) -> ItemStack [global];
+         /// A stack from SNBT as `/give` writes it (`{id:"minecraft:stone",count:3}`); checked
+@@ -78,13 +78,32 @@
+         /// Since 1.2. Puts a component back to its item type's default (set or removed
+         /// before); `set_component` with an empty text removes it instead.
+         fn reset_component(plugin: PluginId, stack: ItemStack, name: Str) [global];
++        /// Since 1.3, encode one checked protocol-767 network stack (not saved NBT).
++        /// Other protocols and invalid/oversized stacks return INVALID_ARGUMENT.
++        fn to_wire_767(plugin: PluginId, stack: ItemStack) -> Bytes [global];
++        /// Since 1.3, decode one checked protocol-767 stack at the start of bytes.
++        /// Return the owned handle and the exact consumed length. No allocation of a
++        /// handle on invalid input; release the returned non-empty handle normally.
++        fn from_wire_767_prefix(plugin: PluginId, bytes: Bytes) -> WireItem767 [global];
+     }
+ }
+ 
+ decl! {
+     types {}
+     consts {}
+-    structs {}
++    structs {
++        /// A decoded protocol 767 item stack and consumed bytes.
++        pub struct WireItem767 {
++            /// Record size in bytes.
++            pub size: u32,
++            /// Input bytes consumed by one stack (not the whole packet tail).
++            pub consumed: u32,
++            /// Owned item handle, or item_stack::EMPTY.
++            pub stack: ItemStack,
++        }
++    }
+ }
+ 
++output_by_pointer!(WireItem767);
++
+ unit!(Items);
+--- a/crates/soulshale-plugin-bridge/src/items.rs
++++ b/crates/soulshale-plugin-bridge/src/items.rs
+@@ -19,6 +19,9 @@
+ use soulshale_protocol::components_nbt as conv;
+ 
+ use super::Services;
++
++#[path = "item_wire_767.rs"]
++mod wire_767;
+ 
+ /// Shards of the store (a power of two): threads take stacks from different shards.
+ const SHARDS: usize = 16;
+@@ -305,6 +308,24 @@
+ }
+ 
+ impl ItemsGlobal for Services {
++    fn to_wire_767(&self, _caller: &Caller<'_>, stack: Handle) -> Result<Vec<u8>> {
++        wire_767::encode(&self.stacks.get(stack)?)
++            .map_err(|e| Error::invalid(format!("wire item: {e}")))
++    }
++
++    fn from_wire_767_prefix(&self, _caller: &Caller<'_>, bytes: &[u8]) -> Result<soulshale_abi::items::WireItem767> {
++        let (stack, consumed) = wire_767::decode_prefix(bytes)
++            .map_err(|e| Error::invalid(format!("wire item: {e}")))?;
++        let consumed = u32::try_from(consumed).map_err(|_| Error::invalid("wire item length"))?;
++        // Reserve no handle until all bounds and validation have passed.
++        let stack = self.stacks.insert(stack)?;
++        Ok(soulshale_abi::items::WireItem767 {
++            size: u32::try_from(std::mem::size_of::<soulshale_abi::items::WireItem767>()).unwrap_or(u32::MAX),
++            consumed,
++            stack,
++        })
++    }
++
+     fn create(&self, _caller: &Caller<'_>, kind: Key, count: u32) -> Result<Handle> {
+         let name = keys::require(kind)?;
+         let item = soulshale_data::item::ItemId::by_name(name)
+--- /dev/null
++++ b/crates/soulshale-plugin-bridge/src/item_wire_767.rs
+@@ -0,0 +1,147 @@
++// Shalebloom: exact protocol 767 item stack boundary for the plugin ABI.
++// Keeps the real Rust codec; does not manufacture component or NMS data.
++use soulshale_protocol::codec::{Encode, Error, Reader, Result};
++use soulshale_protocol::components::Registries;
++use soulshale_protocol::item::{InstalledRegistries, ItemStack, MAX_COMPONENTS, MAX_COMPONENT_BYTES, MAX_PATCH_BYTES};
++
++/// Worst-case size of a checked patch including count, id, type ids and list lengths.
++pub const MAX_WIRE_BYTES: usize = MAX_PATCH_BYTES + 5 * (MAX_COMPONENTS + 4);
++
++fn require_767() -> Result<()> {
++    if soulshale_protocol::PROTOCOL_VERSION != 767 {
++        return Err(Error::Invalid("item wire API requires protocol 767"));
++    }
++    Ok(())
++}
++
++/// Decode exactly one bounded stack from the beginning of a packet tail.
++/// Return the canonical validated stack and number of actual consumed bytes.
++/// The input may contain more packet data, which is not consumed.
++pub fn decode_prefix(input: &[u8]) -> Result<(ItemStack, usize)> {
++    require_767()?;
++    decode_with(input, &InstalledRegistries)
++}
++
++fn decode_with(input: &[u8], registries: &dyn Registries) -> Result<(ItemStack, usize)> {
++    let bound = input.len().min(MAX_WIRE_BYTES);
++    let prefix = &input[..bound];
++    // The existing client codec accepts negative counts as empty. A public ABI
++    // should distinguish malformed/negative input from the actual zero sentinel.
++    let count = Reader::new(prefix).varint()?;
++    if !(0..=99).contains(&count) {
++        return Err(Error::Invalid("item count"));
++    }
++    let mut reader = Reader::new(prefix);
++    // In 767 the trusted and untrusted wire encodings are both undelimited.
++    // Reuse the checked client parser, not decode_plain (trusted only).
++    let stack = ItemStack::decode_untrusted(&mut reader, registries)?;
++    Ok((stack, bound - reader.remaining()))
++}
++
++/// Encode a validated real server stack using its actual 767 wire components.
++/// Refuse invalid counts, oversized patches, or values the checked decoder rejects.
++pub fn encode(stack: &ItemStack) -> Result<Vec<u8>> {
++    require_767()?;
++    encode_with(stack, &InstalledRegistries)
++}
++
++fn encode_with(stack: &ItemStack, registries: &dyn Registries) -> Result<Vec<u8>> {
++    if !(0..=99).contains(&stack.count) {
++        return Err(Error::Invalid("item count"));
++    }
++    if stack.count == 0 {
++        return Ok(vec![0]);
++    }
++    if stack.item == 0 {
++        return Err(Error::Invalid("item id"));
++    }
++    if let Some(patch) = stack.patch() {
++        let n = patch.added.len().saturating_add(patch.removed.len());
++        if n > MAX_COMPONENTS {
++            return Err(Error::TooLong {what: "component patch", len:n, max:MAX_COMPONENTS});
++        }
++        let mut bytes = 0usize;
++        for (_, value) in &patch.added {
++            if value.len() > MAX_COMPONENT_BYTES {
++                return Err(Error::TooLong {what: "component value", len:value.len(), max:MAX_COMPONENT_BYTES});
++            }
++            bytes = bytes.saturating_add(value.len());
++        }
++        if bytes > MAX_PATCH_BYTES {
++            return Err(Error::TooLong {what: "component patch bytes", len:bytes, max:MAX_PATCH_BYTES});
++        }
++    }
++    let mut out = Vec::new();
++    stack.encode(&mut out);
++    if out.len() > MAX_WIRE_BYTES {
++        return Err(Error::TooLong {what:"item wire bytes", len:out.len(), max:MAX_WIRE_BYTES});
++    }
++    let (decoded, consumed) = decode_with(&out, registries)?;
++    if consumed != out.len() || decoded.count != stack.count
++        || !decoded.same_item_same_components(stack) {
++        return Err(Error::Invalid("item wire roundtrip"));
++    }
++    Ok(out)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use soulshale_protocol::components::StaticRegistries;
++    // The 1.21.1 enchantment registry is dynamic. The official fixture has
++    // 42 entries; explicit test-only registry size, not native runtime.
++    struct GoldenRegistries;
++    impl Registries for GoldenRegistries {
++        fn size(&self, registry: &str) -> Option<usize> {
++            StaticRegistries.size(registry).or_else(|| if registry == "minecraft:enchantment" { Some(42) } else {None})
++        }
++        fn has_tag(&self, _: &str, _: &str) -> bool {false}
++    }
++    fn install_reports() {
++        static REPORTS: std::sync::OnceLock<()> = std::sync::OnceLock::new();
++        REPORTS.get_or_init(|| {
++            let path=std::env::var_os("SHALEBLOOM_REPORT_CACHE").expect("verified 767 report cache required");
++            soulshale_data::raw::install(std::path::Path::new(&path)).unwrap();
++        });
++    }
++    fn check(hex:&[u8], item:u16, count:i32) {
++        let mut body=hex.to_vec();
++        body.extend([0x08,0x08,0xff]); // opaque following metadata fields
++        let (stack,n)=decode_with(&body,&GoldenRegistries).unwrap();
++        assert_eq!(n,hex.len());
++        assert_eq!((stack.item,stack.count),(item,count));
++        assert_eq!(encode_with(&stack,&GoldenRegistries).unwrap(),hex);
++    }
++    #[test] #[ignore = "requires verified Minecraft 1.21.1 report cache"] fn exact_known_767_vectors() {
++        install_reports();
++        assert_eq!(soulshale_protocol::PROTOCOL_VERSION,767);
++        // IDs verified against official local registry report: stone=1,
++        // diamond_sword=838 (c6 06), shulker_box=522 (8a 04).
++        // Custom-name component=5, enchantments=9, container=52, max_stack_size=1.
++        check(&[0],0,0);
++        check(&[64,1,0,0],1,64);
++        check(&[1,0xc6,0x06,1,0,3,12],838,1); // damaged sword
++        check(&[1,0xc6,0x06,1,0,5,8,0,3,b'Q',b'A',b'!'],838,1); // NBT string component
++        check(&[1,0xc6,0x06,1,0,9,1,0,2,1],838,1); // enchantment 0 lvl2 show tooltip
++        check(&[1,0xc6,0x06,0,1,1],838,1); // removed max_stack_size
++        check(&[1,0x8a,0x04,1,0,52,2,1,1,0,0,0],522,1); // 2 slots: stone, empty
++    }
++    #[test] #[ignore = "requires verified Minecraft 1.21.1 report cache"] fn malformed_and_limits() {
++        install_reports();
++        let malformed: &[&[u8]]=&[
++            &[], &[0xff,0xff,0xff,0xff,0x0f], &[100,1,0,0],
++            &[1,0,0,0], &[1,0xff,0xff,0x7f,0,0], &[1,1,1,0,5],
++            &[1,1,2,0,3,1,3,2], // duplicate add
++            &[1,1,1,1,3,1,3], // add+remove conflict
++            &[1,1,0,2,3,3], // duplicate remove
++            &[1,1,0x81,1,0], // over limit
++        ];
++        for v in malformed {assert!(decode_with(v,&GoldenRegistries).is_err(),"{v:?}");}
++        assert_eq!(encode_with(&ItemStack::new(1,0),&GoldenRegistries).unwrap(),vec![0]);
++        assert!(encode_with(&ItemStack::new(1,100),&GoldenRegistries).is_err());
++        assert!(encode_with(&ItemStack::new(0,1),&GoldenRegistries).is_err());
++        let mut oversized=ItemStack::new(1,1);
++        oversized.patch_mut().set(0,vec![0;MAX_COMPONENT_BYTES+1].into_boxed_slice());
++        assert!(encode_with(&oversized,&GoldenRegistries).is_err());
++    }
++}
+--- a/crates/soulshale-abi/include/soulshale.h
++++ b/crates/soulshale-abi/include/soulshale.h
+@@ -296,6 +296,7 @@
+ typedef struct SoulChunkData SoulChunkData;
+ typedef struct SoulChunkRequestSpec SoulChunkRequestSpec;
+ typedef struct SoulStructureRef SoulStructureRef;
++typedef struct SoulWireItem767 SoulWireItem767;
+ typedef struct SoulHolder SoulHolder;
+ typedef struct SoulMerchantOffer SoulMerchantOffer;
+ typedef struct SoulSlotItem SoulSlotItem;
+@@ -9123,6 +9124,24 @@
+ };
+ 
+ /**
++ * A decoded protocol 767 item stack and consumed bytes.
++ */
++struct SoulWireItem767 {
++    /**
++     * Record size in bytes.
++     */
++    uint32_t size;
++    /**
++     * Input bytes consumed by one stack (not the whole packet tail).
++     */
++    uint32_t consumed;
++    /**
++     * Owned item handle, or item_stack::EMPTY.
++     */
++    SoulItemStack stack;
++};
++
++/**
+  * Since 1.6. What holds slots (`holder_size`, `slots`, `set_slots`, `offers`,
+  * `set_offers`): only the fields its `kind` names count.
+  */
+@@ -12956,7 +12975,7 @@
+ /* Tier: common. */
+ #define SOUL_ITEMS_NAME "soulshale.items"
+ #define SOUL_ITEMS_MAJOR 1
+-#define SOUL_ITEMS_MINOR 2
++#define SOUL_ITEMS_MINOR 3
+ struct SoulItems {
+     uint32_t size;
+     uint16_t major;
+@@ -13072,6 +13091,17 @@
+      * before); `set_component` with an empty text removes it instead.
+      */
+     SoulStatus (*reset_component)(SoulPluginId plugin, SoulItemStack stack, SoulStr name);
++    /**
++     * Since 1.3, encode one checked protocol-767 network stack (not saved NBT).
++     * Other protocols and invalid/oversized stacks return INVALID_ARGUMENT.
++     */
++    SoulStatus (*to_wire_767)(SoulPluginId plugin, SoulItemStack stack, const SoulByteSink *out);
++    /**
++     * Since 1.3, decode one checked protocol-767 stack at the start of bytes.
++     * Return the owned handle and the exact consumed length. No allocation of a
++     * handle on invalid input; release the returned non-empty handle normally.
++     */
++    SoulStatus (*from_wire_767_prefix)(SoulPluginId plugin, SoulBytes bytes, SoulWireItem767 *out);
+ };
+ 
+ /**
+--- a/crates/soulshale-abi/snapshots/items.snapshot
++++ b/crates/soulshale-abi/snapshots/items.snapshot
+@@ -1,5 +1,9 @@
+-abi 1.2
+-struct Items size=192 align=8
++abi 1.3
++struct WireItem767 size=16 align=8
++  size: u32 @0
++  consumed: u32 @4
++  stack: ItemStack @8
++struct Items size=208 align=8
+   create(plugin:PluginId,kind:Key,count:u32)->ItemStack [global] @8
+   from_snbt(plugin:PluginId,snbt:Str)->ItemStack [global] @16
+   to_snbt(plugin:PluginId,stack:ItemStack)->Str [global] @24
+@@ -23,3 +27,5 @@
+   components(plugin:PluginId,stack:ItemStack)->Bytes [global] @168
+   set_components(plugin:PluginId,stack:ItemStack,nbt:Bytes) [global] @176
+   reset_component(plugin:PluginId,stack:ItemStack,name:Str) [global] @184
++  to_wire_767(plugin:PluginId,stack:ItemStack)->Bytes [global] @192
++  from_wire_767_prefix(plugin:PluginId,bytes:Bytes)->WireItem767 [global] @200
+--- a/crates/soulshale-abi/conformance/cases.h
++++ b/crates/soulshale-abi/conformance/cases.h
+@@ -4746,6 +4746,24 @@
+     return conf_done(c, t->reset_component(c->plugin, a1, a2));
+ }
+ 
++static SoulStatus conf_call_Items_to_wire_767(ConfCall *c, const void *table) {
++    const SoulItems *t = (const SoulItems *)table;
++    SoulItemStack a1;
++    a1 = conf_stack(c);
++    const SoulByteSink *out = conf_bytesink(c);
++    return conf_done(c, t->to_wire_767(c->plugin, a1, out));
++}
++
++static SoulStatus conf_call_Items_from_wire_767_prefix(ConfCall *c, const void *table) {
++    const SoulItems *t = (const SoulItems *)table;
++    SoulBytes a1;
++    a1 = conf_bytes(c);
++    struct { SoulWireItem767 v; uint8_t canary[CONF_CANARY]; } o;
++    SoulWireItem767 *out = &o.v;
++    conf_out(c, out, sizeof o.v, o.canary, CONF_OUT_SIZED);
++    return conf_done(c, t->from_wire_767_prefix(c->plugin, a1, out));
++}
++
+ static SoulStatus conf_call_Inventories_slot(ConfCall *c, const void *table) {
+     const SoulInventories *t = (const SoulInventories *)table;
+     SoulUuid a1;
+@@ -6531,7 +6549,7 @@
+     {"soulshale.trim", SOUL_TRIM_MAJOR, SOUL_TRIM_MINOR, sizeof(SoulTrim), CONF_TIER_EXTENSION},
+ };
+ 
+-#define CONF_FUNCTIONS 519
++#define CONF_FUNCTIONS 521
+ static const ConfFunction conf_functions[CONF_FUNCTIONS] = {
+     {0, "data_dir", offsetof(SoulLifecycle, data_dir), CONF_TIER_CORE, CONF_OWNER_HOST, CONF_F_STR_OUT, conf_call_Lifecycle_data_dir},
+     {0, "plugins", offsetof(SoulLifecycle, plugins), CONF_TIER_CORE, CONF_OWNER_HOST, CONF_F_LIST_OUT, conf_call_Lifecycle_plugins},
+@@ -6888,6 +6906,8 @@
+     {13, "components", offsetof(SoulItems, components), CONF_TIER_COMMON, CONF_OWNER_GLOBAL, CONF_F_STACK_IN | CONF_F_BYTES_OUT, conf_call_Items_components},
+     {13, "set_components", offsetof(SoulItems, set_components), CONF_TIER_COMMON, CONF_OWNER_GLOBAL, CONF_F_STACK_IN, conf_call_Items_set_components},
+     {13, "reset_component", offsetof(SoulItems, reset_component), CONF_TIER_COMMON, CONF_OWNER_GLOBAL, CONF_F_STR_IN | CONF_F_STACK_IN, conf_call_Items_reset_component},
++    {13, "to_wire_767", offsetof(SoulItems, to_wire_767), CONF_TIER_COMMON, CONF_OWNER_GLOBAL, CONF_F_STACK_IN | CONF_F_BYTES_OUT, conf_call_Items_to_wire_767},
++    {13, "from_wire_767_prefix", offsetof(SoulItems, from_wire_767_prefix), CONF_TIER_COMMON, CONF_OWNER_GLOBAL, 0, conf_call_Items_from_wire_767_prefix},
+     {14, "slot", offsetof(SoulInventories, slot), CONF_TIER_COMMON, CONF_OWNER_READ, CONF_F_CTX | CONF_F_STR_IN, conf_call_Inventories_slot},
+     {14, "set_slot", offsetof(SoulInventories, set_slot), CONF_TIER_COMMON, CONF_OWNER_WRITE, CONF_F_CTX | CONF_F_STR_IN | CONF_F_STACK_IN, conf_call_Inventories_set_slot},
+     {14, "give", offsetof(SoulInventories, give), CONF_TIER_COMMON, CONF_OWNER_WRITE, CONF_F_CTX | CONF_F_STACK_IN, conf_call_Inventories_give},

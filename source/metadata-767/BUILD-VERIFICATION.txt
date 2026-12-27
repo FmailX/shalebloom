@@ -1,0 +1,4 @@
+Exact source verification: tested native patch applied with zero fuzz; all 6 resulting native/API/generated source hashes matched the private Linux candidate postimages. Source-only separated Apache/GPL staging wrapper rebuilt all 6 Java overlay artifacts; output manifest byte-identical to TESTED-ARTIFACTS.json. No artifact installation was performed by builder.
+JVM framing: 16 exact round-trip/construction cases; one item mutation preserving raw unrelated fields; 11 fail-closed cases; old ABI preserves existing opaque untouched metadata.
+Actual original QuickShop pinned-bytecode test: one static call remapped; all remaining invocation counts match; JDK ClassFile verifier passed; three wrong-pin cases unchanged; input JAR unchanged.
+Actual integrated Linux verification: see TESTED-SCOPE.json. This source update is not a server release.

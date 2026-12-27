@@ -1,0 +1,126 @@
+{
+  "completed_runs": {
+    "metadata-functional-events.json": {
+      "despawn_on_chunk_unload": true,
+      "display_errors": 0,
+      "forgot_shop_chunk": true,
+      "map_chunk_errors": 0,
+      "no_disconnect": true,
+      "no_phantom_pickup": true,
+      "reconnect_redisplay": true,
+      "return_display_refresh": true,
+      "return_redisplay": true,
+      "stock_persisted": true,
+      "virtual_eid": 2147483647
+    },
+    "metadata-restart-events.json": {
+      "display_errors": 0,
+      "map_chunk_errors": 0,
+      "no_disconnect": true,
+      "reverse_sale": true,
+      "stock_persisted": true,
+      "virtual_eid": 2147483647
+    },
+    "metadata-sale-persistence-events.json": {
+      "display_errors": 0,
+      "final_buyer_balance": 100,
+      "final_buyer_inventory": 0,
+      "final_owner_balance": 100,
+      "final_stock": 10,
+      "map_chunk_errors": 0,
+      "named_display": true,
+      "no_disconnect": true,
+      "persisted_buying_shop": true,
+      "unload_chunk_errors": 0
+    }
+  },
+  "isolated_test": {
+    "java_heap_mib": 512,
+    "loopback_only": true,
+    "outbound_blocked": true,
+    "shared_readonly_stat_entries_unchanged": 7147,
+    "windows_tested": false
+  },
+  "jvm_unit_tests": {
+    "classfile_verifier_passed": true,
+    "exact_remapped_call_count": 1,
+    "metadata_roundtrip_cases": 16,
+    "mutation_cases": 1,
+    "old_abi_read_only": true,
+    "preimage_classes_byte_identical": 14,
+    "rejected_cases": 11,
+    "wrong_pin_cases": 3
+  },
+  "limitations": [
+    "Existing EssentialsX startup compatibility/provider warning with fallback; tested Vault economy worked.",
+    "One plugin event type remains undelivered by the existing layer.",
+    "No arbitrary ProtocolLib/NMS or PacketEvents support guarantee; QuickShop text-display and other versions not tested.",
+    "Deployment requires atomic three-artifact updater and Windows test; no public binary in this bundle."
+  ],
+  "minecraft": "1.21.1",
+  "native_abi": {
+    "direct_exact": 6,
+    "empty_slot_canonicalization": 1,
+    "generated_stone_exact": true,
+    "malformed_rejected": 10,
+    "metadata_exact": 7
+  },
+  "open_bukkit_layer": "0.1.37",
+  "ordinary_chunk_comparison": {
+    "common": 81,
+    "common_remote_unedited": 36,
+    "remote_byte_identical": 36,
+    "remote_mismatches": []
+  },
+  "private_candidate_jar_sha256": "c310c883e9d4d197f564d6c81ae8f9ad69e20bf2e83f76c18e61b49c539df569",
+  "private_candidate_native_sha256": "b7fa05ea2ba9fb9777ab6ac79f3b489483e2b49daaa39c2ad5e7c0bd2f5aa9a1",
+  "protocol": 767,
+  "quickshop": {
+    "jar_sha256": "329fac34099df29fd970c429e1574bdd8242a595a68082e379724440bfb1f52a",
+    "name_modes": [
+      "disabled",
+      "enabled"
+    ],
+    "target_class_sha256": "cc29ba134dc0afa5392652314dd7511476b9f66fe17b53a381e43deb838efcdf",
+    "version": "6.3.0.6",
+    "virtual_display_protocol": "ProtocolLib facade"
+  },
+  "status": "verified-private-Linux-source-only",
+  "transaction_series": [
+    {
+      "buyer_balance": 100,
+      "buyer_inventory": 0,
+      "chest": 10,
+      "owner_balance": 100,
+      "stage": "initial"
+    },
+    {
+      "buyer_balance": 95,
+      "buyer_inventory": 1,
+      "chest": 9,
+      "owner_balance": 105,
+      "stage": "purchase_1"
+    },
+    {
+      "buyer_balance": 90,
+      "buyer_inventory": 2,
+      "chest": 8,
+      "owner_balance": 110,
+      "stage": "purchase_2_after_restart"
+    },
+    {
+      "buyer_balance": 95,
+      "buyer_inventory": 1,
+      "chest": 9,
+      "owner_balance": 105,
+      "stage": "reverse_sale_1"
+    },
+    {
+      "buyer_balance": 100,
+      "buyer_inventory": 0,
+      "chest": 10,
+      "owner_balance": 100,
+      "stage": "reverse_sale_2_persisted_buying_shop_after_restart"
+    }
+  ]
+}

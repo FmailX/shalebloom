@@ -1,0 +1,101 @@
+{
+  "openbukkit-compat-protocollib-metadata767.jar": {
+    "class_upserts": [
+      "org/openbukkit/compat/protocollib/Codecs$1.class",
+      "org/openbukkit/compat/protocollib/Codecs$Items767.class",
+      "org/openbukkit/compat/protocollib/Codecs$MetadataList767.class",
+      "org/openbukkit/compat/protocollib/Codecs$Original767.class",
+      "org/openbukkit/compat/protocollib/Codecs$RawSound.class",
+      "org/openbukkit/compat/protocollib/Codecs$RawValues.class",
+      "org/openbukkit/compat/protocollib/Codecs.class",
+      "org/openbukkit/compat/protocollib/ItemWire767$Decoded.class",
+      "org/openbukkit/compat/protocollib/ItemWire767$Owned.class",
+      "org/openbukkit/compat/protocollib/ItemWire767.class",
+      "org/openbukkit/compat/protocollib/Wire$In.class",
+      "org/openbukkit/compat/protocollib/Wire$Out.class",
+      "org/openbukkit/compat/protocollib/Wire.class"
+    ],
+    "from_sha256": "01ee9c199d57f51264c3836528bbfffa621ea87af0fb7ac4571fd11ce0a5fabc",
+    "sha256": "55a06606c6de0dfdfca6dc25c9b8469de6fbd9e92bba28d8189542f40ec51781",
+    "size": 167431
+  },
+  "openbukkit-cp-metadata767.jar": {
+    "class_upserts": [
+      "org/openbukkit/QuickShopDisplay767.class",
+      "org/openbukkit/VPluginClassLoader$1$1.class",
+      "org/openbukkit/VPluginClassLoader$1.class",
+      "org/openbukkit/VPluginClassLoader.class"
+    ],
+    "from_sha256": "eaeb026c98c1c9ae2ee2280bca996cb51913d5b96cab3663fa3f91a3951308b1",
+    "sha256": "6eecea7df7e7a059f1ecab12ef9ced0ab51b517855e63cea40f77941728f4540",
+    "size": 2715723
+  },
+  "openbukkit-jvm-metadata767.jar": {
+    "class_upserts": [
+      "org/openbukkit/abi/SoulItems$H_component.class",
+      "org/openbukkit/abi/SoulItems$H_components.class",
+      "org/openbukkit/abi/SoulItems$H_copy.class",
+      "org/openbukkit/abi/SoulItems$H_count.class",
+      "org/openbukkit/abi/SoulItems$H_create.class",
+      "org/openbukkit/abi/SoulItems$H_damage_item.class",
+      "org/openbukkit/abi/SoulItems$H_data.class",
+      "org/openbukkit/abi/SoulItems$H_data_keys.class",
+      "org/openbukkit/abi/SoulItems$H_enchant_with_levels.class",
+      "org/openbukkit/abi/SoulItems$H_from_nbt.class",
+      "org/openbukkit/abi/SoulItems$H_from_snbt.class",
+      "org/openbukkit/abi/SoulItems$H_from_wire_767_prefix.class",
+      "org/openbukkit/abi/SoulItems$H_fuel_ticks.class",
+      "org/openbukkit/abi/SoulItems$H_kind.class",
+      "org/openbukkit/abi/SoulItems$H_release.class",
+      "org/openbukkit/abi/SoulItems$H_remove_data.class",
+      "org/openbukkit/abi/SoulItems$H_reset_component.class",
+      "org/openbukkit/abi/SoulItems$H_same.class",
+      "org/openbukkit/abi/SoulItems$H_set_component.class",
+      "org/openbukkit/abi/SoulItems$H_set_components.class",
+      "org/openbukkit/abi/SoulItems$H_set_count.class",
+      "org/openbukkit/abi/SoulItems$H_set_data.class",
+      "org/openbukkit/abi/SoulItems$H_to_nbt.class",
+      "org/openbukkit/abi/SoulItems$H_to_snbt.class",
+      "org/openbukkit/abi/SoulItems$H_to_wire_767.class",
+      "org/openbukkit/abi/SoulItems$T.class",
+      "org/openbukkit/abi/SoulItems$WireItem767.class",
+      "org/openbukkit/abi/SoulItems.class"
+    ],
+    "from_sha256": "f27f5ea63aeeea48a015a14120c73d0724cfd0ed6aca584b41736e34ca929f67",
+    "sha256": "4d7a69d6bb2551482a2ded36fa536300c7b3b4d055f2caba285f9877cbd32fe3",
+    "size": 975213
+  },
+  "openbukkit-stock-metadata767.jar": {
+    "class_upserts": [
+      "org/openbukkit/QuickShopDisplay767.class",
+      "org/openbukkit/VPluginClassLoader$1$1.class",
+      "org/openbukkit/VPluginClassLoader$1.class",
+      "org/openbukkit/VPluginClassLoader.class"
+    ],
+    "from_sha256": "f0b77df22a1d7d61fa05a955e5d9312533308ddbb873abb478b1e0576ce7590e",
+    "sha256": "fa5ec15928cce51ec5b3a8da8ba3ccbd8b69edc9e55f03cb239d5b4505fe2905",
+    "size": 2715640
+  },
+  "openbukkit-wg-cp-metadata767.jar": {
+    "class_upserts": [
+      "org/openbukkit/QuickShopDisplay767.class",
+      "org/openbukkit/VPluginClassLoader$1$1.class",
+      "org/openbukkit/VPluginClassLoader$1.class",
+      "org/openbukkit/VPluginClassLoader.class"
+    ],
+    "from_sha256": "1a98bf5c71800f8a8c040aeee0ac3402e7560537883eb3d169441ed35b33fa88",
+    "sha256": "b0bbb9eb11b9bb820db7de8ad37f79e066d6e5f3ac5c54c77fd30f1387faebb9",
+    "size": 2716273
+  },
+  "openbukkit-wg-metadata767.jar": {
+    "class_upserts": [
+      "org/openbukkit/QuickShopDisplay767.class",
+      "org/openbukkit/VPluginClassLoader$1$1.class",
+      "org/openbukkit/VPluginClassLoader$1.class",
+      "org/openbukkit/VPluginClassLoader.class"
+    ],
+    "from_sha256": "8fa9bb0ab100e6ae4f51a9bf3a1b8f32be1069bdd15229b761f7e0e7fa117390",
+    "sha256": "6edc0279c2fb89ba6f17ba6823b52b1aa649807320f8be35ea70761f34e542de",
+    "size": 2716190
+  }
+}

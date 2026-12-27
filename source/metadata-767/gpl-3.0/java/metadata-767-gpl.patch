@@ -1,0 +1,264 @@
+--- a/Codecs.java
++++ b/Codecs.java
+@@ -104,7 +104,7 @@
+ 
+     /** The codec of a play packet; null for packets whose fields Soulshale does not map. */
+     public static Codec of(boolean clientbound, String name) {
+-        if (clientbound && "add_entity".equals(name)) {
++        if (clientbound && ("add_entity".equals(name) || "set_entity_data".equals(name))) {
+             return ofProtocol(clientbound, name, Packets.protocolVersion());
+         }
+         return (clientbound ? CLIENTBOUND : SERVERBOUND).get(name);
+@@ -114,6 +114,9 @@
+     public static Codec ofProtocol(boolean clientbound, String name, int protocol) {
+         if (clientbound && "add_entity".equals(name) && protocol == 767) {
+             return ADD_ENTITY_767;
++        }
++        if (clientbound && "set_entity_data".equals(name) && protocol == 767) {
++            return ENTITY_DATA_767;
+         }
+         return (clientbound ? CLIENTBOUND : SERVERBOUND).get(name);
+     }
+@@ -486,6 +489,141 @@
+                     }
+                 },
+                 ArrayList::new);
++    }
++
++    // Protocol 767 serializer IDs 0..15 have the common 1.21.1 wire layout.
++    // Later IDs may refer to other serializers in this newer compatibility facade.
++    // Treat everything unverified as opaque, never decode it under a foreign table.
++    interface Items767 {
++        boolean available();
++        ItemWire767.Decoded decode(byte[] tail);
++        byte[] encode(org.bukkit.inventory.ItemStack item);
++    }
++    private static final Items767 NATIVE_ITEMS_767 = new Items767() {
++        public boolean available() { return ItemWire767.available(); }
++        public ItemWire767.Decoded decode(byte[] tail) { return ItemWire767.decodePrefix(tail); }
++        public byte[] encode(org.bukkit.inventory.ItemStack item) { return ItemWire767.encode(item); }
++    };
++
++    private record Original767(byte[] raw, byte[] canonical) {}
++    private static final class MetadataList767 extends ArrayList<WrappedDataValue> {
++        final java.util.IdentityHashMap<WrappedDataValue, Original767> originals = new java.util.IdentityHashMap<>();
++        boolean opaque;
++        byte[] originalBody;
++        byte[] canonicalBody;
++    }
++    private static final Codec ENTITY_DATA_767 = metadata767(NATIVE_ITEMS_767);
++
++    // Package-private seam for JVM-only wire framing tests; production uses the native ABI exclusively.
++    static Codec metadata767(Items767 items) {
++        return new Codec(List.of(varInt(), f(Kind.DATA_VALUES,
++                (in, b) -> readMetadata767(in, items),
++                (out, v, a) -> writeMetadata767(out, (List<?>) v, items),
++                ArrayList::new)));
++    }
++
++    private static MetadataList767 readMetadata767(Wire.In in, Items767 items) {
++        MetadataList767 list = new MetadataList767();
++        java.util.BitSet seen = new java.util.BitSet(255);
++        int startBody = in.position();
++        while (true) {
++            int start = in.position();
++            int index = in.u8();
++            if (index == 255) {
++                if (in.more()) throw new IllegalArgumentException("Data follows metadata terminator");
++                break;
++            }
++            if (seen.get(index)) throw new IllegalArgumentException("Duplicate metadata index " + index);
++            seen.set(index);
++            int type = in.varInt();
++            if (type < 0) throw new IllegalArgumentException("Negative metadata serializer");
++            var serializer = WrappedDataWatcher.Registry.byId(type);
++            if (type > 15 || serializer == null || (type == 7 && !items.available())) {
++                byte[] raw = in.restFrom(start);
++                if (raw.length < 3 || raw[raw.length - 1] != (byte)255)
++                    throw new IllegalArgumentException("Opaque metadata lacks final terminator");
++                list.add(new WrappedDataValue(-1, null, new RawValues(raw)));
++                list.opaque = true;
++                break;
++            }
++            Object value;
++            if (type == 7) {
++                var decoded = items.decode(in.peekRemaining());
++                if (decoded.consumed() <= 0) throw new IllegalArgumentException("Invalid 767 item length");
++                in.bytes(decoded.consumed());
++                value = decoded.item();
++            } else {
++                value = readValue(in, type);
++            }
++            if (value == UNKNOWN) throw new IllegalArgumentException("Unsupported metadata serializer " + type);
++            var d = new WrappedDataValue(index, serializer, value);
++            list.add(d);
++            list.originals.put(d, new Original767(in.slice(start), serializeEntry767(d, items)));
++        }
++        list.originalBody = in.slice(startBody);
++        list.canonicalBody = canonicalMetadata767(list, items);
++        return list;
++    }
++
++    private static byte[] serializeEntry767(WrappedDataValue d, Items767 items) {
++        if (d.getIndex() < 0 || d.getIndex() >= 255 || d.getSerializer() == null)
++            throw new IllegalArgumentException("Invalid 767 metadata entry");
++        int type = d.getSerializer().id();
++        if (type < 0 || type > 15 || (type == 7 && !items.available()))
++            throw new IllegalArgumentException("Unsupported 767 metadata serializer " + type);
++        Wire.Out out = new Wire.Out();
++        out.u8(d.getIndex()).varInt(type);
++        if (type == 7) {
++            if (!(d.getValue() instanceof org.bukkit.inventory.ItemStack stack))
++                throw new IllegalArgumentException("767 item metadata requires a Bukkit stack");
++            out.raw(items.encode(stack));
++        } else {
++            writeValue(out, type, d.getValue());
++        }
++        return out.bytes();
++    }
++
++    private static byte[] canonicalMetadata767(List<?> list, Items767 items) {
++        Wire.Out out = new Wire.Out();
++        java.util.BitSet seen = new java.util.BitSet(255);
++        boolean opaque = false;
++        for (Object entry : list) {
++            if (!(entry instanceof WrappedDataValue d) || opaque)
++                throw new IllegalArgumentException("Invalid metadata list");
++            if (d.getValue() instanceof RawValues raw) {
++                if (!(list instanceof MetadataList767))
++                    throw new IllegalArgumentException("Cannot create opaque metadata");
++                out.raw(raw.bytes());
++                opaque = true;
++                continue;
++            }
++            byte[] data = serializeEntry767(d, items);
++            if (seen.get(d.getIndex())) throw new IllegalArgumentException("Duplicate metadata index");
++            seen.set(d.getIndex());
++            out.raw(data);
++        }
++        if (!opaque) out.u8(255);
++        return out.bytes();
++    }
++
++    private static void writeMetadata767(Wire.Out out, List<?> list, Items767 items) {
++        byte[] canonical = canonicalMetadata767(list, items);
++        if (list instanceof MetadataList767 decoded) {
++            if (java.util.Arrays.equals(decoded.canonicalBody, canonical)) {
++                out.raw(decoded.originalBody);
++                return;
++            }
++            if (decoded.opaque) throw new IllegalArgumentException("Cannot edit partially opaque 767 metadata");
++            for (Object entry : list) {
++                var d = (WrappedDataValue) entry;
++                byte[] bytes = serializeEntry767(d, items);
++                var old = decoded.originals.get(d);
++                out.raw(old != null && java.util.Arrays.equals(old.canonical(), bytes) ? old.raw() : bytes);
++            }
++            out.u8(255);
++        } else {
++            out.raw(canonical);
++        }
+     }
+ 
+     private static final Object UNKNOWN = new Object();
+--- /dev/null
++++ b/QuickShopDisplay767.java
+@@ -0,0 +1,73 @@
++// SPDX-License-Identifier: GPL-3.0-only
++package org.openbukkit;
++
++import java.io.File;
++import java.io.InputStream;
++import java.nio.file.Files;
++import java.lang.classfile.ClassFile;
++import java.lang.classfile.ClassTransform;
++import java.lang.classfile.instruction.InvokeInstruction;
++import java.lang.constant.ClassDesc;
++import java.lang.constant.MethodTypeDesc;
++import java.security.MessageDigest;
++import java.util.HexFormat;
++import java.util.concurrent.atomic.AtomicInteger;
++import org.bukkit.inventory.ItemStack;
++import org.bukkit.Material;
++import org.openbukkit.abi.SoulItems;
++
++/** Narrow compatibility transform of QuickShop-Hikari 6.3.0.6's display-only call.
++ * The return is a Bukkit stack for our own 767 metadata writer; it is NOT an NMS instance.
++ */
++public final class QuickShopDisplay767 {
++    private QuickShopDisplay767() {}
++    static final String JAR = "329fac34099df29fd970c429e1574bdd8242a595a68082e379724440bfb1f52a";
++    static final String CLASS = "cc29ba134dc0afa5392652314dd7511476b9f66fe17b53a381e43deb838efcdf";
++    static final String TARGET = "com.ghostchu.quickshop.shop.display.virtual.packet.protocollib.PacketFactoryv1_21";
++    static final String METHOD = "createMetaDataPacket";
++    static final String CALL_DESC = "(Lorg/bukkit/inventory/ItemStack;)Ljava/lang/Object;";
++    static final String METHOD_DESC = "(ILorg/bukkit/inventory/ItemStack;)Lcom/comphenix/protocol/events/PacketContainer;";
++    static boolean available() {
++        return "1.21.1".equals(VServer.MINECRAFT) && SoulItems.available() && SoulItems.hostMinor() >= 3;
++    }
++    public static Object copyForMetadata(ItemStack item) {
++        if (!available()) throw new UnsupportedOperationException("QuickShop metadata requires native 767 wire ABI 1.3");
++        return item == null ? new ItemStack(Material.AIR) : item.clone();
++    }
++    static byte[] rewrite(File jar, String name, byte[] bytes) {
++        if (!TARGET.equals(name) || !available()) return bytes;
++        try {
++            return rewritePinned(jar, name, bytes);
++        } catch (Exception ex) {
++            throw new IllegalStateException("Pinned QuickShop display compatibility rejected", ex);
++        }
++    }
++    static byte[] rewritePinned(File jar, String name, byte[] bytes) throws Exception {
++        if (!TARGET.equals(name) || !CLASS.equals(sha(bytes))) return bytes;
++        var digest = MessageDigest.getInstance("SHA-256");
++        try (InputStream in = Files.newInputStream(jar.toPath())) {
++            byte[] buf = new byte[32768];
++            for (int n; (n = in.read(buf)) >= 0;) digest.update(buf, 0, n);
++        }
++        if (!JAR.equals(HexFormat.of().formatHex(digest.digest()))) return bytes;
++        ClassFile cf = ClassFile.of();
++        AtomicInteger replaced = new AtomicInteger();
++        byte[] patched = cf.transformClass(cf.parse(bytes), ClassTransform.transformingMethods(
++            m -> METHOD.equals(m.methodName().stringValue()) && METHOD_DESC.equals(m.methodType().stringValue()),
++            java.lang.classfile.MethodTransform.transformingCode((builder, element) -> {
++                if (element instanceof InvokeInstruction i
++                    && i.opcode() == java.lang.classfile.Opcode.INVOKESTATIC
++                    && i.owner().asInternalName().equals("com/comphenix/protocol/utility/MinecraftReflection")
++                    && i.name().stringValue().equals("getMinecraftItemStack")
++                    && i.type().stringValue().equals(CALL_DESC)) {
++                    replaced.incrementAndGet();
++                    builder.invokestatic(ClassDesc.of("org.openbukkit.QuickShopDisplay767"), "copyForMetadata", MethodTypeDesc.ofDescriptor(CALL_DESC));
++                } else builder.with(element);
++            })));
++        if (replaced.get() != 1) throw new IllegalArgumentException("Expected exactly one pinned display call");
++        return patched;
++    }
++    private static String sha(byte[] b) throws Exception {
++        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(b));
++    }
++}
+--- a/VPluginClassLoader.java
++++ b/VPluginClassLoader.java
+@@ -41,6 +41,8 @@
+ 
+     /** A class of this plugin as the layer loads it: rewritten for the current API ({@code UnsafeValues.processClass}). */
+     byte[] process(String name, byte[] bytes) {
++        // Exact pinned QuickShop display compatibility only; the original jar is never changed.
++        bytes = QuickShopDisplay767.rewrite(file, name, bytes);
+         if (legacyMaterials) {
+             bytes = LegacyMaterialCalls.rewrite(bytes, this);
+         }
+--- a/Wire.java
++++ b/Wire.java
+@@ -27,6 +27,11 @@
+         public In(byte[] data, int at) {
+             this.data = data;
+             this.at = at;
++        }
++
++        /** Non-consuming bounded tail for protocol 767's native item prefix decoder. */
++        byte[] peekRemaining() {
++            return java.util.Arrays.copyOfRange(data, at, at + Math.min(data.length - at, 263000));
+         }
+ 
+         public int position() {
