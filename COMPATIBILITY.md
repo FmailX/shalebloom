@@ -47,3 +47,6 @@
 **BungeeCord, збірка 2121:** точний опублікований JAR 0.2.1-beta в ізольованому тесті прийняв передану проксі особу гравця, але BungeeCord відключив клієнта під час обробки ідентифікатора автодоповнення `minecraft:trigger.objectives`. Виправлення перевіряється; повної сумісності релізного JAR із BungeeCord поки немає. Velocity modern forwarding перевірено окремо вище. Не відкривайте порт бекенду з непідписаною legacy-переадресацією в інтернет; обмежте доступ довіреними адресами проксі.
 
 [CoreProtect source patch / патч](https://github.com/FmailX/shalebloom/tree/d83d067443ed1e8c53008ba67eb7471167893f00/source/coreprotect-compat)
+
+
+**Закрита Linux-збірка:** [патч BungeeCord/Velocity](https://github.com/FmailX/shalebloom/tree/1e7e10c5b8aafff84dc3b977b1c9433ee0d79642/source/bungee-compat) пройшов реальний вхід, завантаження чанків, автодоповнення команд, переходи між двома серверами та назад, передавання UUID/IP і відмову прямого підключення. Релізний JAR та Windows поки не оновлено.
