@@ -42,6 +42,8 @@ These are documentation-only findings; no new binary or performance claim.
 
 **EssentialsX 2.21.2 + EssentialsChat + EssentialsSpawn + Vault 1.7.3-b131 + LuckPerms 5.5.71:** exploratory tests on the exact released JAR (EssentialsX does not officially list 1.21.1 for this version). Verified balance, payment, overdraft refusal without debit, home and spawn teleport, private and public chat with permission prefix, persistence after restart, and uninterrupted connections. Startup logged an unsupported server warning and failed the PaperMaterialTagProvider initialization; tested fallback functions nevertheless passed. No claim of full compatibility.
 
-**Multiverse-Core 5.9.0:** actual custom flat world creation and teleport worked; plugin reopened the world after restart. Wider permissions and world-management tests remain pending.
+**Multiverse-Core 5.9.0:** actual custom flat world creation and teleport worked; two clients in distinct worlds observed independent blocks, and the custom world's diamond block and the Overworld's stone block survived a clean restart. Wider permissions and world-management tests remain pending.
+
+**BungeeCord build 2121:** the exact published 0.2.1-beta JAR accepted the forwarded identity in an isolated setup with IP forwarding, but the client was disconnected when BungeeCord rejected the `minecraft:trigger.objectives` command completion identifier. A fix is being tested; do not treat the released JAR as fully BungeeCord-compatible. Velocity modern forwarding is covered separately above. Never expose an unsigned legacy-forwarding backend directly to the internet; restrict its port to trusted proxy addresses.
 
 [CoreProtect source patch / патч](https://github.com/FmailX/shalebloom/tree/d83d067443ed1e8c53008ba67eb7471167893f00/source/coreprotect-compat)
