@@ -1,0 +1,5 @@
+4dca26935388769bd19e9bff46ff7832874417e707d9dc5cd3be763ddd592fdf  ./crates/soulshale-plugin-bridge/src/lib.rs
+cf7e5d432feb06b5eff06db821d84bd10434bc2243afacdb77f093a9f283d94f  ./crates/soulshale-plugin-bridge/src/openbukkit.rs
+3b8d793ab25b6a8cd97d15b61fbaadd347223577533f6087e4a8d2bc471261d1  ./crates/soulshale-plugin-bridge/src/openbukkit_layer_repair.rs
+de7820a8be75e6aa0f3ff615ddf1fb1b567ff07b816ac44e5940cce1246c1edf  ./crates/soulshale-plugin-host/src/lib.rs
+dd14dd0c7e549021ab245b4c2085efa49df53ecd3d78f33a99c394d27b33df96  ./crates/soulshale-server/src/server/builder.rs

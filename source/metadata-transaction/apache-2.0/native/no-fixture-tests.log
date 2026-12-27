@@ -1,0 +1,16 @@
+
+running 11 tests
+test metadata767::interop_tests::native_process_exit_child ... ignored, requires exact local private metadata767 QA artifacts; run explicitly with --include-ignored
+test metadata767::interop_tests::native_process_exit_recovers ... ignored, requires exact local private metadata767 QA artifacts; run explicitly with --include-ignored
+test metadata767::interop_tests::python_journal_native_recover_and_native_journal_python_recover ... ignored, requires exact local private metadata767 QA artifacts; run explicitly with --include-ignored
+test metadata767::tests::corrupted_journal_or_stage_or_live_refused ... ignored, requires exact local private metadata767 QA artifacts; run explicitly with --include-ignored
+test metadata767::tests::guarded_metadata_unknown_old_abi_and_mask ... ignored, requires exact local private metadata767 QA artifacts; run explicitly with --include-ignored
+test metadata767::tests::legacy_and_metadata_union ... ignored, requires exact local private metadata767 QA artifacts; run explicitly with --include-ignored
+test metadata767::tests::legacy_compatibility_and_optin ... ignored, requires exact local private metadata767 QA artifacts; run explicitly with --include-ignored
+test metadata767::tests::previous_layer_metadata_evidence_refused ... ignored, requires exact local private metadata767 QA artifacts; run explicitly with --include-ignored
+test metadata767::tests::root_lifecycle_lock_cross_process ... ignored, requires exact local private metadata767 QA artifacts; run explicitly with --include-ignored
+test metadata767::tests::symlink_generated_cache_refused ... ignored, requires exact local private metadata767 QA artifacts; run explicitly with --include-ignored
+test metadata767::tests::unfinished_transaction_recovery_or_refusal ... ignored, requires exact local private metadata767 QA artifacts; run explicitly with --include-ignored
+
+test result: ok. 0 passed; 0 failed; 11 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

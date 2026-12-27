@@ -1,0 +1,338 @@
+--- a/crates/soulshale-plugin-bridge/src/lib.rs
++++ b/crates/soulshale-plugin-bridge/src/lib.rs
+@@ -141,23 +141,31 @@
+     config: &Config,
+     vanilla_jar: hosting::VanillaJar<'_>,
+     prepared: impl FnOnce() -> T,
+-) -> (PluginHost, Arc<soulshale_protocol::tap::PacketTap>, T) {
++) -> Result<(PluginHost, Arc<soulshale_protocol::tap::PacketTap>, T), String> {
+     let rules = &config.server.plugins;
+     let mut skip = Vec::new();
++    let plugins = dir.join("plugins");
++    let mut lifecycle_lock = None;
+     if rules.enabled {
+-        if openbukkit::jars_allowed(&dir.join("plugins"), &config.server.openbukkit) {
+-            openbukkit::prepare(&dir.join("plugins"), &config.server.openbukkit);
++        lifecycle_lock = openbukkit::lifecycle_lock(&plugins)?;
++        let allowed = openbukkit::jars_allowed(&plugins, &config.server.openbukkit);
++        openbukkit::metadata_preflight(&plugins, &config.server.openbukkit, allowed, false)
++            .map_err(|e| format!("Open Bukkit metadata767 startup refused: {e}"))?;
++        if allowed {
++            openbukkit::prepare(&plugins, &config.server.openbukkit);
++            openbukkit::metadata_preflight(&plugins, &config.server.openbukkit, true, true)
++                .map_err(|e| format!("Open Bukkit metadata767 startup refused: {e}"))?;
+         } else {
+             skip.push(openbukkit::LAYER_ID.to_owned());
+         }
+         // Never two Bukkit layers in one server: the one from before the rename goes.
+-        if openbukkit::retire_former(&dir.join("plugins")) {
++        if openbukkit::retire_former(&plugins) {
+             skip.push(openbukkit::FORMER_LAYER_ID.to_owned());
+         }
+     }
+     let prepared = prepared();
+     let tap = Arc::new(soulshale_protocol::tap::PacketTap::new());
+-    let host = PluginHost::load(
++    let host = PluginHost::load_with_lifecycle_lock(
+         &dir.join("plugins"),
+         Settings {
+             enabled: rules.enabled,
+@@ -183,9 +191,10 @@
+             },
+             fired_events: None,
+         },
++        lifecycle_lock,
+     );
+     tap.install(Arc::new(packet_bridge::Bridge(host.downgrade())));
+-    (host, tap, prepared)
++    Ok((host, tap, prepared))
+ }
+ 
+ /// Paper's `PlayerAdvancementCriterionGrantEvent` for a player's advancements: asks the
+--- a/crates/soulshale-plugin-bridge/src/openbukkit.rs
++++ b/crates/soulshale-plugin-bridge/src/openbukkit.rs
+@@ -346,6 +346,35 @@
+ #[path = "openbukkit_layer_repair.rs"]
+ mod layer_repair;
+ 
++#[path = "openbukkit_metadata767.rs"]
++mod metadata767;
++
++/// The host holds this root lock until it shuts down, before any JVM/native plugin loads.
++pub fn lifecycle_lock(plugins: &Path) -> Result<Option<fs::File>> {
++    metadata767::acquire(plugins).map_err(|e| e.to_string())
++}
++
++/// Check/recover a metadata767 transaction before normal layer repair; then call again after
++/// normal setup for an eligible first activation. Errors deliberately abort startup, instead
++/// of silently running a server without an authorization/protection plugin.
++pub fn metadata_preflight(plugins: &Path, rules: &OpenBukkitRules, jars_allowed: bool, allow_new: bool) -> Result<()> {
++    let version = fs::read_to_string(plugins.join(LAYER_ID).join("plugin.toml")).ok()
++        .and_then(|s| s.parse::<soulshale_config::toml::Table>().ok())
++        .and_then(|t| t.get("version")?.as_str().map(str::to_owned));
++    let host_ok = soulshale_data::version::PROTOCOL_VERSION == 767
++        && soulshale_abi::items::Items::MAJOR == 1 && soulshale_abi::items::Items::MINOR >= 3;
++    let jars = if jars_allowed { loader::bukkit_jars(plugins) } else { Vec::new() };
++    let outcome = metadata767::prepare(plugins, &jars, version.as_deref() == Some("0.1.37"), host_ok,
++        rules.auto_update && jars_allowed, allow_new && jars_allowed).map_err(|e| e.to_string())?;
++    match outcome {
++        metadata767::Outcome::Installed { mask } => log::info!("Shalebloom: applied verified metadata767 three-file compatibility set (mask {mask})."),
++        metadata767::Outcome::Recovered { mask } => log::info!("Shalebloom: recovered verified metadata767 transaction (mask {mask})."),
++        metadata767::Outcome::Deferred => log::warn!("Shalebloom: pinned QuickShop metadata767 assets missing or invalid; current legacy layer unchanged."),
++        _ => {},
++    }
++    Ok(())
++}
++
+ fn prepare_layer_repairs(plugins: &Path, rules: &OpenBukkitRules, jars: &[PathBuf]) {
+     if !rules.auto_update { return; }
+     let layer = plugins.join(LAYER_ID);
+--- a/crates/soulshale-plugin-host/src/lib.rs
++++ b/crates/soulshale-plugin-host/src/lib.rs
+@@ -534,6 +534,8 @@
+     pub(crate) event_changes: AtomicU64,
+     /// Number of the next development copy of a library.
+     dev_copies: AtomicU32,
++    /// Keep the cooperative layer lifecycle lock until all plugin state has been dropped.
++    _layer_lifecycle_lock: Option<std::fs::File>,
+ }
+ 
+ impl std::fmt::Debug for Inner {
+@@ -640,10 +642,10 @@
+ 
+     /// A host without plugins.
+     pub fn empty() -> PluginHost {
+-        Self::new(PathBuf::new(), Settings::default())
++        Self::new(PathBuf::new(), Settings::default(), None)
+     }
+ 
+-    fn new(dir: PathBuf, settings: Settings) -> PluginHost {
++    fn new(dir: PathBuf, settings: Settings, lifecycle_lock: Option<std::fs::File>) -> PluginHost {
+         let mut hosts = HOSTS.write().unwrap_or_else(PoisonError::into_inner);
+         let index = hosts
+             .iter()
+@@ -682,6 +684,7 @@
+             tick: AtomicU64::new(0),
+             event_changes: AtomicU64::new(0),
+             dev_copies: AtomicU32::new(0),
++            _layer_lifecycle_lock: lifecycle_lock,
+         });
+         if index == hosts.len() {
+             hosts.push(Arc::downgrade(&inner));
+@@ -696,8 +699,14 @@
+     /// listed as disabled. Never refuses the start: a plugin that crashed the server at the
+     /// last run loads again, except in a crash loop ([`crash::review`]).
+     pub fn load(dir: &Path, settings: Settings) -> PluginHost {
++        Self::load_with_lifecycle_lock(dir, settings, None)
++    }
++
++    /// The caller obtained the cooperative Open Bukkit lock before repair and discovery.
++    /// The host owns it for its lifetime, including plugin disable/reload operations.
++    pub fn load_with_lifecycle_lock(dir: &Path, settings: Settings, lifecycle_lock: Option<std::fs::File>) -> PluginHost {
+         let enabled = settings.enabled;
+-        let host = Self::new(dir.to_owned(), settings);
++        let host = Self::new(dir.to_owned(), settings, lifecycle_lock);
+         if !enabled {
+             return host;
+         }
+--- a/crates/soulshale-server/src/server/builder.rs
++++ b/crates/soulshale-server/src/server/builder.rs
+@@ -266,7 +266,7 @@
+         let (plugins, packet_tap, vanilla) =
+             crate::plugins::load(&dir, &config, self.vanilla_pack.server_jar(), || {
+                 crate::net::VanillaRoot::start(&self.vanilla_pack, &dir)
+-            });
++            }).map_err(StartError::Io)?;
+         phases.lap("plugins");
+         let memory = MemoryHooks {
+             release: self.memory_release,
+--- /dev/null
++++ b/crates/soulshale-plugin-bridge/src/openbukkit_metadata767.rs
+@@ -0,0 +1,187 @@
++//! Offline pinned metadata767 transaction. No arbitrary download or replacement of custom layers.
++use std::{fs,io::{Read,Write},path::{Path,PathBuf},time::{SystemTime,UNIX_EPOCH}};
++use sha2::{Digest,Sha256};
++use serde_json::{Value,json};
++
++type Result<T> = std::result::Result<T,Box<dyn std::error::Error>>;
++type Id=(u64,String);
++type Tuple=[Id;3];
++#[derive(Clone,Copy,Debug)]
++struct Pin { size:u64, sha:&'static str, name:&'static str }
++const fn pin(size:u64,sha:&'static str,name:&'static str)->Pin{Pin{size,sha,name}}
++const LIVE:[&str;3]=["openbukkit.jar","openbukkit-jvm.jar","compat/openbukkit-compat-protocollib.jar"];
++const OLD:[Pin;4]=[
++ pin(2735525,"f0b77df22a1d7d61fa05a955e5d9312533308ddbb873abb478b1e0576ce7590e","openbukkit.jar"),
++ pin(2712939,"8fa9bb0ab100e6ae4f51a9bf3a1b8f32be1069bdd15229b761f7e0e7fa117390","Shalebloom-OpenBukkit-0.1.37-WorldGuard.jar"),
++ pin(2712472,"eaeb026c98c1c9ae2ee2280bca996cb51913d5b96cab3663fa3f91a3951308b1","Shalebloom-OpenBukkit-0.1.37-CoreProtect.jar"),
++ pin(2713022,"1a98bf5c71800f8a8c040aeee0ac3402e7560537883eb3d169441ed35b33fa88","Shalebloom-OpenBukkit-0.1.37-WorldGuard-CoreProtect.jar")];
++const OLD_JVM:Pin=pin(990323,"f27f5ea63aeeea48a015a14120c73d0724cfd0ed6aca584b41736e34ca929f67","openbukkit-jvm.jar");
++const OLD_PL:[Pin;3]=[
++ pin(157847,"17f4e95bd49a0cd64854fbb73b21d9d4d200709ff16131e1e159378831e80bda","stock"),
++ pin(156859,"fa0057c9ef7214601620e7fbb8a7291bb75132744bfeb341245ddb61c49001f9","v1"),
++ pin(157606,"01ee9c199d57f51264c3836528bbfffa621ea87af0fb7ac4571fd11ce0a5fabc","v2")];
++const META:[Pin;4]=[
++ pin(2715640,"fa5ec15928cce51ec5b3a8da8ba3ccbd8b69edc9e55f03cb239d5b4505fe2905","openbukkit-stock-metadata767.jar"),
++ pin(2716190,"6edc0279c2fb89ba6f17ba6823b52b1aa649807320f8be35ea70761f34e542de","openbukkit-wg-metadata767.jar"),
++ pin(2715723,"6eecea7df7e7a059f1ecab12ef9ced0ab51b517855e63cea40f77941728f4540","openbukkit-cp-metadata767.jar"),
++ pin(2716273,"b0bbb9eb11b9bb820db7de8ad37f79e066d6e5f3ac5c54c77fd30f1387faebb9","openbukkit-wg-cp-metadata767.jar")];
++const JVM:Pin=pin(975213,"4d7a69d6bb2551482a2ded36fa536300c7b3b4d055f2caba285f9877cbd32fe3","openbukkit-jvm-metadata767.jar");
++const PL:Pin=pin(167431,"55a06606c6de0dfdfca6dc25c9b8469de6fbd9e92bba28d8189542f40ec51781","openbukkit-compat-protocollib-metadata767.jar");
++const WG:Pin=pin(1163769,"48b136938b3cd4816a95887847ff28e56a06fb110103344bb574739c35f9e86c","WorldGuard");
++const CP:Pin=pin(1910077,"402075d0eca6c3748d67d5b580bc5faf78b1b5ba91446ac15ccc7c7225457a81","CoreProtect");
++const QS:Pin=pin(4713949,"329fac34099df29fd970c429e1574bdd8242a595a68082e379724440bfb1f52a","QuickShop-Hikari");
++const CACHE:&[&str]=&["jvm-classes.key","jvm-classes.key.pending","jvm-classes.jsa","jvm-classes.classlist","jvm-classes.failed","jvm-classes.args","nms-scan.txt","event-scan.txt"];
++const TXN:&str=".shalebloom-metadata767-txn";
++const MANAGED:&str=".shalebloom-metadata767-managed";
++const LOCK:&str=".shalebloom-metadata767-lifecycle.lock";
++const MANAGED_BYTES:&[u8]=b"metadata767-v1\n";
++const ASSETS:&str=".shalebloom-layer-assets";
++#[derive(Clone,Copy,Debug,Eq,PartialEq)]
++enum Mode{Legacy(usize),Metadata(usize),Unmanaged}
++#[derive(Clone,Copy,Debug,Eq,PartialEq)]
++pub enum Outcome{Unmanaged,Legacy,Metadata,Installed{mask:usize},Recovered{mask:usize},Deferred}
++fn fail<T>(msg:impl Into<String>)->Result<T>{Err(msg.into().into())}
++fn real_dir(p:&Path)->Result<()>{if fs::symlink_metadata(p)?.file_type().is_dir(){Ok(())}else{fail(format!("not a real directory: {}",p.display()))}}
++fn regular(p:&Path)->Result<fs::Metadata>{let m=fs::symlink_metadata(p)?;if m.file_type().is_file(){Ok(m)}else{fail(format!("not a regular file: {}",p.display()))}}
++fn exists(p:&Path)->Result<bool>{match fs::symlink_metadata(p){Ok(_)=>Ok(true),Err(e) if e.kind()==std::io::ErrorKind::NotFound=>Ok(false),Err(e)=>Err(e.into())}}
++fn sync_dir(p:&Path)->Result<()>{#[cfg(unix)] {fs::File::open(p)?.sync_all()?;} #[cfg(not(unix))] {let _=p;} Ok(())}
++fn identity(p:&Path)->Result<Id>{regular(p)?;let mut f=fs::File::open(p)?;let mut h=Sha256::new();let mut size=0;let mut b=[0u8;65536];loop{let n=f.read(&mut b)?;if n==0{break} size+=n as u64;h.update(&b[..n]);} Ok((size,h.finalize().iter().map(|b|format!("{b:02x}")).collect()))}
++fn id(p:Pin)->Id{(p.size,p.sha.to_owned())}
++fn eq(i:&Id,p:Pin)->bool{i.0==p.size&&i.1==p.sha}
++fn check(p:&Path,expected:&Id)->Result<()>{if identity(p)?==*expected{Ok(())}else{fail(format!("identity mismatch: {}",p.display()))}}
++fn matching(p:&Path,pin:Pin)->bool{regular(p).is_ok_and(|m|m.len()==pin.size)&&identity(p).is_ok_and(|i|eq(&i,pin))}
++fn selected(mask:usize)->[Pin;3]{[META[mask],JVM,PL]}
++fn wanted(mask:usize)->Tuple{selected(mask).map(id)}
++fn live(layer:&Path)->Result<Tuple>{real_dir(layer)?;real_dir(&layer.join("compat"))?;Ok([identity(&layer.join(LIVE[0]))?,identity(&layer.join(LIVE[1]))?,identity(&layer.join(LIVE[2]))?])}
++fn recognize(layer:&Path)->Mode{
++ let lengths=[OLD.iter().chain(META.iter()).map(|p|p.size).collect::<Vec<_>>(),vec![OLD_JVM.size,JVM.size],OLD_PL.iter().chain(std::iter::once(&PL)).map(|p|p.size).collect()];
++ if LIVE.iter().enumerate().any(|(i,n)|!regular(&layer.join(n)).is_ok_and(|m|lengths[i].contains(&m.len()))){return Mode::Unmanaged}
++ live(layer).ok().map_or(Mode::Unmanaged,|ids|classify(&ids))
++}
++fn classify(ids:&Tuple)->Mode{
++ if eq(&ids[1],OLD_JVM)&&OLD_PL.iter().any(|p|eq(&ids[2],*p)) {if let Some(i)=OLD.iter().position(|p|eq(&ids[0],*p)){return Mode::Legacy(i)}}
++ if eq(&ids[1],JVM)&&eq(&ids[2],PL){if let Some(i)=META.iter().position(|p|eq(&ids[0],*p)){return Mode::Metadata(i)}}
++ Mode::Unmanaged
++}
++fn metadata_component(layer:&Path)->bool{META.iter().any(|p|matching(&layer.join(LIVE[0]),*p))||matching(&layer.join(LIVE[1]),JVM)||matching(&layer.join(LIVE[2]),PL)}
++fn plugin_need(jars:&[PathBuf])->(usize,bool){let mut mask=0;let mut qs=false;for p in jars{if matching(p,WG){mask|=1}if matching(p,CP){mask|=2}if matching(p,QS){qs=true}} (mask,qs)}
++fn owner_options()->fs::OpenOptions{let mut o=fs::OpenOptions::new();o.write(true).create_new(true);#[cfg(unix)]{use std::os::unix::fs::OpenOptionsExt;o.mode(0o600);} o}
++fn owner_dir(p:&Path)->Result<()>{fs::create_dir(p)?;#[cfg(unix)]{use std::os::unix::fs::PermissionsExt;fs::set_permissions(p,fs::Permissions::from_mode(0o700))?;} sync_dir(p.parent().ok_or("directory has no parent")?)?;Ok(())}
++/// Held by PluginHost::Inner until plugin shutdown/host drop. Root path stays stable even when
++/// upstream swaps the entire Open Bukkit layer. The offline tool must use this same root lock.
++pub fn acquire(plugins:&Path)->Result<Option<fs::File>>{
++ fs::create_dir_all(plugins)?;real_dir(plugins)?;
++ #[cfg(any(unix,windows))] {
++  let p=plugins.join(LOCK);let f=if exists(&p)?{regular(&p)?;fs::OpenOptions::new().read(true).write(true).open(&p)?}else{owner_options().read(true).open(&p)?};
++  let opened=f.metadata()?;let current=regular(&p)?;
++  #[cfg(unix)]{use std::os::unix::fs::MetadataExt;if opened.ino()!=current.ino()||opened.dev()!=current.dev(){return fail("lifecycle lock identity changed")}}
++  if !opened.is_file()||!current.is_file(){return fail("invalid lifecycle lock")}
++  f.try_lock().map_err(|e|format!("Open Bukkit lifecycle lock: {e}"))?;Ok(Some(f))
++ }
++ #[cfg(not(any(unix,windows)))] {Ok(None)}
++}
++fn require_host(host_ok:bool)->Result<()>{if host_ok&&cfg!(target_os="linux"){Ok(())}else{fail("metadata767 requires verified Linux native protocol 767 and Items ABI 1.3; refuse JVM startup")}}
++fn valid_managed(plugins:&Path)->Result<bool>{let p=plugins.join(MANAGED);if !exists(&p)?{return Ok(false)}regular(&p)?;if fs::read(&p)?!=MANAGED_BYTES{return fail("invalid metadata767 managed receipt")}Ok(true)}
++fn write_managed(plugins:&Path)->Result<()>{let p=plugins.join(MANAGED);if valid_managed(plugins)?{return Ok(())}let stage=plugins.join(format!(".shalebloom-metadata-receipt-{}",nonce()));let result=(||->Result<()> {let mut f=owner_options().open(&stage)?;f.write_all(MANAGED_BYTES)?;f.sync_all()?;drop(f);if exists(&p)?{return fail("managed receipt appeared during transaction")};fs::rename(&stage,&p)?;sync_dir(plugins)})();let _=fs::remove_file(stage);result}
++fn verify_layer_version(layer:&Path,version_ok:bool)->Result<()>{if !version_ok{return fail("metadata767 layer version must be exact 0.1.37")}real_dir(layer)?;real_dir(&layer.join("compat"))?;regular(&layer.join("plugin.toml"))?;Ok(())}
++fn nonce()->String{format!("{}-{}",std::process::id(),SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos())}
++fn copy_exact(src:&Path,dst:&Path,expect:&Id)->Result<()>{check(src,expect)?;let mut out=owner_options().open(dst)?;std::io::copy(&mut fs::File::open(src)?,&mut out)?;out.flush()?;out.sync_all()?;drop(out);check(dst,expect)?;sync_dir(dst.parent().ok_or("stage has no parent")?)}
++fn replace_exact(src:&Path,dst:&Path,expected:&Id,old:&Id,new:&Id)->Result<()>{
++ let current=identity(dst)?;if current!=*old&&current!=*new{return fail("unexpected live preimage")}
++ if current==*expected{return Ok(())}
++ let m=regular(dst)?;let parent=dst.parent().ok_or("live has no parent")?;let stage=parent.join(format!(".shalebloom-metadata-swap-{}",nonce()));
++ let cleanup=||{let _=fs::remove_file(&stage);};let operation=(||->Result<()> {copy_exact(src,&stage,expected)?;
++  #[cfg(unix)] {use std::os::unix::fs::MetadataExt;let s=regular(&stage)?;if m.uid()!=s.uid()||m.gid()!=s.gid(){return fail("refusing to alter file ownership; run as owning service user")}}
++  fs::set_permissions(&stage,m.permissions())?;fs::File::open(&stage)?.sync_all()?;
++  check(dst,&current)?;fs::rename(&stage,dst)?;sync_dir(parent)?;check(dst,expected)})();cleanup();operation
++}
++fn generated(layer:&Path)->Result<Vec<(PathBuf,bool)>>{
++ let cache=layer.join("cache");if !exists(&cache)?{return Ok(vec![])}real_dir(&cache)?;let mut v=vec![];
++ for n in CACHE{let p=cache.join(n);if exists(&p)?{regular(&p)?;v.push((p,false));}}
++ let legacy=cache.join("legacy-api");if exists(&legacy)?{real_dir(&legacy)?;for e in fs::read_dir(&legacy)?{let e=e?;let n=e.file_name().to_string_lossy().to_ascii_lowercase();let known=["worldguard-","coreprotect-","quickshop-hikari-","protocollib-"].iter().any(|prefix|n.strip_prefix(prefix).is_some_and(|s|s.len()==16&&s.bytes().all(|b|b.is_ascii_hexdigit())));if known{real_dir(&e.path())?;v.push((e.path(),true));}}}
++ Ok(v)
++}
++fn clear_generated(layer:&Path)->Result<()>{for (p,dir) in generated(layer)?{if dir{fs::remove_dir_all(&p)?}else{fs::remove_file(&p)?}sync_dir(p.parent().ok_or("cache entry has no parent")?)?;}Ok(())}
++fn read_set(v:&Value)->Result<Tuple>{let a=v.as_array().ok_or("journal tuple missing")?;if a.len()!=3{return fail("invalid journal tuple size")}let mut result=Vec::new();for entry in a{let row=entry.as_array().ok_or("journal member missing")?;if row.len()!=2{return fail("bad journal member")};result.push((row[0].as_u64().ok_or("invalid length")?,row[1].as_str().ok_or("invalid hash")?.to_owned()));}result.try_into().map_err(|_|"invalid journal member count".into())}
++fn parse_journal(txn:&Path)->Result<(Tuple,Tuple,usize)>{real_dir(txn)?;let file=txn.join("journal.json");if regular(&file)?.len()>2048{return fail("oversized metadata767 journal")};let v:Value=serde_json::from_slice(&fs::read(file)?)?;if v.as_object().is_none_or(|o|o.len()!=3)||v.get("schema").and_then(Value::as_u64)!=Some(1){return fail("invalid metadata767 journal schema")}
++ let old=read_set(&v["old"])?;let new=read_set(&v["new"])?;let oldmask=match classify(&old){Mode::Legacy(m)|Mode::Metadata(m)=>m,_=>return fail("unknown journal preimage")};let Mode::Metadata(newmask)=classify(&new)else{return fail("unknown journal target")};if oldmask|newmask!=newmask||old==new{return fail("nonmonotonic or no-op journal")};Ok((old,new,newmask))}
++fn write_journal(txn:&Path,old:&Tuple,new:&Tuple)->Result<()>{let bytes=serde_json::to_vec(&json!({"schema":1,"old":old,"new":new}))?;let stage=txn.join("journal.new");let mut f=owner_options().open(&stage)?;f.write_all(&bytes)?;f.sync_all()?;drop(f);fs::rename(stage,txn.join("journal.json"))?;sync_dir(txn)}
++fn apply(plugins:&Path,layer:&Path,txn:&Path,need:usize, fault:&mut impl FnMut(&str)->Result<()>)->Result<usize>{
++ let (old,new,mask)=parse_journal(txn)?;if mask|need!=mask{return fail("journal target no longer covers installed plugin masks; stopped-server recovery required")};
++ for (i,n) in LIVE.iter().enumerate(){check(&txn.join(format!("old{i}")),&old[i])?;check(&txn.join(format!("new{i}")),&new[i])?;let current=identity(&layer.join(n))?;if current!=old[i]&&current!=new[i]{return fail("unrecognized live set during recovery")}}
++ generated(layer)?;clear_generated(layer)?;fault("after-cache-clear")?;
++ for (i,n) in LIVE.iter().enumerate(){replace_exact(&txn.join(format!("new{i}")),&layer.join(n),&new[i],&old[i],&new[i])?;fault(&format!("after-swap-{i}"))?;}
++ if live(layer)?!=new{return fail("post-swap set mismatch")};clear_generated(layer)?;write_managed(plugins)?;fault("before-finalize")?;
++ fs::rename(txn,layer.join(format!(".shalebloom-metadata767-completed-{}",nonce())))?;sync_dir(layer)?;fault("after-finalize")?;Ok(mask)
++}
++fn stage(plugins:&Path,layer:&Path,old:&Tuple,mask:usize, fault:&mut impl FnMut(&str)->Result<()>)->Result<usize>{
++ let assets=plugins.join(ASSETS);real_dir(&assets)?;let pins=selected(mask);let new=wanted(mask);
++ for p in pins{check(&assets.join(p.name),&id(p))?;}generated(layer)?;
++ let txn=layer.join(TXN);owner_dir(&txn)?;
++ for (i,n) in LIVE.iter().enumerate(){copy_exact(&layer.join(n),&txn.join(format!("old{i}")),&old[i])?;copy_exact(&assets.join(pins[i].name),&txn.join(format!("new{i}")),&new[i])?;}
++ fault("before-journal")?;write_journal(&txn,old,&new)?;fault("after-journal")?;apply(plugins,layer,&txn,mask,fault)
++}
++/// Caller holds root lifecycle lock. First call before ordinary layer prepare uses allow_new=false;
++/// second call after ordinary setup/legacy repair permits exact QuickShop pin to activate metadata.
++/// Legacy unknown/custom layers pass through unchanged except when explicit managed evidence exists.
++pub fn prepare(plugins:&Path,jars:&[PathBuf],version_ok:bool,host_ok:bool,auto_update:bool,allow_new:bool)->Result<Outcome>{
++ prepare_inner(plugins,jars,version_ok,host_ok,auto_update,allow_new,&mut |_|Ok(()))
++}
++fn prepare_inner(plugins:&Path,jars:&[PathBuf],version_ok:bool,host_ok:bool,auto_update:bool,allow_new:bool,fault:&mut impl FnMut(&str)->Result<()>)->Result<Outcome>{
++ let layer=plugins.join("openbukkit");let txn=layer.join(TXN);let managed=valid_managed(plugins)?;
++ let previous=plugins.join(".cache/openbukkit-previous");if exists(&previous.join(TXN))?||metadata_component(&previous){return fail("metadata767 evidence in previous-layer recovery; explicit stopped-server recovery required")}
++ let (need,qs)=plugin_need(jars);
++ if exists(&txn)?{require_host(host_ok)?;verify_layer_version(&layer,version_ok)?;if !auto_update{return fail("metadata767 transaction pending; auto-update disabled; use stopped-server recovery")};let mask=apply(plugins,&layer,&txn,need,fault)?;return Ok(Outcome::Recovered{mask})}
++ let component=metadata_component(&layer);let mode=recognize(&layer);
++ match mode{
++  Mode::Metadata(oldmask)=>{require_host(host_ok)?;verify_layer_version(&layer,version_ok)?;let old=live(&layer)?;let mask=oldmask|need;if mask==oldmask{write_managed(plugins)?;return Ok(Outcome::Metadata)}if !auto_update{return fail("metadata767 WG/CP mask upgrade necessary but auto-update disabled")};let mask=stage(plugins,&layer,&old,mask,fault)?;Ok(Outcome::Installed{mask})}
++  _ if managed||component=>fail("metadata767 mixed/custom managed set; refuse startup"),
++  Mode::Legacy(oldmask) if allow_new&&qs&&auto_update&&host_ok&&cfg!(target_os="linux")&&version_ok=>{let old=live(&layer)?;let mask=oldmask|need;let assets=plugins.join(ASSETS);if !real_dir(&assets).is_ok()||selected(mask).iter().any(|p|!matching(&assets.join(p.name),*p)){return Ok(Outcome::Deferred)}let mask=stage(plugins,&layer,&old,mask,fault)?;Ok(Outcome::Installed{mask})}
++  Mode::Legacy(_)=>Ok(Outcome::Legacy),Mode::Unmanaged=>Ok(Outcome::Unmanaged),
++ }
++}
++
++#[cfg(test)]
++mod tests {
++ use super::*;
++ use std::process::Command;
++ struct Fixture{root:PathBuf,plugins:PathBuf,layer:PathBuf,jars:Vec<PathBuf>}
++ impl Drop for Fixture{fn drop(&mut self){let _=fs::remove_dir_all(&self.root);}}
++ fn source()->PathBuf{PathBuf::from(std::env::var("METADATA_QA_ROOT").unwrap())}
++ fn fixture(mask:usize,need:usize,meta:bool,qs:bool)->Fixture{
++  let root=std::env::temp_dir().join(format!("metadata-native-test-{}",nonce()));let plugins=root.join("plugins");let layer=plugins.join("openbukkit");
++  fs::create_dir_all(layer.join("compat")).unwrap();fs::create_dir_all(plugins.join(ASSETS)).unwrap();fs::create_dir_all(layer.join("cache/legacy-api")).unwrap();
++  let base=source();let runtime=base.join("metadata-767/runtime");let old=["openbukkit-original.jar","openbukkit-patched2.jar","openbukkit-coreprotect-tagonly.jar","openbukkit-patched3.jar"];
++  if meta{for (i,p) in selected(mask).iter().enumerate(){fs::copy(runtime.join(p.name),layer.join(LIVE[i])).unwrap();}}else{
++   fs::copy(base.join("plugins-qa/wg-fix").join(old[mask]),layer.join(LIVE[0])).unwrap();fs::copy(base.join("plugins-qa/server/plugins/openbukkit/openbukkit-jvm.jar"),layer.join(LIVE[1])).unwrap();fs::copy(base.join("quickshop-display-fix/openbukkit-compat-protocollib-stock.jar"),layer.join(LIVE[2])).unwrap();}
++  for p in META.into_iter().chain([JVM,PL]){fs::copy(runtime.join(p.name),plugins.join(ASSETS).join(p.name)).unwrap();}
++  let mut jars=vec![];for (yes,n) in[(need&1!=0,"worldguard-bukkit-7.0.12-dist.jar"),(need&2!=0,"CoreProtect-CE-23.0.jar"),(qs,"QuickShop-Hikari-6.3.0.6.jar")]{if yes{let to=plugins.join(n);fs::copy(base.join("plugins-qa/artifacts").join(n),&to).unwrap();jars.push(to);}}
++  fs::write(layer.join("plugin.toml"),b"version='0.1.37'\n").unwrap();fs::write(layer.join("config.toml"),b"config-keep").unwrap();fs::write(layer.join("cache/keep.txt"),b"keep").unwrap();fs::write(layer.join("compat/other.jar"),b"keep").unwrap();
++  for n in CACHE{fs::write(layer.join("cache").join(n),b"generated").unwrap();}for n in ["WorldGuard-aabbccddeeff1234","CoreProtect-aabbccddeeff1234","QuickShop-Hikari-aabbccddeeff1234","ProtocolLib-aabbccddeeff1234","Other-aabbccddeeff1234"]{fs::create_dir(layer.join("cache/legacy-api").join(n)).unwrap();}
++  fs::create_dir(plugins.join("CoreProtect")).unwrap();fs::write(plugins.join("CoreProtect/database.db"),b"db-keep").unwrap();Fixture{root,plugins,layer,jars}
++ }
++ fn call(f:&Fixture,host:bool,update:bool,new:bool)->Result<Outcome>{prepare(&f.plugins,&f.jars,true,host,update,new)}
++ fn protected(f:&Fixture){assert_eq!(fs::read(f.layer.join("config.toml")).unwrap(),b"config-keep");assert_eq!(fs::read(f.layer.join("cache/keep.txt")).unwrap(),b"keep");assert_eq!(fs::read(f.layer.join("compat/other.jar")).unwrap(),b"keep");assert_eq!(fs::read(f.plugins.join("CoreProtect/database.db")).unwrap(),b"db-keep");assert!(f.layer.join("cache/legacy-api/Other-aabbccddeeff1234").is_dir());for p in META.into_iter().chain([JVM,PL]){assert!(matching(&f.plugins.join(ASSETS).join(p.name),p));}}
++ #[test]fn legacy_and_metadata_union(){for m in 0..4{for n in 0..4{for meta in [false,true]{let f=fixture(m,n,meta,true);let _lock=acquire(&f.plugins).unwrap();let out=call(&f,true,true,true).unwrap();let target=m|n;assert_eq!(out,if meta&&target==m{Outcome::Metadata}else{Outcome::Installed{mask:target}});assert_eq!(live(&f.layer).unwrap(),wanted(target));assert_eq!(call(&f,true,true,true).unwrap(),Outcome::Metadata);assert!(valid_managed(&f.plugins).unwrap());protected(&f);if !meta||m!=target{assert!(generated(&f.layer).unwrap().is_empty());}}}}}
++ #[test]fn legacy_compatibility_and_optin(){let f=fixture(1,2,false,false);let old=live(&f.layer).unwrap();assert_eq!(call(&f,true,true,true).unwrap(),Outcome::Legacy);assert_eq!(call(&f,false,true,true).unwrap(),Outcome::Legacy);assert_eq!(live(&f.layer).unwrap(),old);
++ let f=fixture(1,2,false,true);let old=live(&f.layer).unwrap();assert_eq!(call(&f,true,false,true).unwrap(),Outcome::Legacy);assert_eq!(call(&f,true,true,false).unwrap(),Outcome::Legacy);assert_eq!(call(&f,false,true,true).unwrap(),Outcome::Legacy);assert_eq!(live(&f.layer).unwrap(),old);fs::write(f.layer.join(LIVE[1]),b"custom").unwrap();let custom=live(&f.layer).unwrap();assert_eq!(call(&f,true,true,true).unwrap(),Outcome::Unmanaged);assert_eq!(live(&f.layer).unwrap(),custom);
++ let f=fixture(0,3,false,true);let old=live(&f.layer).unwrap();fs::write(f.plugins.join(ASSETS).join(JVM.name),b"bad").unwrap();assert_eq!(call(&f,true,true,true).unwrap(),Outcome::Deferred);assert_eq!(live(&f.layer).unwrap(),old);assert!(!f.layer.join(TXN).exists());}
++ #[test]fn guarded_metadata_unknown_old_abi_and_mask(){let f=fixture(1,2,true,true);assert!(call(&f,false,true,true).is_err());assert!(call(&f,true,false,true).is_err());assert!(prepare(&f.plugins,&f.jars,false,true,true,true).is_err());assert_eq!(call(&f,true,true,true).unwrap(),Outcome::Installed{mask:3});fs::write(f.layer.join(LIVE[0]),b"custom").unwrap();assert!(call(&f,true,true,true).is_err());fs::write(f.layer.join(LIVE[1]),b"custom").unwrap();fs::write(f.layer.join(LIVE[2]),b"custom").unwrap();assert!(call(&f,true,true,true).is_err());}
++ #[test]fn unfinished_transaction_recovery_or_refusal(){for when in ["before-journal","after-journal","after-cache-clear","after-swap-0","after-swap-1","after-swap-2","before-finalize","after-finalize"]{let f=fixture(1,2,false,true);let old=live(&f.layer).unwrap();let mut fault=|s:&str|if s==when{fail("simulated interruption")}else{Ok(())};assert!(prepare_inner(&f.plugins,&f.jars,true,true,true,true,&mut fault).is_err());if when=="after-finalize"{assert_eq!(call(&f,true,true,true).unwrap(),Outcome::Metadata);assert_eq!(live(&f.layer).unwrap(),wanted(3));continue}assert!(f.layer.join(TXN).exists());assert!(call(&f,false,true,true).is_err());assert!(call(&f,true,false,true).is_err());if when=="before-journal"{assert!(call(&f,true,true,true).is_err());assert_eq!(live(&f.layer).unwrap(),old);}else{assert_eq!(call(&f,true,true,true).unwrap(),Outcome::Recovered{mask:3});assert_eq!(live(&f.layer).unwrap(),wanted(3));assert_eq!(call(&f,true,true,true).unwrap(),Outcome::Metadata);}protected(&f);}}
++ #[test]fn corrupted_journal_or_stage_or_live_refused(){let f=fixture(0,3,false,true);let mut fault=|s:&str|if s=="after-swap-0"{fail("stop")}else{Ok(())};assert!(prepare_inner(&f.plugins,&f.jars,true,true,true,true,&mut fault).is_err());let txn=f.layer.join(TXN);let before=live(&f.layer).unwrap();let b=fs::read(txn.join("new1")).unwrap();fs::write(txn.join("new1"),b"corrupt").unwrap();assert!(call(&f,true,true,true).is_err());assert_eq!(live(&f.layer).unwrap(),before);fs::write(txn.join("new1"),b).unwrap();let journal=fs::read(txn.join("journal.json")).unwrap();fs::write(txn.join("journal.json"),b"{}").unwrap();assert!(call(&f,true,true,true).is_err());assert_eq!(live(&f.layer).unwrap(),before);fs::write(txn.join("journal.json"),journal).unwrap();fs::write(f.layer.join(LIVE[2]),b"custom").unwrap();let custom=live(&f.layer).unwrap();assert!(call(&f,true,true,true).is_err());assert_eq!(live(&f.layer).unwrap(),custom);}
++ #[test]fn symlink_generated_cache_refused(){let f=fixture(0,3,false,true);let old=live(&f.layer).unwrap();let p=f.layer.join("cache/jvm-classes.jsa");fs::remove_file(&p).unwrap();#[cfg(unix)] {std::os::unix::fs::symlink(f.layer.join("config.toml"),p).unwrap();assert!(call(&f,true,true,true).is_err());assert_eq!(live(&f.layer).unwrap(),old);assert!(!f.layer.join(TXN).exists());protected(&f);}}
++ #[test]fn root_lifecycle_lock_cross_process(){let f=fixture(0,0,false,false);let lock=acquire(&f.plugins).unwrap();assert!(acquire(&f.plugins).is_err());let code="import sys,fcntl; f=open(sys.argv[1],'r+');\ntry: fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)\nexcept BlockingIOError: sys.exit(41)\n";let result=Command::new("python3").args(["-c",code]).arg(f.plugins.join(LOCK)).status().unwrap();assert_eq!(result.code(),Some(41));drop(lock);assert!(acquire(&f.plugins).is_ok());}
++ #[test]fn previous_layer_metadata_evidence_refused(){let f=fixture(0,0,false,false);let prior=f.plugins.join(".cache/openbukkit-previous");fs::create_dir_all(&prior).unwrap();fs::create_dir(prior.join(TXN)).unwrap();assert!(call(&f,true,true,true).is_err());}
++}
++#[cfg(test)]
++mod interop_tests {
++ use super::*;
++ use std::process::Command;
++ fn source()->PathBuf{PathBuf::from(std::env::var("METADATA_QA_ROOT").unwrap())}
++ fn fixture()->(PathBuf,PathBuf,PathBuf,Vec<PathBuf>){let root=std::env::temp_dir().join(format!("metadata-native-interop-{}",nonce()));let plugins=root.join("plugins");let layer=plugins.join("openbukkit");fs::create_dir_all(layer.join("compat")).unwrap();fs::create_dir_all(plugins.join(ASSETS)).unwrap();let b=source();let paths=[b.join("plugins-qa/wg-fix/openbukkit-patched2.jar"),b.join("plugins-qa/server/plugins/openbukkit/openbukkit-jvm.jar"),b.join("quickshop-display-fix/openbukkit-compat-protocollib-stock.jar")];for (n,p) in LIVE.iter().zip(paths){fs::copy(p,layer.join(n)).unwrap();}for p in META.into_iter().chain([JVM,PL]){fs::copy(b.join("metadata-767/runtime").join(p.name),plugins.join(ASSETS).join(p.name)).unwrap();}fs::write(layer.join("plugin.toml"),"version='0.1.37'\n").unwrap();let mut jars=vec![];for n in ["CoreProtect-CE-23.0.jar","QuickShop-Hikari-6.3.0.6.jar"]{let p=plugins.join(n);fs::copy(b.join("plugins-qa/artifacts").join(n),&p).unwrap();jars.push(p);} (root,plugins,layer,jars)}
++ fn python(plugins:&Path, code:&str)->std::process::ExitStatus{let b=source();Command::new("python3").args(["-c",code]).arg(plugins).arg(b.join("bungee-qa/Shalebloom-0.2.1-beta-Combined-ABI-Linux-PRIVATE-QA.jar")).current_dir(b.join("metadata-native-overlay")).status().unwrap()}
++ #[test]fn python_journal_native_recover_and_native_journal_python_recover(){let (root,p,l,jars)=fixture();let code="import offline_recovery as i,sys,os;from pathlib import Path\ndef fault(s):\n if s=='after-swap-1':os._exit(41)\ni.install(Path(sys.argv[1]),Path(sys.argv[2]),auto_update=True,server_stopped=True,fault=fault)";assert_eq!(python(&p,code).code(),Some(41));assert!(l.join(TXN).exists());let lock=acquire(&p).unwrap();assert_eq!(prepare(&p,&jars,true,true,true,true).unwrap(),Outcome::Recovered{mask:3});assert_eq!(live(&l).unwrap(),wanted(3));assert!(valid_managed(&p).unwrap());drop(lock);fs::remove_dir_all(root).unwrap();
++ let(root,p,l,jars)=fixture();let old=live(&l).unwrap();let mut fault=|s:&str|if s=="before-finalize"{fail("stop after receipt")}else{Ok(())};assert!(prepare_inner(&p,&jars,true,true,true,true,&mut fault).is_err());assert!(valid_managed(&p).unwrap());assert!(l.join(TXN).exists());let code="import offline_recovery as i,sys;from pathlib import Path\nassert i.recover(Path(sys.argv[1]),Path(sys.argv[2]),server_stopped=True,rollback=True)[0]=='rolled-back'";assert!(python(&p,code).success());assert_eq!(live(&l).unwrap(),old);assert!(!valid_managed(&p).unwrap());assert!(!l.join(TXN).exists());fs::remove_dir_all(root).unwrap();}
++ #[test]fn native_process_exit_child(){let Ok(p)=std::env::var("METADATA_KILL_FIXTURE")else{return};let p=PathBuf::from(p);let stage=std::env::var("METADATA_KILL_STAGE").unwrap();let jars=[p.join("CoreProtect-CE-23.0.jar"),p.join("QuickShop-Hikari-6.3.0.6.jar")];let _lock=acquire(&p).unwrap();let mut fault=|s:&str|if s==stage{std::process::exit(41)}else{Ok(())};prepare_inner(&p,&jars,true,true,true,true,&mut fault).unwrap();panic!("expected forced exit")}
++ #[test]fn native_process_exit_recovers(){for stage in ["after-journal","after-swap-0","after-swap-1","after-swap-2","before-finalize"]{let(root,p,l,jars)=fixture();let exe=std::env::current_exe().unwrap();let status=Command::new(exe).args(["--exact","interop_tests::native_process_exit_child","--nocapture"]).env("METADATA_KILL_FIXTURE",&p).env("METADATA_KILL_STAGE",stage).status().unwrap();assert_eq!(status.code(),Some(41));let _lock=acquire(&p).unwrap();assert_eq!(prepare(&p,&jars,true,true,true,true).unwrap(),Outcome::Recovered{mask:3});assert_eq!(live(&l).unwrap(),wanted(3));assert!(valid_managed(&p).unwrap());fs::remove_dir_all(root).unwrap();}}
++}
