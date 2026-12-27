@@ -12,7 +12,7 @@ Verified changes by public version. Beta releases are experimental; see the [rel
 - **Verified:** Linux WorldGuard region protection 14/14 after first start and restart, CoreProtect 10/10 with a controlled fresh SQLite fixture. Actual Windows QuickShop startup and 23 wire checks passed; standalone WorldGuard/CoreProtect live Windows scenarios remain unverified. Linux co-installation with QuickShop passed six purchase/display checks on first boot and six on warm restart; all 12 metadata cache assets unchanged. Paired leaf decay, persistent leaves, grass spread and lava controls matched the prior release.
 - **Limitations:** Experimental beta; partial plugin support, no new comparative benchmark or guaranteed startup speedup. Back up worlds before testing. Known issue: wheat on hydrated farmland can disappear, reproduced on both releases; targeted fix pending.
 
-[Release / релиз](https://github.com/FmailX/shalebloom/releases/tag/v0.2.3-beta)
+[Release](https://github.com/FmailX/shalebloom/releases/tag/v0.2.3-beta)
 
 ## [0.2.2-beta](https://github.com/FmailX/shalebloom/releases/tag/v0.2.2-beta) — 27 December 2026
 
