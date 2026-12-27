@@ -61,6 +61,8 @@ A completed stage means its stated baseline passed; broader coverage is tracked 
 
 **Follow-up verification:** the limited whole-stack ejection and recovery tests passed 624 independent chunk-root checks. A false heartbeat timeout during durable world processing was corrected without extending absolute deadlines; both previously failing contact/rejoin scenarios passed, with 312 further independent root checks. These are narrow private tests, not a new complete roadmap milestone.
 
+**Further private verification:** an explicit test mode now supports ordinary main/hotbar clicks, limited 2×2 crafting, durable cursor/grid state across signed chunk movement and interrupted saves, and bounded item actor interaction. 65 successful TCP joins, 31 starts, six forced stops and 702 independently checked chunk roots passed the scoped test set. Containers and full survival integration remain unfinished; readiness is unchanged.
+
 ## Still to verify
 
 Full gameplay, remaining structures and dimensions, production authentication, mature plugin support and cross-platform packages. No performance comparisons will be published until a suitable 1.12.2 build has been tested.
