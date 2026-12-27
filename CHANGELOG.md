@@ -6,6 +6,7 @@ Verified changes by public version. Beta releases are experimental; see the [rel
 
 ## Development update — 27 December 2026 (source only, no binary release)
 
+- **Verified — private test:** FAWE 2.15.2 Bukkit exact official GitHub build: 8/8 initial and 5/5 warm restart checks; two real clients received exact //set, //undo and second //set results, eight saved blocks and no spawned resources. Scoped private Linux QA; public JAR unchanged.
 - **Verified — proxy workaround:** TAB 6.3.0 direct Paper/universal activation failed, but Velocity build 615 plus TAB universal 6.3.0 and VelocityScoreboardAPI 2.1.0 passed 16/16 two-client tests (header/footer, names, nametags, sidebar and forwarding). Proxy-local placeholders only; published JAR unchanged.
 - **Verified — private test:** Verified archived EssentialsX 2.21.0-dev+121-f7a8f86, Vault and LuckPerms on the private Linux candidate: two non-operator clients, balances 100/25→85/40, overdraft denied, home teleport and private messages, 7/7 warm-restart checks. Historical development build explicitly includes 1.21.1; not current stable support or a downgrade recommendation. Public JAR unchanged.
 - **Verified (source only):** Integrated six pinned Open Bukkit compatibility components into the single JAR. 23/23 Java staging tests; actual isolated Linux boot and warm restart passed, with 12 verified resources staged once and exact files retained. Windows validation pending. Source only; published JAR unchanged. [Source and scope](source/metadata-delivery/).
