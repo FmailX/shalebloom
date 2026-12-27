@@ -1,0 +1,17 @@
+--- preimage/dev/soulshale/launcher/BootstrapDownload.java	2026-12-27 04:05:08.840022029 +0100
++++ postimage/dev/soulshale/launcher/BootstrapDownload.java	2026-12-27 04:09:43.534120652 +0100
+@@ -47,8 +47,13 @@
+     public static void main(String[] args) {
+         try {
+             if (Launcher.serverArguments(args).isEmpty()) {
+-                Platform.current(Contents.read());
++                String platform = Platform.current(Contents.read());
+                 Path dir = Path.of("").toAbsolutePath();
++                try { MetadataAssets767.prepare(dir, platform); }
++                catch (IOException e) {
++                    System.err.println("[Shalebloom jar] Metadata767 assets not staged: " + e.getMessage()
++                            + "; existing files were not overwritten. Native startup will validate the required set.");
++                }
+                 // Always let the existing launcher validate a pre-existing game JAR.
+                 ensureFromMojang(dir, VANILLA, false);
+                 if (Brewing767.cacheMissing(dir) || ItemFallback767.cacheMissing(dir)) {
