@@ -46,4 +46,6 @@ These are documentation-only findings; no new binary or performance claim.
 
 **BungeeCord build 2121:** the exact published 0.2.1-beta JAR accepted the forwarded identity in an isolated setup with IP forwarding, but the client was disconnected when BungeeCord rejected the `minecraft:trigger.objectives` command completion identifier. A fix is being tested; do not treat the released JAR as fully BungeeCord-compatible. Velocity modern forwarding is covered separately above. Never expose an unsigned legacy-forwarding backend directly to the internet; restrict its port to trusted proxy addresses.
 
+**Private Linux candidate:** the [BungeeCord/Velocity source fix](source/bungee-compat/README.md) passed actual protocol 767 join/chunk loading, command completion, switching between two backends and back, exact UUID/IP forwarding, and direct backend login rejection. This is not yet a change to the published JAR or a Windows verification.
+
 [CoreProtect source patch / патч](https://github.com/FmailX/shalebloom/tree/d83d067443ed1e8c53008ba67eb7471167893f00/source/coreprotect-compat)

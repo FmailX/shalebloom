@@ -1,0 +1,34 @@
+--- a/crates/soulshale-command/src/packet.rs
++++ b/crates/soulshale-command/src/packet.rs
+@@ -10,6 +10,16 @@
+ use crate::source::Source;
+ use crate::tree::{Dispatcher, NodeId, NodeKind};
+ 
++/// Keep the pinned vanilla client-side provider identifiers; server-local
++/// completion names must never leak as unrecognized wire resource locations.
++fn wire_provider_767(name: &str) -> &str {
++    match name {
++        "minecraft:ask_server" | "minecraft:all_recipes" | "minecraft:available_sounds"
++        | "minecraft:summonable_entities" | "minecraft:post_effects" => name,
++        _ => "minecraft:ask_server",
++    }
++}
++
+ /// A node of the filtered tree: the original node, its usable children and its redirect.
+ struct Usable {
+     original: NodeId,
+@@ -85,10 +95,11 @@
+                     NodeKind::Argument { name, ty } => WireKind::Argument {
+                         name: name.clone(),
+                         parser: ty.wire(),
+-                        // Providers named `minecraft:…` in `minecraft:command_suggestion_type`
+-                        // run on the client; the others ask the server.
++                        // Keep the internal server provider on the dispatcher node.
++                        // Protocol 767 advertises only recognized vanilla providers;
++                        // arbitrary server-side names must be sent as ask_server.
+                         suggestions: if n.literal_suggestions.is_empty() {
+-                            n.suggests.and_then(|name| Suggestions::named(name).ok())
++                            n.suggests.and_then(|name| Suggestions::named(wire_provider_767(name)).ok())
+                         } else {
+                             Suggestions::named("minecraft:ask_server").ok()
+                         },
