@@ -72,6 +72,18 @@
         "ru": "Исправлены идентификаторы автодополнения протокола 767. Закрытая Linux-сборка прошла проверку входа, переходов между серверами, подсказок, UUID/IP и отказа прямого входа через BungeeCord и Velocity. Релизный JAR не изменён.",
         "uk": "Виправлено ідентифікатори автодоповнення протоколу 767. Закрита Linux-збірка пройшла перевірку входу, переходів між серверами, підказок, UUID/IP і відмови прямого входу через BungeeCord і Velocity. Релізний JAR не змінено."
       }
+    },
+    {
+      "id": "1211-481f0305b4c09188d3cbdc54443b04f23768e53b",
+      "minecraft": "1.21.1",
+      "commit": "481f0305b4c09188d3cbdc54443b04f23768e53b",
+      "published_at": "2026-12-27T01:52:38Z",
+      "source_path": "source/automatic-layer-repair",
+      "summary": {
+        "en": "Added verified persistent Open Bukkit repair asset storage and staged compatibility updates. Private Linux tests passed seven launches, 14 WorldGuard and 10 CoreProtect functional checks, including restart, rollback/restore and no downgrade. The published JAR remains unchanged.",
+        "ru": "Добавлено постоянное хранилище проверенных файлов и поэтапное исправление Open Bukkit. Закрытая Linux-сборка прошла семь запусков, 14 проверок WorldGuard и 10 CoreProtect, включая перезапуск, откат, восстановление и отсутствие понижения версии слоя. Релизный JAR не изменён.",
+        "uk": "Додано постійне сховище перевірених файлів і поетапне виправлення Open Bukkit. Закрита збірка Linux пройшла сім запусків, 14 перевірок WorldGuard та 10 CoreProtect, зокрема перезапуск, відкат, відновлення й відсутність пониження версії шару. Релізний JAR не змінено."
+      }
     }
   ]
 }
