@@ -2,13 +2,13 @@
 
 <p align="center"><a name="shalebloom-banner"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.21.1/banner.uk.svg" width="100%" alt="Shalebloom: серверне ядро на Rust для Java Edition 1.21.1"></a></p>
 
-<p align="center"><strong>Готовність випуску Beta для Linux та Windows</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.21.1/jar-progress.svg?status=published-beta-0.2.2-beta" width="520" alt="Готовність випуску Beta для Linux та Windows"></a></p>
+<p align="center"><strong>Готовність випуску Beta для Linux та Windows</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.21.1/jar-progress.svg?status=published-beta-0.2.3-beta" width="520" alt="Готовність випуску Beta для Linux та Windows"></a></p>
 
-<sub>Shalebloom 0.2.2-beta опубліковано 27 грудня 2026 року для Linux та Windows. 100% означає завершений етап випуску Beta, а не повну сумісність із Vanilla та всіма плагінами.</sub>
+<sub>Shalebloom 0.2.3-beta опубліковано 27 грудня 2026 року для Linux та Windows. 100% означає завершений етап випуску Beta, а не повну сумісність із Vanilla та всіма плагінами.</sub>
 
 > [!WARNING]
-> **WorldGuard 7.0.12 поки небезпечний для захисту регіонів на Shalebloom 0.2.1-beta та на 0.2.2-beta без окремого перевіреного виправлення.** Ізольована перевірка двома клієнтами підтвердила, що деякі заборонені взаємодії з блоками не блокувалися через помилку обробки подій у шарі Open Bukkit. Не покладайтеся на WorldGuard для захисту доступу в цій збірці. Виправлення перевіряється; див. [відомості про сумісність](COMPATIBILITY.md).
-> Експериментальне виправлення вихідного коду пройшло всі сім перевірок регіонів до й після перезапуску на Linux (14/14). Вбудована автоматична доставка виправлення перевіряється для наступної версії; покриття обмежене. [Експериментальний патч вихідного коду](https://github.com/FmailX/shalebloom/tree/9ad612f480bba4b4738676027ee9498d2cf65017/source/worldguard-compat).
+> **Межі безпеки WorldGuard:** 7.0.12 не забезпечував належного захисту регіонів на 0.2.1-beta та невиправленій 0.2.2-beta. У Shalebloom 0.2.3-beta вбудовано точне автоматичне виправлення; Linux пройшов усі сім перевірок до й після перезапуску (14/14), а відомий небезпечний набір без виправлення відхилено до підключення клієнтів. Окремі випробування регіонів на Windows і невідомі конфігурації не перевірені. Не використовуйте експериментальну Beta для захисту робочого доступу. Див. [відомості про сумісність](COMPATIBILITY.md).
+> **Відома ігрова проблема:** пшениця може зникати на зволоженій ріллі; відтворено на 0.2.2-beta та 0.2.3-beta. Виправлення готується окремо.
 
 
 <p align="center"><a name="shalebloom-icon"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.21.1/assets/branding/shalebloom-icon.png" width="104" alt="Іконка Shalebloom"></a></p>
@@ -52,17 +52,17 @@ Shalebloom — самостійний сервер для багатокорис
 | Версія гри | Minecraft: Java Edition **1.21.1** |
 | Ядро | Нативна реалізація на **Rust** |
 | Формат постачання | Єдиний `server.jar` для Linux та Windows |
-| Стан | [Публічна Beta 0.2.2-beta](https://github.com/FmailX/shalebloom/releases/tag/v0.2.2-beta) · Pre-release |
+| Стан | [Публічна Beta 0.2.3-beta](https://github.com/FmailX/shalebloom/releases/tag/v0.2.3-beta) · Pre-release |
 
 ## Завантаження
 
-[Завантажити Beta для Linux та Windows (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.2.2-beta/Shalebloom-0.2.2-beta.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.2.2-beta/SHA256SUMS) · [Опис релізу та встановлення](https://github.com/FmailX/shalebloom/releases/tag/v0.2.2-beta) · [Журнал змін](https://github.com/FmailX/shalebloom/blob/minecraft/1.21.1/CHANGELOG.uk.md)
+[Завантажити Beta для Linux та Windows (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.2.3-beta/Shalebloom-0.2.3-beta.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.2.3-beta/SHA256SUMS) · [Опис релізу та встановлення](https://github.com/FmailX/shalebloom/releases/tag/v0.2.3-beta) · [Журнал змін](https://github.com/FmailX/shalebloom/blob/minecraft/1.21.1/CHANGELOG.uk.md)
 
 [Вихідний код нативного порту (патч)](https://github.com/FmailX/shalebloom/blob/minecraft/1.21.1/source/README.uk.md) · [Умови вихідного коду](https://github.com/FmailX/shalebloom/blob/minecraft/1.21.1/source/SOURCE-TERMS.md)
 
 Патч нативного коду відкритий для вивчення. Не всі окремі вихідні файли Java-завантажувача поки включені; повної відтворюваної збірки JAR не заявляємо.
 
-**0.2.2-beta:** Перевірювана обробка метаданих предметів і компоненти сумісності з точною збіркою QuickShop-Hikari 6.3.0.6, встановлення з журналом та безпечним відновленням. Окремі виправлення WorldGuard/CoreProtect не вбудовані; попередження щодо WorldGuard залишається актуальним для невиправлених конфігурацій. Див. [опис релізу](https://github.com/FmailX/shalebloom/releases/tag/v0.2.2-beta) і [відповідний вихідний код](https://github.com/FmailX/shalebloom/releases/download/v0.2.2-beta/Shalebloom-0.2.2-beta-source.tar.gz). Нових порівняльних вимірювань немає.
+**0.2.3-beta:** Вбудовано точні автоматичні виправлення WorldGuard 7.0.12/CoreProtect CE 23.0 та відмову від запуску відомої небезпечної конфігурації WorldGuard. Linux: захист регіонів 14/14, CoreProtect 10/10, QuickShop 12/12 до й після перезапуску; Windows: запуск QuickShop та мережеві перевірки пройшли. Оптимізовано повторну перевірку кешу метаданих та обробку ознак випадкових тіків; листя, траву й лаву перевірено парно з попередньою версією. Див. [опис релізу](https://github.com/FmailX/shalebloom/releases/tag/v0.2.3-beta) і [відповідний вихідний код](https://github.com/FmailX/shalebloom/releases/download/v0.2.3-beta/Shalebloom-0.2.3-beta-source.tar.gz). Нових порівняльних вимірювань немає.
 
 **0.2.1-beta:** Виправлено сумісність офіційних WorldEdit Bukkit 7.3.8 та 7.3.9 з Open Bukkit Layer 0.1.37. Перевірений окремий адаптер встановлюється автоматично за дозволеного автооновлення та автоінсталяції. Власні адаптери й дані світів зберігаються. Перевірено на Linux та справжній Windows 11.
 
