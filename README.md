@@ -12,7 +12,7 @@
 
 | Версія Minecraft | Статус | Докладніше |
 | :--- | :--- | :--- |
-| **1.21.1** | 🟢 **Публічна Beta** | [Сторінка версії та документація](https://github.com/FmailX/shalebloom/tree/minecraft/1.21.1-uk) · [Beta-реліз](https://github.com/FmailX/shalebloom/releases/tag/v0.2.2-beta) |
+| **1.21.1** | 🟢 **Публічна Beta** | [Сторінка версії та документація](https://github.com/FmailX/shalebloom/tree/minecraft/1.21.1-uk) · [Beta-реліз](https://github.com/FmailX/shalebloom/releases/tag/v0.2.3-beta) |
 | **1.12.2** | 🟡 **У розробці** | [Розробка та готовність](https://github.com/FmailX/shalebloom/tree/minecraft/1.12.2-uk) |
 
 > [!NOTE]
