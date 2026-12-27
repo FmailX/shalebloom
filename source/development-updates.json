@@ -96,6 +96,18 @@
         "ru": "Проверена совместимость нативных метаданных 767 и отображения QuickShop-Hikari 6.3.0.6 в закрытой Linux-сборке. Две покупки и две продажи с перезапусками сохранили товары, инвентарь и баланс; фантомного подбора нет. Только исходники; релизный JAR не изменён.",
         "uk": "Перевірено сумісність нативних метаданих 767 і відображення QuickShop-Hikari 6.3.0.6 у закритій збірці Linux. Дві купівлі та два продажі з перезапусками зберегли товари, інвентар і баланс; фантомного підбирання немає. Лише вихідний код; релізний JAR не змінено."
       }
+    },
+    {
+      "id": "1211-8e5e7ed93376241bedfeb1cbfcceab5d92a3cca6",
+      "minecraft": "1.21.1",
+      "commit": "8e5e7ed93376241bedfeb1cbfcceab5d92a3cca6",
+      "published_at": "2026-12-27T02:59:48Z",
+      "source_path": "source/metadata-transaction",
+      "summary": {
+        "en": "Verified native three-file Open Bukkit metadata installer: 11 Rust tests, real automatic installation, QuickShop purchase persistence, interrupted recovery before JVM, three fail-closed startup refusals and final healthy restart. Source only; published JAR unchanged.",
+        "ru": "Проверен нативный установщик трёх файлов Open Bukkit: 11 тестов Rust, автоматическая установка, сохранение покупок QuickShop, восстановление до запуска JVM, три безопасных отказа запуска и успешный повторный запуск. Только исходники; релизный JAR не изменён.",
+        "uk": "Перевірено нативний установник трьох файлів Open Bukkit: 11 тестів Rust, автоматичне встановлення, збереження купівель QuickShop, відновлення до запуску JVM, три безпечні відмови запуску й успішний повторний запуск. Лише вихідний код; релізний JAR не змінено."
+      }
     }
   ]
 }
