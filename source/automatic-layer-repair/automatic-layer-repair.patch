@@ -1,0 +1,311 @@
+--- a/crates/soulshale-plugin-bridge/src/openbukkit.rs
++++ b/crates/soulshale-plugin-bridge/src/openbukkit.rs
+@@ -343,6 +343,23 @@
+     result
+ }
+ 
++#[path = "openbukkit_layer_repair.rs"]
++mod layer_repair;
++
++fn prepare_layer_repairs(plugins: &Path, rules: &OpenBukkitRules, jars: &[PathBuf]) {
++    if !rules.auto_update { return; }
++    let layer = plugins.join(LAYER_ID);
++    let version = fs::read_to_string(layer.join("plugin.toml")).ok()
++        .and_then(|s| s.parse::<soulshale_config::toml::Table>().ok())
++        .and_then(|t| t.get("version")?.as_str().map(str::to_owned));
++    let Some(version) = version else { return; };
++    match layer_repair::repair(plugins, &version, rules.auto_update, jars) {
++        Ok(Some(fix)) => log::info!("Shalebloom: applied verified Open Bukkit compatibility layer (mask {}).", fix.mask),
++        Ok(None) => {},
++        Err(e) => log::warn!("Shalebloom: Open Bukkit compatibility repair did not complete: {e}"),
++    }
++}
++
+ /// Installs what the Paper and Spigot plugins in `plugins` need, as far as `rules` allow.
+ /// Failures are logged; the server starts anyway (the layer then reports what is missing).
+ ///
+@@ -367,6 +384,7 @@
+     let stale = rules.auto_setup && java && runtime_outdated(&layer, &pinned_java);
+     if installed && java && !stale && outdated.is_none() {
+         prepare_worldedit(plugins, rules, &jars);
++        prepare_layer_repairs(plugins, rules, &jars);
+         return;
+     }
+     let names = jars
+@@ -412,6 +430,7 @@
+         install(plugins, rules, pinned);
+     }
+     prepare_worldedit(plugins, rules, &jars);
++    prepare_layer_repairs(plugins, rules, &jars);
+     if java && !stale {
+         return;
+     }
+--- /dev/null
++++ b/crates/soulshale-plugin-bridge/src/openbukkit_layer_repair.rs
+@@ -0,0 +1,266 @@
++//! Draft narrow Open Bukkit 0.1.37 repair selection, source-only.
++//! Never downgrade or overwrite an unrecognized/custom layer.
++#[derive(Clone,Copy,Debug,Eq,PartialEq)]
++pub struct LayerFix { pub mask:u8, pub bytes:u64, pub sha:&'static str, pub filename:&'static str }
++pub const LAYERS:[LayerFix;4]=[
++ LayerFix{mask:0,bytes:2735525,sha:"f0b77df22a1d7d61fa05a955e5d9312533308ddbb873abb478b1e0576ce7590e",filename:"openbukkit.jar"},
++ LayerFix{mask:1,bytes:2712939,sha:"8fa9bb0ab100e6ae4f51a9bf3a1b8f32be1069bdd15229b761f7e0e7fa117390",filename:"Shalebloom-OpenBukkit-0.1.37-WorldGuard.jar"},
++ LayerFix{mask:2,bytes:2712472,sha:"eaeb026c98c1c9ae2ee2280bca996cb51913d5b96cab3663fa3f91a3951308b1",filename:"Shalebloom-OpenBukkit-0.1.37-CoreProtect.jar"},
++ LayerFix{mask:3,bytes:2713022,sha:"1a98bf5c71800f8a8c040aeee0ac3402e7560537883eb3d169441ed35b33fa88",filename:"Shalebloom-OpenBukkit-0.1.37-WorldGuard-CoreProtect.jar"}];
++pub fn plugin_mask(size:u64,sha:&str)->u8 {
++ match (size,sha) {
++ (1163769,"48b136938b3cd4816a95887847ff28e56a06fb110103344bb574739c35f9e86c")=>1,
++ (1910077,"402075d0eca6c3748d67d5b580bc5faf78b1b5ba91446ac15ccc7c7225457a81")=>2,
++ _=>0,
++ }
++}
++pub fn select(version:&str,auto_update:bool,installed_size:u64,installed_sha:&str,plugins:u8)->Option<LayerFix>{
++ if version!="0.1.37"||!auto_update||plugins>3{return None}
++ let current=LAYERS.iter().find(|f| f.bytes==installed_size&&f.sha==installed_sha)?;
++ let wanted=current.mask|plugins;
++ if wanted==current.mask{None}else{Some(LAYERS[wanted as usize])}
++}
++#[cfg(test)]
++mod tests{
++ use super::*;
++ #[test]fn known_layers_union_preserves_existing(){
++  for l in LAYERS{for p in 0..4{
++   let wanted=l.mask|p;
++   assert_eq!(select("0.1.37",true,l.bytes,l.sha,p),if wanted==l.mask{None}else{Some(LAYERS[wanted as usize])});
++   assert_eq!(select("0.1.37",false,l.bytes,l.sha,p),None);
++   assert_eq!(select("0.1.38",true,l.bytes,l.sha,p),None);
++   assert_eq!(select("0.1.37",true,l.bytes+1,l.sha,p),None);
++   assert_eq!(select("0.1.37",true,l.bytes,"unknown",p),None);
++  }}
++ }
++ #[test]fn exact_plugin_identity(){
++  assert_eq!(plugin_mask(1163769,"48b136938b3cd4816a95887847ff28e56a06fb110103344bb574739c35f9e86c"),1);
++  assert_eq!(plugin_mask(1910077,"402075d0eca6c3748d67d5b580bc5faf78b1b5ba91446ac15ccc7c7225457a81"),2);
++  assert_eq!(plugin_mask(1910078,"402075d0eca6c3748d67d5b580bc5faf78b1b5ba91446ac15ccc7c7225457a81"),0);
++  assert_eq!(plugin_mask(1163769,"unknown"),0);
++ }
++}
++
++use std::{fs,io::{Read,Write},path::{Path,PathBuf}};
++use sha2::{Digest,Sha256};
++
++type RepairResult<T> = Result<T,Box<dyn std::error::Error>>;
++const ASSET_DIR: &str = ".shalebloom-layer-assets";
++const CACHE_FILES: &[&str] = &["jvm-classes.key", "jvm-classes.key.pending",
++    "jvm-classes.jsa", "jvm-classes.classlist", "jvm-classes.failed", "jvm-classes.args"];
++fn regular(path: &Path) -> RepairResult<()> {
++    if !fs::symlink_metadata(path)?.file_type().is_file() { return Err("not a regular file".into()); }
++    Ok(())
++}
++fn directory(path: &Path) -> RepairResult<()> {
++    if !fs::symlink_metadata(path)?.file_type().is_dir() { return Err("not a real directory".into()); }
++    Ok(())
++}
++fn identity(path: &Path) -> RepairResult<(u64,String)> {
++    regular(path)?;
++    let mut f=fs::File::open(path)?;
++    let mut hash=Sha256::new();
++    let mut size=0u64;
++    let mut buf=[0;65536];
++    loop { let n=f.read(&mut buf)?; if n==0 {break} size+=n as u64; hash.update(&buf[..n]); }
++    Ok((size,hash.finalize().iter().map(|b|format!("{b:02x}")).collect()))
++}
++fn matches(path:&Path, fix:LayerFix)->bool {
++    identity(path).is_ok_and(|(len,sha)|len==fix.bytes&&sha==fix.sha)
++}
++fn optional_directory(path:&Path)->RepairResult<bool>{
++    match fs::symlink_metadata(path) {
++        Ok(m) if m.file_type().is_dir()=>Ok(true),
++        Ok(_)=>Err("unexpected cache directory type".into()),
++        Err(e) if e.kind()==std::io::ErrorKind::NotFound=>Ok(false),
++        Err(e)=>Err(e.into()),
++    }
++}
++fn generated_paths(layer:&Path,mask:u8)->RepairResult<Vec<(PathBuf,bool)>> {
++    let cache=layer.join("cache");
++    if !optional_directory(&cache)? {return Ok(vec![])}
++    let mut paths=Vec::new();
++    for name in CACHE_FILES {
++        let p=cache.join(name);
++        match fs::symlink_metadata(&p) {
++            Ok(m) if m.file_type().is_file()=>paths.push((p,false)),
++            Ok(_)=>return Err("unexpected generated cache file type".into()),
++            Err(e) if e.kind()==std::io::ErrorKind::NotFound=>{},
++            Err(e)=>return Err(e.into()),
++        }
++    }
++    let legacy=cache.join("legacy-api");
++    if optional_directory(&legacy)? {
++        for entry in fs::read_dir(legacy)? {
++            let entry=entry?;
++            let name=entry.file_name();
++            let Some(name)=name.to_str() else {continue};
++            let generated=[(1,"WorldGuard-"),(2,"CoreProtect-")].into_iter().any(|(bit,prefix)|
++                mask&bit!=0&&name.strip_prefix(prefix).is_some_and(|s|s.len()==16&&s.bytes().all(|b|b.is_ascii_hexdigit())));
++            if generated {
++                if !entry.file_type()?.is_dir(){return Err("unexpected generated legacy cache type".into())}
++                paths.push((entry.path(),true));
++            }
++        }
++    }
++    Ok(paths)
++}
++struct OwnedFile(PathBuf);
++impl Drop for OwnedFile { fn drop(&mut self){let _=fs::remove_file(&self.0);} }
++fn sync_dir(path:&Path)->RepairResult<()> {
++    #[cfg(unix)] {fs::File::open(path)?.sync_all()?;}
++    #[cfg(not(unix))] {let _=path;}
++    Ok(())
++}
++/// Offline-only: exact artifacts must already be in plugins/.shalebloom-layer-assets. No unpublished URL,
++/// and no implicit download. Must run before layer JVM loads.
++pub fn repair(plugins:&Path,version:&str,auto_update:bool,jars:&[PathBuf])->RepairResult<Option<LayerFix>> {
++    repair_inner(plugins,version,auto_update,jars,||Ok(()))
++}
++fn repair_inner(plugins:&Path,version:&str,auto_update:bool,jars:&[PathBuf],after_stage:impl FnOnce()->RepairResult<()>)->RepairResult<Option<LayerFix>> {
++    if !auto_update||version!="0.1.37" {return Ok(None)}
++    let mut mask=0;
++    for jar in jars {
++        let Ok(m)=fs::symlink_metadata(jar) else{continue};
++        if m.file_type().is_file()&&matches!(m.len(),1163769|1910077) {
++            let (len,sha)=identity(jar)?;
++            mask|=plugin_mask(len,&sha);
++        }
++    }
++    if mask==0 {return Ok(None)}
++    directory(plugins)?;
++    let layer=plugins.join("openbukkit");
++    directory(&layer)?;
++    let live=layer.join("openbukkit.jar");
++    let (len,sha)=identity(&live)?;
++    let Some(current)=LAYERS.iter().copied().find(|f| f.bytes==len&&f.sha==sha) else {return Ok(None)};
++    let Some(fix)=select(version,auto_update,len,&sha,mask) else{return Ok(None)};
++    let cache=plugins.join(ASSET_DIR);
++    directory(&cache)?;
++    let source=cache.join(fix.filename);
++    if !matches(&source,fix){return Err("verified compatibility asset missing or invalid; current layer unchanged".into())}
++    let lock=layer.join(".shalebloom-layer-install.lock");
++    let lock_file=fs::OpenOptions::new().create_new(true).write(true).open(&lock)?;
++    let _lock=OwnedFile(lock);
++    drop(lock_file);
++    let stage=layer.join(format!(".shalebloom-layer-stage-{}.tmp",std::process::id()));
++    let mut out=fs::OpenOptions::new().create_new(true).write(true).open(&stage)?;
++    let _stage=OwnedFile(stage.clone());
++    let mut input=fs::File::open(&source)?;
++    std::io::copy(&mut input,&mut out)?;
++    out.flush()?;out.sync_all()?;drop(out);
++    if !matches(&stage,fix){return Err("staged artifact mismatch".into())}
++    after_stage()?;
++    if !matches(&live,current){return Err("installed layer changed while staging".into())}
++    let paths=generated_paths(&layer,fix.mask)?;
++    for (p,dir) in paths {if dir{fs::remove_dir_all(p)?}else{fs::remove_file(p)?}}
++    if !matches(&live,current){return Err("installed layer changed before swap".into())}
++    fs::rename(&stage,&live)?;
++    sync_dir(&layer)?;
++    if !matches(&live,fix){return Err("post-swap verification failed".into())}
++    Ok(Some(fix))
++}
++
++#[cfg(test)]
++mod actual_artifacts {
++    use super::*;
++    fn fixture(case:&str,installed:u8,need:u8)->(PathBuf,Vec<PathBuf>){
++        let root=PathBuf::from(std::env::var("LAYER_QA_ARTIFACTS").unwrap());
++        let p=std::env::temp_dir().join(format!("layer-qa-{}-{case}",std::process::id()));
++        fs::create_dir_all(p.join("openbukkit/cache/legacy-api")).unwrap();
++        fs::create_dir_all(p.join(ASSET_DIR)).unwrap();
++        let names=["openbukkit-original.jar","openbukkit-patched2.jar","openbukkit-coreprotect-tagonly.jar","openbukkit-patched3.jar"];
++        for i in 1..4 {fs::copy(root.join("wg-fix").join(names[i]),p.join(ASSET_DIR).join(LAYERS[i].filename)).unwrap();}
++        fs::copy(root.join("wg-fix").join(names[installed as usize]),p.join("openbukkit/openbukkit.jar")).unwrap();
++        fs::write(p.join("openbukkit/config.toml"),b"preserve").unwrap();
++        fs::write(p.join("openbukkit/cache/jvm-classes.jsa"),b"generated").unwrap();
++        fs::write(p.join("openbukkit/cache/keep.txt"),b"preserve").unwrap();
++        for name in ["WorldGuard-aabbccddeeff1234","CoreProtect-aabbccddeeff1234","Other-aabbccddeeff1234"] {
++            fs::create_dir(p.join("openbukkit/cache/legacy-api").join(name)).unwrap();
++        }
++        let mut jars=vec![];
++        for (bit,name) in [(1,"worldguard-bukkit-7.0.12-dist.jar"),(2,"CoreProtect-CE-23.0.jar")] {
++            if need&bit!=0 {let dst=p.join(name);fs::copy(root.join("artifacts").join(name),&dst).unwrap();jars.push(dst);}
++        }
++        (p,jars)
++    }
++    #[test] #[ignore = "requires pinned local QA artifacts"] fn persistent_asset_cache_is_separate_from_native_prune() {
++        let (p,jars)=fixture("persistent",0,3);
++        let asset=p.join(ASSET_DIR).join(LAYERS[3].filename);
++        let transient=p.join(".cache");
++        fs::create_dir(&transient).unwrap();
++        let doomed=transient.join(LAYERS[3].filename);
++        fs::copy(&asset,&doomed).unwrap();
++        // plugin-host::loader::prune_cache deletes unrecognized non-hidden regular entries
++        // only in plugins/.cache. Apply that exact condition with no native packages.
++        for entry in fs::read_dir(&transient).unwrap().flatten() {
++            let path=entry.path();
++            let hidden=entry.file_name().to_str().is_none_or(|n|n.starts_with('.'));
++            if !hidden && path.is_file() {fs::remove_file(path).unwrap();}
++        }
++        assert!(!doomed.exists());
++        assert!(matches(&asset,LAYERS[3]));
++        assert_eq!(repair(&p,"0.1.37",true,&jars).unwrap().unwrap().mask,3);
++        assert!(matches(&asset,LAYERS[3]));
++        assert_eq!(repair(&p,"0.1.37",true,&jars).unwrap(),None);
++        fs::remove_dir_all(p).unwrap();
++    }
++    #[cfg(unix)]
++    #[test] #[ignore = "requires pinned local QA artifacts"] fn symlink_asset_directory_rejected() {
++        let (p,jars)=fixture("asset-symlink",0,3);
++        let assets=p.join(ASSET_DIR);
++        let other=p.join("unrelated-assets");
++        fs::rename(&assets,&other).unwrap();
++        std::os::unix::fs::symlink(&other,&assets).unwrap();
++        assert!(repair(&p,"0.1.37",true,&jars).is_err());
++        assert!(matches(&p.join("openbukkit/openbukkit.jar"),LAYERS[0]));
++        assert!(matches(&other.join(LAYERS[3].filename),LAYERS[3]));
++        fs::remove_dir_all(p).unwrap();
++    }
++    #[test] #[ignore = "requires pinned local QA artifacts"] fn real_union_and_noop() {
++        for installed in 0..4 {for need in 0..4 {
++            let (p,jars)=fixture(&format!("union-{installed}-{need}"),installed,need);
++            let want=installed|need;
++            let got=repair(&p,"0.1.37",true,&jars).unwrap();
++            assert_eq!(got.map(|f|f.mask),if want==installed{None}else{Some(want)});
++            assert!(matches(&p.join("openbukkit/openbukkit.jar"),LAYERS[want as usize]));
++            assert_eq!(repair(&p,"0.1.37",true,&jars).unwrap(),None);
++            assert_eq!(fs::read(p.join("openbukkit/config.toml")).unwrap(),b"preserve");
++            assert!(p.join("openbukkit/cache/keep.txt").is_file());
++            assert!(p.join("openbukkit/cache/legacy-api/Other-aabbccddeeff1234").is_dir());
++            assert_eq!(p.join("openbukkit/cache/jvm-classes.jsa").exists(),want==installed);
++            fs::remove_dir_all(p).unwrap();
++        }}
++    }
++    #[test] #[ignore = "requires pinned local QA artifacts"] fn corrupt_disabled_custom_and_failed_stage() {
++        let (p,jars)=fixture("fault",0,3);
++        let live=p.join("openbukkit/openbukkit.jar");
++        let asset=p.join(ASSET_DIR).join(LAYERS[3].filename);
++        assert!(repair(&p,"0.1.37",false,&jars).unwrap().is_none());
++        assert!(repair(&p,"0.1.38",true,&jars).unwrap().is_none());
++        assert!(repair_inner(&p,"0.1.37",true,&jars,||Err("simulated failure".into())).is_err());
++        assert!(matches(&live,LAYERS[0]));
++        assert!(p.join("openbukkit/cache/jvm-classes.jsa").exists());
++        assert!(!p.join("openbukkit/.shalebloom-layer-install.lock").exists());
++        fs::write(&asset,b"bad").unwrap();
++        assert!(repair(&p,"0.1.37",true,&jars).is_err());
++        assert!(matches(&live,LAYERS[0]));
++        fs::write(&live,b"custom").unwrap();
++        assert!(repair(&p,"0.1.37",true,&jars).unwrap().is_none());
++        assert_eq!(fs::read(live).unwrap(),b"custom");
++        fs::remove_dir_all(p).unwrap();
++    }
++    #[cfg(unix)]
++    #[test] #[ignore = "requires pinned local QA artifacts"] fn symlink_cache_rejected_before_swap() {
++        let (p,jars)=fixture("symlink",0,1);
++        let cache=p.join("openbukkit/cache");
++        let outside=p.join("unrelated");
++        fs::write(&outside,b"keep").unwrap();
++        fs::remove_file(cache.join("jvm-classes.jsa")).unwrap();
++        std::os::unix::fs::symlink(&outside,cache.join("jvm-classes.jsa")).unwrap();
++        assert!(repair(&p,"0.1.37",true,&jars).is_err());
++        assert!(matches(&p.join("openbukkit/openbukkit.jar"),LAYERS[0]));
++        assert_eq!(fs::read(outside).unwrap(),b"keep");
++        fs::remove_dir_all(p).unwrap();
++    }
++}
