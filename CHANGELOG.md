@@ -4,6 +4,22 @@
 
 Verified changes by public version. Beta releases are experimental; see the [release notes](https://github.com/FmailX/shalebloom/releases) for limitations and downloads.
 
+## [0.2.2-beta](https://github.com/FmailX/shalebloom/releases/tag/v0.2.2-beta) — 27 December 2026
+
+Experimental update for Minecraft Java 1.21.1 (protocol 767), one JAR for Linux and Windows x64.
+
+**Added / fixed**
+- Checked native 1.21.1 item metadata codec (Items ABI 1.3) and narrow compatibility fix for the exact tested QuickShop-Hikari 6.3.0.6 + ProtocolLib facade.
+- Bundled pinned metadata compatibility components, journaled activation and startup recovery/refusal for known managed states. Unrecognized custom files are preserved.
+- Persistent repair cache for exact WorldGuard 7.0.12 / CoreProtect CE 23.0; standalone repairs require separate pinned files, not automatic downloads.
+- Native protocol advertising and trusted proxy forwarding fixes; direct connections still require 1.21.1.
+
+**Compatibility / limitations:** Java 21+ (Java 25+ for Open Bukkit plugins). Partial Bukkit/Paper/Spigot support; no generic NMS or universal anti-dupe claim. The previous separate WorldEdit adapter remains unchanged. Unsigned native Windows binaries may be blocked by Smart App Control. Back up all data before use. No new performance comparison.
+
+Independent project by FmailX / Noxar, with AI assistance, based on Soulshale by Hannes Thöne and contributors. Open Bukkit Layer retains its GPL-3.0 and applicable Apache-2.0 licenses. Full corresponding source and notices must accompany bundled GPL components. No official endorsement.
+
+**Verified on the final Linux candidate:** QuickShop-Hikari and pinned item codec (6 test vectors, 1 canonicalization, 7 metadata matches, 10 malformed cases rejected); exact 12-file cache restoration and restart. EssentialsX 2.21.2 fallback was active and 17 scoped checks passed, although its unsupported-version warning is valid. Separate pinned Velocity/Via tests verified 340/768 inventory transfer, replay rejection, pickup and restart in a bounded scenario; 47, 766 and 767 login/chunk/position smoke checks passed. Optional stone visuals for explicitly reviewed blocks do not change server-side identity. No universal cross-version or plugin compatibility claim.
+
 ## [0.2.1-beta](https://github.com/FmailX/shalebloom/releases/tag/v0.2.1-beta) — 24 December 2026
 
 - **Fixed:** WorldEdit Bukkit 7.3.8/7.3.9 adapter compatibility with Open Bukkit Layer 0.1.37; stale WorldEdit and JVM class caches are refreshed selectively.
