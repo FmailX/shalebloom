@@ -12,6 +12,7 @@ Verified changes by public version. Beta releases are experimental; see the [rel
 - **Fixed (source only):** Native protocol 767 configuration defaults and safe rejection of unsupported versions; BungeeCord-compatible command suggestion identifiers. Private Linux candidate passed BungeeCord 2121 and Velocity 3.5.1-615 joins, chunks, trigger completion, switching between two backends, UUID/IP forwarding and direct untrusted login rejection.
 - **Fixed (experimental layer sources):** WorldGuard 7.0.12 region checks (14/14) and CoreProtect CE 23.0 logging, rollback and restore (10/10); stock 0.2.1-beta remains unchanged and is not safe to rely on for either protection or rollback. [Compatibility and plugin test details](COMPATIBILITY.md).
 - **Verified (released JAR):** Limited EssentialsX/Vault/LuckPerms, Multiverse-Core and QuickShop-Hikari functionality. QuickShop's virtual item display remains unresolved; tested workaround is `display-items: false`.
+- **Added (verified source only):** Persistent SHA-pinned Open Bukkit repair storage and staged compatibility updates; seven Linux launches and 24/24 scoped WorldGuard/CoreProtect functional checks passed. Published JAR unchanged; assets must be pre-provisioned and Windows is not yet verified.
 
 ## Development update — 26 December 2026 (source only, no binary release)
 
