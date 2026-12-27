@@ -12,7 +12,7 @@
 
 | Minecraft version | Status | Explore |
 | :--- | :--- | :--- |
-| **1.21.1** | 🟢 **Public Beta** | [Version page and documentation](https://github.com/FmailX/shalebloom/tree/minecraft/1.21.1) · [Beta release](https://github.com/FmailX/shalebloom/releases/tag/v0.2.2-beta) |
+| **1.21.1** | 🟢 **Public Beta** | [Version page and documentation](https://github.com/FmailX/shalebloom/tree/minecraft/1.21.1) · [Beta release](https://github.com/FmailX/shalebloom/releases/tag/v0.2.3-beta) |
 | **1.12.2** | 🟡 **In development** | [Development and roadmap](https://github.com/FmailX/shalebloom/tree/minecraft/1.12.2) |
 
 > [!NOTE]
