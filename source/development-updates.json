@@ -60,6 +60,18 @@
         "ru": "CoreProtect 23.0: экспериментальный патч исходников прошёл 10/10 ограниченных проверок журналирования, отката, восстановления и перезапуска Linux. Релизный JAR не изменён. Добавлены результаты EssentialsX/Vault/LuckPerms и Multiverse.",
         "uk": "CoreProtect 23.0: експериментальний патч вихідного коду пройшов 10/10 обмежених перевірок журналювання, відкату, відновлення та перезапуску Linux. Релізний JAR не змінено. Додано результати EssentialsX/Vault/LuckPerms та Multiverse."
       }
+    },
+    {
+      "id": "1211-1e7e10c5b8aafff84dc3b977b1c9433ee0d79642",
+      "minecraft": "1.21.1",
+      "commit": "1e7e10c5b8aafff84dc3b977b1c9433ee0d79642",
+      "published_at": "2026-12-27T00:58:56Z",
+      "source_path": "source/bungee-compat",
+      "summary": {
+        "en": "Fixed protocol 767 command completion identifiers. Private Linux tests passed BungeeCord and Velocity joins, switching, command completion, UUID/IP forwarding and direct backend rejection. Public JAR unchanged.",
+        "ru": "Исправлены идентификаторы автодополнения протокола 767. Закрытая Linux-сборка прошла проверку входа, переходов между серверами, подсказок, UUID/IP и отказа прямого входа через BungeeCord и Velocity. Релизный JAR не изменён.",
+        "uk": "Виправлено ідентифікатори автодоповнення протоколу 767. Закрита Linux-збірка пройшла перевірку входу, переходів між серверами, підказок, UUID/IP і відмови прямого входу через BungeeCord і Velocity. Релізний JAR не змінено."
+      }
     }
   ]
 }
