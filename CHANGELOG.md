@@ -6,6 +6,7 @@ Verified changes by public version. Beta releases are experimental; see the [rel
 
 ## Development update — 27 December 2026 (source only, no binary release)
 
+- **Verified (source only):** Integrated six pinned Open Bukkit compatibility components into the single JAR. 23/23 Java staging tests; actual isolated Linux boot and warm restart passed, with 12 verified resources staged once and exact files retained. Windows validation pending. Source only; published JAR unchanged. [Source and scope](source/metadata-delivery/).
 - **Added:** Expanded optional external stone fallback from three to 28 reviewed full cubes across six version transitions, retaining 132,467 other mapping entries.
 - **Verified:** 33 block states across five real TCP protocol clients; fresh 1.8 and 1.12.2 chunks. Canonical Survival placement, five repeated placement requests, false creative-slot claim, throw and pickup to legacy and native clients; independent saved inventory counts and canonical world blocks after restart.
 - **Limitations:** External proxy experiment, no universal compatibility/anti-duplication claim and no new binary or performance benchmark.

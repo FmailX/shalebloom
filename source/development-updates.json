@@ -108,6 +108,18 @@
         "ru": "Проверен нативный установщик трёх файлов Open Bukkit: 11 тестов Rust, автоматическая установка, сохранение покупок QuickShop, восстановление до запуска JVM, три безопасных отказа запуска и успешный повторный запуск. Только исходники; релизный JAR не изменён.",
         "uk": "Перевірено нативний установник трьох файлів Open Bukkit: 11 тестів Rust, автоматичне встановлення, збереження купівель QuickShop, відновлення до запуску JVM, три безпечні відмови запуску й успішний повторний запуск. Лише вихідний код; релізний JAR не змінено."
       }
+    },
+    {
+      "id": "1211-2c584124143dab986733f6579efa74e8057cd573",
+      "minecraft": "1.21.1",
+      "commit": "2c584124143dab986733f6579efa74e8057cd573",
+      "published_at": "2026-12-27T03:20:35Z",
+      "source_path": "source/metadata-delivery",
+      "summary": {
+        "en": "Integrated six pinned Open Bukkit compatibility components into the single JAR. 23/23 Java staging tests; actual isolated Linux boot and warm restart passed, with 12 verified resources staged once and exact files retained. Windows validation pending. Source only; published JAR unchanged.",
+        "ru": "Шесть закреплённых компонентов совместимости Open Bukkit интегрированы в единый JAR. Пройдено 23/23 проверок Java, реальный изолированный запуск и повторный запуск Linux: 12 проверенных ресурсов извлечены однократно, файлы не изменились. Windows ещё проверяется. Только исходники; релизный JAR не изменён.",
+        "uk": "Шість закріплених компонентів сумісності Open Bukkit інтегровано в єдиний JAR. Пройдено 23/23 перевірок Java, реальний ізольований запуск і повторний запуск Linux: 12 перевірених ресурсів вилучено один раз, файли незмінні. Windows ще перевіряється. Лише вихідний код; релізний JAR не змінено."
+      }
     }
   ]
 }
