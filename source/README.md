@@ -2,6 +2,14 @@
 
 **0.2.3-beta corresponding source:** [Download the verified source archive](https://github.com/FmailX/shalebloom/releases/download/v0.2.3-beta/Shalebloom-0.2.3-beta-source.tar.gz) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.2.3-beta/SHA256SUMS). Includes the exact 520-file native overlay against pinned Soulshale, build controls and target SHA-256 values, corresponding source and deterministic builders for the bundled GPL WorldGuard/CoreProtect repair and metadata components, and verified combined launcher delivery/warm-cache changes. Original notices and third-party rights preserved; historical launcher portions are not all source-byte verified. Official Minecraft assets are obtained locally, not distributed in this source archive.
 
+**0.2.3-beta reconstruction note:** The archive contains all exact overlay files, but nine final changed files are stored in `native/native-overlay/` in addition to the prior `native/overlay/` tree. Before running `native/apply-native-overlay.py`, merge the former onto the latter in your extracted copy. This does not change the original release archive or its checksum. From the extracted source directory, run:
+
+```sh
+python3 -c "import shutil; shutil.copytree('native/native-overlay', 'native/overlay', dirs_exist_ok=True)"
+```
+
+Then use the reconstruction command in the archive README. The ledger verifies each exact postimage SHA-256; only the nine postimages need merging. The archive's target binary and corresponding component source hashes are unchanged.
+
 **0.2.2-beta corresponding source:** [Download the verified source archive](https://github.com/FmailX/shalebloom/releases/download/v0.2.2-beta/Shalebloom-0.2.2-beta-source.tar.gz) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.2.2-beta/SHA256SUMS). Includes the exact 519-file native overlay against the pinned Soulshale source, reproducible overlay reconstruction, build controls, the complete corresponding bundled GPL compatibility source, and verified launcher modifications. Original upstream notices and third-party rights are preserved. Historical unchanged launcher portions are not all source-byte verified; no claim of fully reproducible entire JAR. The official Minecraft files are obtained directly from Mojang rather than included.
 
 **Browsable Rust source (0.2.1-beta):** [28 selected native Rust files and checksum manifest](rust-0.2.1/README.md), reconstructed solely from the public patches and pinned upstream. This does not constitute a complete buildable workspace.
