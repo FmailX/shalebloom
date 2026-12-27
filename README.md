@@ -82,6 +82,8 @@ pause
 
 Linux: `java -jar server.jar nogui`. First launch downloads official Minecraft 1.21.1 files from Mojang and prepares local reports. Accept the EULA only if you agree. Use an unprivileged user. Optional Bukkit plugins require Java 25+ and the separate Open Bukkit Layer.
 
+**Experimental first-start cache preparation (Linux, optional).** On a machine with sufficient free RAM, you can try `java -Dshalebloom.cache.parallel=true -jar server.jar nogui` for the first start. The launcher enables at most two preparation workers only if Java sees at least four processors and 3 GiB of total RAM; this is not a free-memory guarantee. The default is off. Leave the normal command for an already prepared cache or a memory-constrained machine. This option is not a guaranteed speedup, and Windows performance has not been qualified.
+
 ### RAM recommendations (Linux and Windows)
 
 Shalebloom normally adapts its native memory usage automatically. Start with the default command above. If you share a machine with other services, you can set a **native memory budget** in MiB instead of using Paper-style Java heap flags.
