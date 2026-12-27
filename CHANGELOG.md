@@ -50,3 +50,5 @@ Verified changes by public version. Beta releases are experimental; see the [rel
 
 - **Added:** first public Linux beta for Minecraft Java Edition 1.21.1, packaged as a Java JAR launcher for the native Rust engine.
 - **Added:** verified local download/cache preparation, selected gameplay and world-save checks, optional partial Bukkit compatibility.
+
+**Private Linux source experiment (2026-12-27):** [native 767 metadata and QuickShop-Hikari 6.3.0.6](source/metadata-767/README.md) verified virtual displays for two TCP clients, chunk unload/reload/reconnect, no phantom pickups and two purchases/two sales across restarts returning stock, inventory and balances to initial values. 7/7 exact metadata round-trips and 10/10 malformed inputs refused. Source only; only the workaround above is available in the published JAR. Three-artifact installer and Windows validation remain pending.
