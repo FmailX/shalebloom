@@ -35,3 +35,13 @@ These are documentation-only findings; no new binary or performance claim.
 > **WorldGuard 7.0.12 is not safe for production region protection on Shalebloom 0.2.1-beta.** Isolated two-client testing confirmed that some denied block interactions were not enforced when the Open Bukkit compatibility layer raised an event-dispatch error. Do not rely on WorldGuard for access control in this build. A repair is being tested.
 
 > A source-only experimental patch passed all seven region checks before and after restart on Linux (14/14). The public JAR remains unchanged; coverage is limited. [Experimental source patch](https://github.com/FmailX/shalebloom/tree/9ad612f480bba4b4738676027ee9498d2cf65017/source/worldguard-compat).
+
+## Plugin compatibility checks (2026-12-27)
+
+**CoreProtect Community Edition 23.0:** on the published stock 0.2.1-beta, database initialization failed and rollback did not work. The separate experimental source patch passed 10/10 scoped Linux checks, including restart, block logging, rollback and restore; exact SQLite records verified. EntityDamageByBlockEvent is not delivered by the layer. The released JAR remains unchanged; do not rely on stock CoreProtect for history or rollback.
+
+**EssentialsX 2.21.2 + EssentialsChat + EssentialsSpawn + Vault 1.7.3-b131 + LuckPerms 5.5.71:** exploratory tests on the exact released JAR (EssentialsX does not officially list 1.21.1 for this version). Verified balance, payment, overdraft refusal without debit, home and spawn teleport, private and public chat with permission prefix, persistence after restart, and uninterrupted connections. Startup logged an unsupported server warning and failed the PaperMaterialTagProvider initialization; tested fallback functions nevertheless passed. No claim of full compatibility.
+
+**Multiverse-Core 5.9.0:** actual custom flat world creation and teleport worked; plugin reopened the world after restart. Wider permissions and world-management tests remain pending.
+
+[CoreProtect source patch / патч](https://github.com/FmailX/shalebloom/tree/d83d067443ed1e8c53008ba67eb7471167893f00/source/coreprotect-compat)

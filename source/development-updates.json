@@ -48,6 +48,18 @@
         "ru": "Экспериментальное исправление исходников прошло все семь проверок регионов до и после перезапуска на Linux (14/14). Публичный JAR не изменён; покрытие ограничено.",
         "uk": "Експериментальне виправлення вихідного коду пройшло всі сім перевірок регіонів до й після перезапуску на Linux (14/14). Публічний JAR не змінено; покриття обмежене."
       }
+    },
+    {
+      "id": "1211-d83d067443ed1e8c53008ba67eb7471167893f00",
+      "minecraft": "1.21.1",
+      "commit": "d83d067443ed1e8c53008ba67eb7471167893f00",
+      "published_at": "2026-12-27T00:23:22Z",
+      "source_path": "source/coreprotect-compat",
+      "summary": {
+        "en": "CoreProtect 23.0 experimental source-only compatibility patch: 10/10 scoped block logging, rollback, restore and restart checks on Linux. Stock 0.2.1-beta remains unchanged. Exploratory EssentialsX/Vault/LuckPerms and Multiverse checks also recorded.",
+        "ru": "CoreProtect 23.0: экспериментальный патч исходников прошёл 10/10 ограниченных проверок журналирования, отката, восстановления и перезапуска Linux. Релизный JAR не изменён. Добавлены результаты EssentialsX/Vault/LuckPerms и Multiverse.",
+        "uk": "CoreProtect 23.0: експериментальний патч вихідного коду пройшов 10/10 обмежених перевірок журналювання, відкату, відновлення та перезапуску Linux. Релізний JAR не змінено. Додано результати EssentialsX/Vault/LuckPerms та Multiverse."
+      }
     }
   ]
 }
