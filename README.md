@@ -2,13 +2,13 @@
 
 <p align="center"><a name="shalebloom-banner"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.21.1/banner.svg" width="100%" alt="Shalebloom — native Rust server port for Java Edition 1.21.1"></a></p>
 
-<p align="center"><strong>Cross-platform Beta release readiness</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.21.1/jar-progress.svg?status=published-beta-0.2.2-beta" width="520" alt="Cross-platform Beta release readiness"></a></p>
+<p align="center"><strong>Cross-platform Beta release readiness</strong><br><a name="jar-progress"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.21.1/jar-progress.svg?status=published-beta-0.2.3-beta" width="520" alt="Cross-platform Beta release readiness"></a></p>
 
-<sub>Shalebloom 0.2.2-beta released on 27 December 2026 for Linux and Windows. 100% refers to the Beta release milestone, not complete Vanilla parity or universal compatibility.</sub>
+<sub>Shalebloom 0.2.3-beta released on 27 December 2026 for Linux and Windows. 100% refers to the Beta release milestone, not complete Vanilla parity or universal compatibility.</sub>
 
 > [!WARNING]
-> **WorldGuard 7.0.12 is not safe for production region protection on Shalebloom 0.2.1-beta or unpatched 0.2.2-beta.** Isolated two-client testing confirmed that some denied block interactions were not enforced when the Open Bukkit compatibility layer raised an event-dispatch error. Do not rely on WorldGuard for access control in this build. A repair is being tested; see [compatibility notes](COMPATIBILITY.md).
-> A source-only experimental patch passed all seven region checks before and after restart on Linux (14/14). Bundled automatic delivery of the repair is undergoing qualification for the next release; coverage is limited. [Experimental source patch](https://github.com/FmailX/shalebloom/tree/9ad612f480bba4b4738676027ee9498d2cf65017/source/worldguard-compat).
+> **WorldGuard safety scope:** 7.0.12 failed region access checks on 0.2.1-beta and unpatched 0.2.2-beta. Shalebloom 0.2.3-beta includes the exact automatic repair; Linux passed all seven region checks before and after restart (14/14), and refused known unsafe stock with the repair unavailable before listening. Windows-specific region tests and unknown/custom configurations remain unverified. Do not rely on this experimental Beta for production access control. See [compatibility notes](COMPATIBILITY.md).
+> **Known gameplay issue:** wheat may disappear on hydrated farmland; reproduced on 0.2.2-beta and 0.2.3-beta. A separate fix is being developed.
 
 
 <p align="center"><a name="shalebloom-icon"><img src="https://github.com/FmailX/shalebloom/raw/refs/heads/minecraft/1.21.1/assets/branding/shalebloom-icon.png" width="104" alt="Shalebloom icon"></a></p>
@@ -52,17 +52,17 @@ The **server engine** accepts connections, runs the world one tick at a time, ge
 | Game version | Minecraft: Java Edition **1.21.1** |
 | Engine | Native **Rust** |
 | Distribution | Single `server.jar` launcher for Linux / Windows |
-| Release status | [Public Beta 0.2.2-beta](https://github.com/FmailX/shalebloom/releases/tag/v0.2.2-beta) · Pre-release |
+| Release status | [Public Beta 0.2.3-beta](https://github.com/FmailX/shalebloom/releases/tag/v0.2.3-beta) · Pre-release |
 
 ## Downloads
 
-[Download Linux / Windows Beta (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.2.2-beta/Shalebloom-0.2.2-beta.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.2.2-beta/SHA256SUMS) · [Release notes and installation](https://github.com/FmailX/shalebloom/releases/tag/v0.2.2-beta) · [Changelog](https://github.com/FmailX/shalebloom/blob/minecraft/1.21.1/CHANGELOG.md)
+[Download Linux / Windows Beta (JAR)](https://github.com/FmailX/shalebloom/releases/download/v0.2.3-beta/Shalebloom-0.2.3-beta.jar) · [SHA256SUMS](https://github.com/FmailX/shalebloom/releases/download/v0.2.3-beta/SHA256SUMS) · [Release notes and installation](https://github.com/FmailX/shalebloom/releases/tag/v0.2.3-beta) · [Changelog](https://github.com/FmailX/shalebloom/blob/minecraft/1.21.1/CHANGELOG.md)
 
 [Native port source (review patch)](https://github.com/FmailX/shalebloom/tree/main/source) · [Source terms](https://github.com/FmailX/shalebloom/blob/minecraft/1.21.1/source/SOURCE-TERMS.md)
 
 The native source patch is available for inspection. It does not yet include every separate Java bootstrap source file; a full reproducible JAR source distribution is not claimed.
 
-**0.2.2-beta:** Adds checked native item metadata handling and the pinned QuickShop-Hikari 6.3.0.6 compatibility components with journaled activation and safe recovery. Standalone WorldGuard/CoreProtect repair files are not included; the existing WorldGuard warning remains relevant to unpatched configurations. See the [release notes](https://github.com/FmailX/shalebloom/releases/tag/v0.2.2-beta) and [corresponding source](https://github.com/FmailX/shalebloom/releases/download/v0.2.2-beta/Shalebloom-0.2.2-beta-source.tar.gz). No new performance comparison.
+**0.2.3-beta:** Bundles pinned automatic WorldGuard 7.0.12/CoreProtect CE 23.0 repair resources, with fail-closed startup for known unsafe WorldGuard configurations. Linux checks passed 14/14 region protection, 10/10 CoreProtect, and 12/12 QuickShop purchase/display over first and warm starts; Windows QuickShop startup and wire checks passed. Repeat metadata cache verification and native random-tick eligibility optimized; paired leaf/grass/lava mechanics matched the previous release. See [release notes](https://github.com/FmailX/shalebloom/releases/tag/v0.2.3-beta) and [corresponding source](https://github.com/FmailX/shalebloom/releases/download/v0.2.3-beta/Shalebloom-0.2.3-beta-source.tar.gz). No new performance comparison.
 
 **0.2.1-beta:** Fixes official WorldEdit Bukkit 7.3.8 and 7.3.9 with Open Bukkit Layer 0.1.37. The verified separate adapter is installed automatically when auto-setup/auto-update permit it; custom adapters and world data are preserved. Tested on Linux and native Windows 11.
 
