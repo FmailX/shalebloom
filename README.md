@@ -59,6 +59,8 @@ A completed stage means its stated baseline passed; broader coverage is tracked 
 
 **27 December 2026 — verified private milestone:** two protocol-340 clients completed a limited survival flow: stone placement, server-authoritative digging, item spawn/movement, restart and exactly-once pickup. 234 independent chunk-root comparisons across controlled tests, including interrupted mining and pickup, passed. This is a private localhost test mode, not full survival inventory, combat, production authentication or a downloadable Beta. Readiness remains **33% (4/12)** until the next complete roadmap milestone passes.
 
+**Follow-up verification:** the limited whole-stack ejection and recovery tests passed 624 independent chunk-root checks. A false heartbeat timeout during durable world processing was corrected without extending absolute deadlines; both previously failing contact/rejoin scenarios passed, with 312 further independent root checks. These are narrow private tests, not a new complete roadmap milestone.
+
 ## Still to verify
 
 Full gameplay, remaining structures and dimensions, production authentication, mature plugin support and cross-platform packages. No performance comparisons will be published until a suitable 1.12.2 build has been tested.
