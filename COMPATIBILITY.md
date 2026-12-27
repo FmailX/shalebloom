@@ -65,3 +65,5 @@ Tested Minecraft 1.21.1 (protocol 767), private combined candidate SHA-256 `c310
 - Protocols 47 (1.8), 766 (1.20.5–1.20.6) and 767 (1.21–1.21.1) also passed login/initial chunks/position smoke checks only.
 
 Not a general anti-duplication, arbitrary-version, security or Windows compatibility guarantee. A separate compatible proxy is required; direct Bukkit Via remains unsupported. Old clients retain rendering and feature limitations. Source and test documentation only; no new downloadable binary.
+
+**PlaceholderAPI 2.12.3 + LuckPerms 5.5.71:** private combined Linux 1.21.1 candidate only (published JAR unchanged). 11/11 scoped assertions passed with two real protocol-767 TCP clients and three clean starts: contextual player/world/online/permission placeholders through an isolated QA expansion, unknown placeholder passthrough, allowed /papi parse, denied guest red permission message, plugin reload and full restart preserving permission results without reassigning them. Network-dependent eCloud/update/security-check features were not verified (outbound intentionally blocked; no safety flags changed). Third-party expansions, TAB and Windows are unverified.
