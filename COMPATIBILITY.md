@@ -1,5 +1,11 @@
 # Cross-version client compatibility — verified 2026-12-26
 
+## Current 0.2.3-beta — 27 December 2026
+
+[Release and exact corresponding source](https://github.com/FmailX/shalebloom/releases/tag/v0.2.3-beta). The automatic pinned WorldGuard 7.0.12/CoreProtect CE 23.0 repair is now bundled. Exact Linux stock with updates disabled refused before listening; repaired WorldGuard passed 7/7 region checks on first boot and restart (14/14). Controlled fresh SQLite CoreProtect passed 5/5 + 5/5; QuickShop coinstallation under verified union passed 6/6 + 6/6 and all exact cache files remained unchanged on restart. Actual Windows QuickShop startup and 23 wire checks passed, but separate WorldGuard/CoreProtect live Windows scenarios remain unverified. Unknown/custom configurations are not certified safe. The old warning below concerns 0.2.1-beta and unpatched 0.2.2-beta, not an assurance of production safety for the current experimental Beta. Paired no-plugin leaf/grass/lava mechanics matched previous release. Wheat on hydrated farmland disappeared on both tested releases; targeted fix pending. No new comparative benchmark or cross-version parity claim.
+
+---
+
 The published **0.2.1-beta** JAR was tested on Linux with Java 21, real TCP protocol clients, a loopback-only backend, a separate Velocity proxy with modern forwarding, and pinned Via plugins. Offline-mode identities were used only in an isolated test; this is not a production security configuration. The backend remained Minecraft 1.21.1 (protocol 767). PASS means login, Join Game, acknowledged position and initial chunk receipt, **not all gameplay mechanics**.
 
 | Client | Protocol | Velocity + Via | Direct Bukkit Via |
