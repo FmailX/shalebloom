@@ -1,0 +1,49 @@
+--- a/bukkit/src/org/openbukkit/VItemMeta.java
++++ b/bukkit/src/org/openbukkit/VItemMeta.java
+@@ -146,7 +146,9 @@
+                     }
+                 }
+                 case MODEL_DATA -> {
+-                    if (v instanceof Map<?, ?> map
++                    if ("1.21.1".equals(VServer.MINECRAFT) && v instanceof Integer n) {
++                        m.modelData = n;
++                    } else if (!"1.21.1".equals(VServer.MINECRAFT) && v instanceof Map<?, ?> map
+                             && map.get("floats") instanceof List<?> f
+                             && !f.isEmpty()
+                             && f.getFirst() instanceof Number n) {
+@@ -227,7 +229,11 @@
+             out.put(UNBREAKABLE, unbreakable767 == null ? new LinkedHashMap<>() : new LinkedHashMap<>(unbreakable767));
+         }
+         if (modelData != null) {
+-            out.put(MODEL_DATA, new LinkedHashMap<>(Map.of("floats", List.of((float) (int) modelData))));
++            if ("1.21.1".equals(VServer.MINECRAFT)) {
++                out.put(MODEL_DATA, modelData);
++            } else {
++                out.put(MODEL_DATA, new LinkedHashMap<>(Map.of("floats", List.of((float) (int) modelData))));
++            }
+         }
+         if (!data.isEmpty() || !customData.isEmpty()) {
+             Map<String, Object> cd = new LinkedHashMap<>(customData);
+@@ -501,6 +507,13 @@
+     @Override
+     public void setCustomModelData(Integer data) {
+         modelData = data;
++        if ("1.21.1".equals(VServer.MINECRAFT)) {
++            // Explicit legacy Bukkit edits replace this component, but retain unrelated tags.
++            unhandledTags.remove(MODEL_DATA);
++            if (data != null) {
++                unhandledTags.remove("!" + MODEL_DATA);
++            }
++        }
+     }
+ 
+     @Override
+@@ -1183,7 +1196,7 @@
+             m.repairCost = n.intValue();
+         }
+         if (map.get("custom-model-data") instanceof Number n) {
+-            m.modelData = n.intValue();
++            m.setCustomModelData(n.intValue());
+         }
+         if (map.get("max-stack-size") instanceof Number n) {
+             m.maxStack = n.intValue();
