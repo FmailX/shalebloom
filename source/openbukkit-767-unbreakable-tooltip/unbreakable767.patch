@@ -1,0 +1,72 @@
+--- a/bukkit/src/org/openbukkit/VItemMeta.java
++++ b/bukkit/src/org/openbukkit/VItemMeta.java
+@@ -50,6 +50,8 @@
+     final Map<Enchantment, Integer> enchants = new LinkedHashMap<>();
+     final Set<ItemFlag> flags = EnumSet.noneOf(ItemFlag.class);
+     boolean unbreakable;
++    /** Protocol 767 unbreakable is a record, not the newer unit. Retain its exact fields. */
++    private Map<String, Object> unbreakable767;
+     Integer modelData;
+     Integer damage;
+     Integer maxDamage;
+@@ -137,7 +139,12 @@
+                         });
+                     }
+                 }
+-                case UNBREAKABLE -> m.unbreakable = true;
++                case UNBREAKABLE -> {
++                    m.unbreakable = true;
++                    if ("1.21.1".equals(VServer.MINECRAFT) && v instanceof Map<?, ?> record) {
++                        m.unbreakable767 = new LinkedHashMap<>((Map<String, Object>) record);
++                    }
++                }
+                 case MODEL_DATA -> {
+                     if (v instanceof Map<?, ?> map
+                             && map.get("floats") instanceof List<?> f
+@@ -217,7 +224,7 @@
+             out.put(ENCHANTMENTS, e);
+         }
+         if (unbreakable) {
+-            out.put(UNBREAKABLE, new LinkedHashMap<>());
++            out.put(UNBREAKABLE, unbreakable767 == null ? new LinkedHashMap<>() : new LinkedHashMap<>(unbreakable767));
+         }
+         if (modelData != null) {
+             out.put(MODEL_DATA, new LinkedHashMap<>(Map.of("floats", List.of((float) (int) modelData))));
+@@ -473,6 +480,9 @@
+     @Override
+     public void setUnbreakable(boolean unbreakable) {
+         this.unbreakable = unbreakable;
++        if (!unbreakable) {
++            unbreakable767 = null;
++        }
+     }
+ 
+     @Override
+@@ -1105,7 +1115,9 @@
+         }
+         if (unbreakable) {
+             out.put("Unbreakable", true);
+-            rest.remove(UNBREAKABLE);
++            if (unbreakable767 == null || unbreakable767.isEmpty()) {
++                rest.remove(UNBREAKABLE);
++            }
+         }
+         if (damage != null && damage > 0) {
+             out.put("Damage", damage);
+@@ -1162,7 +1174,7 @@
+             }
+         }
+         if (map.get("Unbreakable") instanceof Boolean b) {
+-            m.unbreakable = b;
++            m.setUnbreakable(b);
+         }
+         if (map.get("Damage") instanceof Number n) {
+             m.damage = n.intValue();
+@@ -1369,6 +1381,7 @@
+         flags.clear();
+         flags.addAll(o.flags);
+         unbreakable = o.unbreakable;
++        unbreakable767 = o.unbreakable767 == null ? null : new LinkedHashMap<>(o.unbreakable767);
+         modelData = o.modelData;
+         damage = o.damage;
+         maxDamage = o.maxDamage;
