@@ -63,6 +63,8 @@ A completed stage means its stated baseline passed; broader coverage is tracked 
 
 **Further private verification:** an explicit test mode now supports ordinary main/hotbar clicks, limited 2×2 crafting, durable cursor/grid state across signed chunk movement and interrupted saves, and bounded item actor interaction. 65 successful TCP joins, 31 starts, six forced stops and 702 independently checked chunk roots passed the scoped test set. Containers and full survival integration remain unfinished; readiness is unchanged.
 
+**28 December 2026 — container groundwork:** controlled private tests verified ordinary chest and furnace contents, item movement, merging, pickup, expiry and recovery after interrupted writes. A new shared offline workflow links container destruction, durable movement and pickup under a single world lease. Three distinct test worlds completed 122 command invocations, 288 movement ticks and collection of exactly 150 item units, with 81 independent chunk-root comparisons. Separate pickup and expiry comparisons against original Minecraft 1.12.2 passed. The shared workflow is not yet a full network survival mode; live two-client integration is the next stage. No public 1.12.2 JAR or new completed roadmap criterion; readiness remains **33% (4/12)**.
+
 ## Still to verify
 
 Full gameplay, remaining structures and dimensions, production authentication, mature plugin support and cross-platform packages. No performance comparisons will be published until a suitable 1.12.2 build has been tested.
