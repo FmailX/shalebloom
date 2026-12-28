@@ -139,3 +139,14 @@ This confirms the tested economy and permission service calls and Chat provider 
 [Multiverse-Core 4.3.14](https://modrinth.com/plugin/multiverse-core/version/4.3.14) (SHA-256 `27630e97c68612f2ccd1af729055528e22887923cce6f6cecc34e45583e5ae11`) created the world and teleported correctly initially on both Shalebloom builds, but listed it as unloaded after restart and could not teleport there. The older plugin checks for a standalone world folder, while the actual saved world was inside `world/dimensions/minecraft/qa_extra`; it was not deleted. Paper 1.21.1 build 133 passed the same creation, teleport and restart tests with both plugin versions.
 
 In two additional isolated migration tests, replacing 4.3.14 with 5.8.2 reloaded the already saved world in place, restored teleporting and preserved its original seed and exact world-generation settings file. All ten pre-existing region files across the two worlds remained present (six byte-identical; four changed during gameplay/save). Back up your world and plugin settings before upgrading; do not delete or manually move a world just because version 4.3.14 calls it unloaded. All 14 test processes stopped cleanly. These narrow Linux tests do not establish compatibility of all Multiverse features, addons, world contents or Windows. No new JAR published.
+
+## Plugin version commands — profile configuration (2026-12-28)
+
+If `/version Multiverse-Core` reports an incorrect argument while `/plugins` lists the plugin, check `soulshale.toml`. The `vanilla` profile disables Bukkit's version commands by default; the `balanced` profile enables them. To retain your existing gameplay profile, set this in the existing `[commands]` section (create it if absent) and restart:
+
+```toml
+[commands]
+bukkit-commands = true
+```
+
+Use unquoted plugin names, for example `/version Multiverse-Core`, `/ver Multiverse-Core`, or `/version Open Bukkit Layer`. Use a permission plugin to manage `bukkit.command.version` if needed. The quoted name returned the same no-match result on Paper. Five actual isolated Linux runs on released 0.2.3-beta, private 0.2.4-beta and Paper 1.21.1 build 133 confirmed the scoped console and two-client behaviour with Multiverse-Core 5.8.2, including the negative vanilla-profile control and explicit setting on 0.2.3-beta. No plugin parser or binary change was required, and no new JAR was published.
