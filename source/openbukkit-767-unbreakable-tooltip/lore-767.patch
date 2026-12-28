@@ -1,0 +1,166 @@
+--- a/bukkit/src/org/openbukkit/VItemMeta.java
++++ b/bukkit/src/org/openbukkit/VItemMeta.java
+@@ -57,6 +57,9 @@
+     // 1.21.1 stores text as a JSON string; retain untouched source even if the API projects it.
+     private String customNameRaw767;
+     private Component customNameProjection767;
++    // 767 lore is an ordered list of JSON strings. Retain the exact source on no-op.
++    private List<String> loreRaw767;
++    private List<Component> loreProjection767;
+     final Map<Enchantment, Integer> enchants = new LinkedHashMap<>();
+     final Set<ItemFlag> flags = EnumSet.noneOf(ItemFlag.class);
+     boolean unbreakable;
+@@ -131,12 +134,7 @@
+             switch (k) {
+                 case CUSTOM_NAME -> m.readCustomName(v);
+                 case ITEM_NAME -> m.itemName = text(v);
+-                case LORE -> {
+-                    m.lore = new ArrayList<>();
+-                    if (v instanceof List<?> l) {
+-                        l.forEach(x -> m.lore.add(text(x)));
+-                    }
+-                }
++                case LORE -> m.readLore(v);
+                 case ENCHANTMENTS -> {
+                     Object levels = v instanceof Map<?, ?> map && map.get("levels") instanceof Map<?, ?> l ? l : v;
+                     if (levels instanceof Map<?, ?> map) {
+@@ -275,6 +273,69 @@
+                 text.equals(GsonComponentSerializer.gson().serialize(displayName));
+     }
+ 
++    private void readLore(Object value) {
++        loreRaw767 = null;
++        loreProjection767 = null;
++        lore = new ArrayList<>();
++        if (value instanceof List<?> lines) {
++            if (nameFormat767() && lines.stream().allMatch(String.class::isInstance)) {
++                loreRaw767 = new ArrayList<>();
++                loreProjection767 = new ArrayList<>();
++                for (Object line : lines) {
++                    String raw = (String) line;
++                    loreRaw767.add(raw);
++                    loreProjection767.add(projectName767(raw));
++                }
++                lore.addAll(loreProjection767);
++            } else {
++                lines.forEach(x -> lore.add(text(x)));
++            }
++        }
++    }
++
++    private boolean unchangedLore767() {
++        return nameFormat767() && loreRaw767 != null && lore != null &&
++                lore.equals(loreProjection767);
++    }
++
++    private List<Object> writeLore() {
++        if (unchangedLore767()) {
++            return new ArrayList<>(loreRaw767);
++        }
++        List<Object> out = new ArrayList<>();
++        if (nameFormat767()) {
++            lore.forEach(c -> out.add(GsonComponentSerializer.gson().serialize(c)));
++        } else {
++            lore.forEach(c -> out.add(snbtText(c)));
++        }
++        return out;
++    }
++
++    private void editLore(List<? extends Component> lines) {
++        if (nameFormat767()) {
++            loreRaw767 = null;
++            loreProjection767 = null;
++            unhandledTags.remove(LORE);
++            if (lines != null && !lines.isEmpty()) {
++                unhandledTags.remove("!" + LORE);
++            }
++        }
++        lore = lines == null ? null : new ArrayList<>(lines);
++    }
++
++    private boolean matchesSerializedLore767(List<?> lines) {
++        if (!unchangedLore767() || lines.size() != lore.size()) {
++            return false;
++        }
++        for (int i = 0; i < lines.size(); i++) {
++            if (!(lines.get(i) instanceof String raw) ||
++                    !raw.equals(GsonComponentSerializer.gson().serialize(lore.get(i)))) {
++                return false;
++            }
++        }
++        return true;
++    }
++
+     static Object snbtText(Component c) {
+         return Snbt.parse(GsonComponentSerializer.gson().serialize(c));
+     }
+@@ -289,9 +350,7 @@
+             out.put(ITEM_NAME, snbtText(itemName));
+         }
+         if (lore != null && !lore.isEmpty()) {
+-            List<Object> l = new ArrayList<>();
+-            lore.forEach(c -> l.add(snbtText(c)));
+-            out.put(LORE, l);
++            out.put(LORE, writeLore());
+         }
+         if (!enchants.isEmpty()) {
+             Map<String, Object> e = new LinkedHashMap<>();
+@@ -426,7 +485,7 @@
+ 
+     @Override
+     public void lore(List<? extends Component> lines) {
+-        lore = lines == null ? null : new ArrayList<>(lines);
++        editLore(lines);
+     }
+ 
+     @Override
+@@ -443,11 +502,12 @@
+     public void setLore(List<String> lines) {
+         if (lines == null || lines.isEmpty()) {
+             // as Paper: no lines, no lore
+-            lore = null;
++            editLore(null);
+             return;
+         }
+-        lore = new ArrayList<>();
+-        lines.forEach(l -> lore.add(LEGACY.deserialize(l)));
++        List<Component> parsed = new ArrayList<>();
++        lines.forEach(l -> parsed.add(LEGACY.deserialize(l)));
++        editLore(parsed);
+     }
+ 
+     // ----- Enchantments and flags
+@@ -1191,7 +1251,9 @@
+             List<String> l = new ArrayList<>();
+             lore.forEach(c -> l.add(GsonComponentSerializer.gson().serialize(c)));
+             out.put("lore", l);
+-            rest.remove(LORE);
++            if (!unchangedLore767()) {
++                rest.remove(LORE);
++            }
+         }
+         if (!enchants.isEmpty()) {
+             Map<String, Object> e = new LinkedHashMap<>();
+@@ -1245,9 +1307,10 @@
+         if (map.containsKey("item-name")) {
+             m.itemName = VItemMetaReading.configText(map.get("item-name"));
+         }
+-        if (map.get("lore") instanceof List<?> l) {
+-            m.lore = new ArrayList<>();
+-            l.forEach(x -> m.lore.add(VItemMetaReading.configText(x)));
++        if (map.get("lore") instanceof List<?> l && !m.matchesSerializedLore767(l)) {
++            List<Component> parsed = new ArrayList<>();
++            l.forEach(x -> parsed.add(VItemMetaReading.configText(x)));
++            m.editLore(parsed);
+         }
+         if (map.get("enchants") instanceof Map<?, ?> e) {
+             e.forEach((k, v) -> {
+@@ -1471,6 +1534,8 @@
+         customNameProjection767 = o.customNameProjection767;
+         itemName = o.itemName;
+         lore = o.lore == null ? null : new ArrayList<>(o.lore);
++        loreRaw767 = o.loreRaw767 == null ? null : new ArrayList<>(o.loreRaw767);
++        loreProjection767 = o.loreProjection767 == null ? null : new ArrayList<>(o.loreProjection767);
+         enchants.clear();
+         enchants.putAll(o.enchants);
+         flags.clear();
