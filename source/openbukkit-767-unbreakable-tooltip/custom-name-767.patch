@@ -1,0 +1,175 @@
+--- a/VItemMeta.java
++++ b/VItemMeta.java
+@@ -1,6 +1,13 @@
+ // SPDX-License-Identifier: GPL-3.0-only
+ package org.openbukkit;
+ 
++import com.google.gson.JsonElement;
++import com.google.gson.JsonParser;
++import com.google.gson.Strictness;
++import com.google.gson.stream.JsonReader;
++import com.google.gson.stream.JsonToken;
++import java.io.IOException;
++import java.io.StringReader;
+ import java.util.ArrayList;
+ import java.util.Collections;
+ import java.util.EnumSet;
+@@ -47,6 +54,9 @@
+ 
+     Material type = Material.STONE;
+     Component itemName;
++    // 1.21.1 stores text as a JSON string; retain untouched source even if the API projects it.
++    private String customNameRaw767;
++    private Component customNameProjection767;
+     final Map<Enchantment, Integer> enchants = new LinkedHashMap<>();
+     final Set<ItemFlag> flags = EnumSet.noneOf(ItemFlag.class);
+     boolean unbreakable;
+@@ -119,7 +129,7 @@
+                     : "minecraft:" + e.getKey();
+             Object v = e.getValue();
+             switch (k) {
+-                case CUSTOM_NAME -> m.displayName = text(v);
++                case CUSTOM_NAME -> m.readCustomName(v);
+                 case ITEM_NAME -> m.itemName = text(v);
+                 case LORE -> {
+                     m.lore = new ArrayList<>();
+@@ -202,6 +212,69 @@
+         }
+     }
+ 
++    private static boolean nameFormat767() {
++        return "1.21.1".equals(VServer.MINECRAFT);
++    }
++
++    private static Component projectName767(String raw) {
++        try (JsonReader reader = new JsonReader(new StringReader(raw))) {
++            reader.setStrictness(Strictness.STRICT);
++            JsonElement value = JsonParser.parseReader(reader);
++            if (reader.peek() == JsonToken.END_DOCUMENT &&
++                    (value.isJsonObject() || value.isJsonArray() ||
++                     (value.isJsonPrimitive() && value.getAsJsonPrimitive().isString()))) {
++                return GsonComponentSerializer.gson().deserializeFromTree(value);
++            }
++        } catch (IOException | RuntimeException ignored) {
++            // Previous plain names and unsupported text remain literal; never strip formatting.
++        }
++        return Component.text(raw);
++    }
++
++    private void readCustomName(Object value) {
++        customNameRaw767 = null;
++        customNameProjection767 = null;
++        if (nameFormat767() && value instanceof String raw) {
++            customNameRaw767 = raw;
++            customNameProjection767 = projectName767(raw);
++            displayName = customNameProjection767;
++        } else {
++            displayName = text(value);
++        }
++    }
++
++    private boolean unchangedCustomName767() {
++        return nameFormat767() && customNameRaw767 != null &&
++                displayName != null && displayName.equals(customNameProjection767);
++    }
++
++    private Object writeCustomName() {
++        if (unchangedCustomName767()) {
++            return customNameRaw767;
++        }
++        if (nameFormat767()) {
++            return GsonComponentSerializer.gson().serialize(displayName);
++        }
++        return snbtText(displayName);
++    }
++
++    private void editCustomName(Component name) {
++        if (nameFormat767()) {
++            customNameRaw767 = null;
++            customNameProjection767 = null;
++            unhandledTags.remove(CUSTOM_NAME);
++            if (name != null) {
++                unhandledTags.remove("!" + CUSTOM_NAME);
++            }
++        }
++        displayName = name;
++    }
++
++    private boolean matchesSerializedName767(Object value) {
++        return unchangedCustomName767() && value instanceof String text &&
++                text.equals(GsonComponentSerializer.gson().serialize(displayName));
++    }
++
+     static Object snbtText(Component c) {
+         return Snbt.parse(GsonComponentSerializer.gson().serialize(c));
+     }
+@@ -210,7 +283,7 @@
+     Map<String, Object> toComponents() {
+         Map<String, Object> out = new LinkedHashMap<>(unhandledTags);
+         if (displayName != null) {
+-            out.put(CUSTOM_NAME, snbtText(displayName));
++            out.put(CUSTOM_NAME, writeCustomName());
+         }
+         if (itemName != null) {
+             out.put(ITEM_NAME, snbtText(itemName));
+@@ -288,7 +361,7 @@
+ 
+     @Override
+     public void displayName(Component name) {
+-        displayName = name;
++        editCustomName(name);
+     }
+ 
+     @Override
+@@ -303,7 +376,7 @@
+ 
+     @Override
+     public void customName(Component name) {
+-        displayName = name;
++        editCustomName(name);
+     }
+ 
+     @Override
+@@ -313,7 +386,7 @@
+ 
+     @Override
+     public void setDisplayName(String name) {
+-        displayName = name == null ? null : LEGACY.deserialize(name);
++        editCustomName(name == null ? null : LEGACY.deserialize(name));
+     }
+ 
+     @Override
+@@ -1104,7 +1177,11 @@
+         Map<String, Object> rest = toComponents();
+         if (displayName != null) {
+             out.put("display-name", GsonComponentSerializer.gson().serialize(displayName));
+-            rest.remove(CUSTOM_NAME);
++            // Keep the raw 767 value alongside the conventional config key on no-op.
++            // A changed config display-name still overrides it during deserialize().
++            if (!unchangedCustomName767()) {
++                rest.remove(CUSTOM_NAME);
++            }
+         }
+         if (itemName != null) {
+             out.put("item-name", GsonComponentSerializer.gson().serialize(itemName));
+@@ -1160,7 +1237,10 @@
+                 ? fromComponents(type, (Map<String, Object>) components)
+                 : create(type);
+         if (map.containsKey("display-name")) {
+-            m.displayName = VItemMetaReading.configText(map.get("display-name"));
++            Object value = map.get("display-name");
++            if (!m.matchesSerializedName767(value)) {
++                m.editCustomName(VItemMetaReading.configText(value));
++            }
+         }
+         if (map.containsKey("item-name")) {
+             m.itemName = VItemMetaReading.configText(map.get("item-name"));
+@@ -1387,6 +1467,8 @@
+ 
+     void copyFrom(VItemMeta o) {
+         displayName = o.displayName;
++        customNameRaw767 = o.customNameRaw767;
++        customNameProjection767 = o.customNameProjection767;
+         itemName = o.itemName;
+         lore = o.lore == null ? null : new ArrayList<>(o.lore);
+         enchants.clear();
