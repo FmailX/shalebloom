@@ -1,0 +1,219 @@
+--- a/org/openbukkit/VItemMeta.java
++++ b/org/openbukkit/VItemMeta.java
+@@ -61,6 +61,9 @@
+     private List<String> loreRaw767;
+     private List<Component> loreProjection767;
+     final Map<Enchantment, Integer> enchants = new LinkedHashMap<>();
++    // Protocol 767 keeps enchantment levels and tooltip visibility in one component record.
++    private Map<String, Object> enchantments767;
++    private Map<Enchantment, Integer> enchantmentProjection767;
+     final Set<ItemFlag> flags = EnumSet.noneOf(ItemFlag.class);
+     boolean unbreakable;
+     /** Protocol 767 unbreakable is a record, not the newer unit. Retain its exact fields. */
+@@ -136,6 +139,13 @@
+                 case ITEM_NAME -> m.itemName = text(v);
+                 case LORE -> m.readLore(v);
+                 case ENCHANTMENTS -> {
++                    if (nameFormat767() && v instanceof Map<?, ?> record
++                            && record.get("levels") instanceof Map<?, ?>) {
++                        m.enchantments767 = copyEnchantRecord767(record);
++                        if (hiddenEnchant767(record)) {
++                            m.flags.add(ItemFlag.HIDE_ENCHANTS);
++                        }
++                    }
+                     Object levels = v instanceof Map<?, ?> map && map.get("levels") instanceof Map<?, ?> l ? l : v;
+                     if (levels instanceof Map<?, ?> map) {
+                         map.forEach((id, lvl) -> {
+@@ -146,6 +156,20 @@
+                             }
+                         });
+                     }
++                    if (m.enchantments767 != null) {
++                        m.enchantmentProjection767 = new LinkedHashMap<>(m.enchants);
++                    }
++                }
++                case STORED -> {
++                    if (nameFormat767() && v instanceof Map<?, ?> record
++                            && record.get("levels") instanceof Map<?, ?>) {
++                        m.unhandledTags.put(k, copyEnchantRecord767(record));
++                        if (hiddenEnchant767(record)) {
++                            m.flags.add(ItemFlag.HIDE_STORED_ENCHANTS);
++                        }
++                    } else {
++                        m.unhandledTags.put(k, v);
++                    }
+                 }
+                 case UNBREAKABLE -> {
+                     m.unbreakable = true;
+@@ -340,6 +364,59 @@
+         return Snbt.parse(GsonComponentSerializer.gson().serialize(c));
+     }
+ 
++    @SuppressWarnings("unchecked")
++    private static Map<String, Object> copyEnchantRecord767(Map<?, ?> record) {
++        Map<String, Object> copy = new LinkedHashMap<>((Map<String, Object>) record);
++        if (record.get("levels") instanceof Map<?, ?> levels) {
++            copy.put("levels", new LinkedHashMap<>((Map<String, Object>) levels));
++        }
++        return copy;
++    }
++
++    private static boolean hiddenEnchant767(Map<?, ?> record) {
++        Object tooltip = record.get("show_in_tooltip");
++        return Boolean.FALSE.equals(tooltip) || tooltip instanceof Number n && n.intValue() == 0;
++    }
++
++    private static Map<String, Object> enchantRecord767(
++            Map<?, ?> original, Map<String, Object> levels, boolean hidden) {
++        Map<String, Object> record = original == null ? new LinkedHashMap<>()
++                : copyEnchantRecord767(original);
++        record.put("levels", new LinkedHashMap<>(levels));
++        if (hidden != hiddenEnchant767(record)) {
++            if (hidden) {
++                record.put("show_in_tooltip", (byte) 0);
++            } else {
++                // In 767 the omitted field means true.
++                record.remove("show_in_tooltip");
++            }
++        }
++        return record;
++    }
++
++    @SuppressWarnings("unchecked")
++    private Map<String, Object> regularLevels767() {
++        Map<String, Object> levels = new LinkedHashMap<>();
++        if (enchantments767 != null) {
++            levels.putAll((Map<String, Object>) enchantments767.get("levels"));
++        }
++        if (enchantmentProjection767 != null) {
++            enchantmentProjection767.forEach((key, old) -> {
++                if (!enchants.containsKey(key)) {
++                    levels.remove(key.getKey().toString());
++                }
++            });
++        }
++        enchants.forEach((key, level) -> {
++            String id = key.getKey().toString();
++            if (enchantmentProjection767 == null
++                    || !level.equals(enchantmentProjection767.get(key))) {
++                levels.put(id, level);
++            }
++        });
++        return levels;
++    }
++
+     /** The components this meta sets, as a parsed SNBT compound. */
+     Map<String, Object> toComponents() {
+         Map<String, Object> out = new LinkedHashMap<>(unhandledTags);
+@@ -352,7 +429,19 @@
+         if (lore != null && !lore.isEmpty()) {
+             out.put(LORE, writeLore());
+         }
+-        if (!enchants.isEmpty()) {
++        if (nameFormat767()) {
++            if (enchantments767 != null || !enchants.isEmpty()) {
++                out.remove("!" + ENCHANTMENTS);
++                out.put(ENCHANTMENTS, enchantRecord767(enchantments767,
++                        regularLevels767(), flags.contains(ItemFlag.HIDE_ENCHANTS)));
++            }
++            if (unhandledTags.get(STORED) instanceof Map<?, ?> record) {
++                Map<String, Object> levels = storedLevels(false);
++                out.remove("!" + STORED);
++                out.put(STORED, enchantRecord767(record.get("levels") instanceof Map<?, ?> ? record : null,
++                        levels, flags.contains(ItemFlag.HIDE_STORED_ENCHANTS)));
++            }
++        } else if (!enchants.isEmpty()) {
+             Map<String, Object> e = new LinkedHashMap<>();
+             enchants.forEach((k, v) -> e.put(k.getKey().toString(), v));
+             out.put(ENCHANTMENTS, e);
+@@ -389,13 +478,20 @@
+         if (maxStack != null) {
+             out.put(MAX_STACK, maxStack);
+         }
+-        if (hideTooltip || !flags.isEmpty()) {
++        Set<ItemFlag> tooltipFlags = flags;
++        if (nameFormat767() && (flags.contains(ItemFlag.HIDE_ENCHANTS)
++                || flags.contains(ItemFlag.HIDE_STORED_ENCHANTS))) {
++            tooltipFlags = EnumSet.copyOf(flags);
++            tooltipFlags.remove(ItemFlag.HIDE_ENCHANTS);
++            tooltipFlags.remove(ItemFlag.HIDE_STORED_ENCHANTS);
++        }
++        if (hideTooltip || !tooltipFlags.isEmpty()) {
+             Map<String, Object> t = new LinkedHashMap<>();
+             if (hideTooltip) {
+                 t.put("hide_tooltip", true);
+             }
+             List<Object> hidden = new ArrayList<>();
+-            flags.forEach(f -> hidden.addAll(VItemMetaReading.hiddenOf(f)));
++            tooltipFlags.forEach(f -> hidden.addAll(VItemMetaReading.hiddenOf(f)));
+             if (!hidden.isEmpty()) {
+                 t.put("hidden_components", hidden);
+             }
+@@ -549,6 +645,11 @@
+     @Override
+     public void removeEnchantments() {
+         enchants.clear();
++        if (nameFormat767() && enchantments767 != null) {
++            enchantments767 = enchantRecord767(enchantments767, Map.of(),
++                    flags.contains(ItemFlag.HIDE_ENCHANTS));
++            enchantmentProjection767 = new LinkedHashMap<>();
++        }
+     }
+ 
+     @Override
+@@ -1038,6 +1139,22 @@
+     @SuppressWarnings("unchecked")
+     private Map<String, Object> storedLevels(boolean create) {
+         Object v = unhandledTags.get(STORED);
++        if (nameFormat767()) {
++            Map<?, ?> original = v instanceof Map<?, ?> record
++                    && record.get("levels") instanceof Map<?, ?> ? record : null;
++            Map<?, ?> rawLevels = original != null ? (Map<?, ?>) original.get("levels")
++                    : v instanceof Map<?, ?> flat ? flat : Map.of();
++            Map<String, Object> levels = new LinkedHashMap<>((Map<String, Object>) rawLevels);
++            if (create) {
++                Map<String, Object> record = enchantRecord767(original, levels,
++                        flags.contains(ItemFlag.HIDE_STORED_ENCHANTS));
++                // Mutate only this detached record, never another clone's levels.
++                unhandledTags.remove("!" + STORED);
++                unhandledTags.put(STORED, record);
++                return (Map<String, Object>) record.get("levels");
++            }
++            return levels;
++        }
+         if (v instanceof Map<?, ?> m && m.get("levels") instanceof Map<?, ?> l) {
+             v = l;
+         }
+@@ -1259,7 +1376,9 @@
+             Map<String, Object> e = new LinkedHashMap<>();
+             enchants.forEach((k, v) -> e.put(k.getKey().toString(), v));
+             out.put("enchants", e);
+-            rest.remove(ENCHANTMENTS);
++            if (!nameFormat767()) {
++                rest.remove(ENCHANTMENTS);
++            }
+         }
+         if (repairCost != null) {
+             out.put("repair-cost", repairCost);
+@@ -1313,6 +1432,11 @@
+             m.editLore(parsed);
+         }
+         if (map.get("enchants") instanceof Map<?, ?> e) {
++            if (nameFormat767()) {
++                // The conventional configuration key overrides projected levels;
++                // the component record still retains unprojected entries and visibility.
++                m.enchants.clear();
++            }
+             e.forEach((k, v) -> {
+                 Enchantment ench = VItemMetaReading.enchantmentNamed(String.valueOf(k));
+                 if (ench != null && v instanceof Number n) {
+@@ -1538,6 +1662,9 @@
+         loreProjection767 = o.loreProjection767 == null ? null : new ArrayList<>(o.loreProjection767);
+         enchants.clear();
+         enchants.putAll(o.enchants);
++        enchantments767 = o.enchantments767 == null ? null : copyEnchantRecord767(o.enchantments767);
++        enchantmentProjection767 = o.enchantmentProjection767 == null ? null
++                : new LinkedHashMap<>(o.enchantmentProjection767);
+         flags.clear();
+         flags.addAll(o.flags);
+         unbreakable = o.unbreakable;
