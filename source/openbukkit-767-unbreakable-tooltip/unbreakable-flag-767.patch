@@ -1,0 +1,64 @@
+--- a/org/openbukkit/VItemMeta.java
++++ b/org/openbukkit/VItemMeta.java
+@@ -186,6 +186,9 @@
+                     m.unbreakable = true;
+                     if ("1.21.1".equals(VServer.MINECRAFT) && v instanceof Map<?, ?> record) {
+                         m.unbreakable767 = new LinkedHashMap<>((Map<String, Object>) record);
++                        if (hiddenEnchant767(record)) {
++                            m.flags.add(ItemFlag.HIDE_UNBREAKABLE);
++                        }
+                     }
+                 }
+                 case MODEL_DATA -> {
+@@ -470,7 +473,17 @@
+             }
+         }
+         if (unbreakable) {
+-            out.put(UNBREAKABLE, unbreakable767 == null ? new LinkedHashMap<>() : new LinkedHashMap<>(unbreakable767));
++            Map<String, Object> record = unbreakable767 == null ? new LinkedHashMap<>() : new LinkedHashMap<>(unbreakable767);
++            if (nameFormat767()) {
++                if (flags.contains(ItemFlag.HIDE_UNBREAKABLE)) {
++                    if (!hiddenEnchant767(record)) {
++                        record.put("show_in_tooltip", (byte) 0);
++                    }
++                } else if (hiddenEnchant767(record)) {
++                    record.remove("show_in_tooltip");
++                }
++            }
++            out.put(UNBREAKABLE, record);
+         }
+         if (modelData != null) {
+             if ("1.21.1".equals(VServer.MINECRAFT)) {
+@@ -504,11 +517,13 @@
+         Set<ItemFlag> tooltipFlags = flags;
+         if (nameFormat767() && (flags.contains(ItemFlag.HIDE_ENCHANTS)
+                 || flags.contains(ItemFlag.HIDE_STORED_ENCHANTS)
++                || flags.contains(ItemFlag.HIDE_UNBREAKABLE)
+                 || flags.contains(ItemFlag.HIDE_ATTRIBUTES))) {
+             tooltipFlags = EnumSet.copyOf(flags);
+             tooltipFlags.remove(ItemFlag.HIDE_ENCHANTS);
+             tooltipFlags.remove(ItemFlag.HIDE_STORED_ENCHANTS);
+             tooltipFlags.remove(ItemFlag.HIDE_ATTRIBUTES);
++            tooltipFlags.remove(ItemFlag.HIDE_UNBREAKABLE);
+         }
+         if (hideTooltip || !tooltipFlags.isEmpty()) {
+             Map<String, Object> t = new LinkedHashMap<>();
+@@ -747,6 +762,9 @@
+         this.unbreakable = unbreakable;
+         if (!unbreakable) {
+             unbreakable767 = null;
++            if (nameFormat767()) {
++                flags.remove(ItemFlag.HIDE_UNBREAKABLE);
++            }
+         }
+     }
+ 
+@@ -1411,7 +1429,7 @@
+         }
+         if (unbreakable) {
+             out.put("Unbreakable", true);
+-            if (unbreakable767 == null || unbreakable767.isEmpty()) {
++            if (!(rest.get(UNBREAKABLE) instanceof Map<?, ?> record) || record.isEmpty()) {
+                 rest.remove(UNBREAKABLE);
+             }
+         }
