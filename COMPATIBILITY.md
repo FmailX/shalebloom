@@ -159,6 +159,32 @@ Use unquoted plugin names, for example `/version Multiverse-Core`, `/ver Multive
 
 16 scoped isolated Linux scenarios, 24 actual processes stopped cleanly. The sidebar, below-name, backend PlaceholderAPI integration, cross-version clients and Windows were not qualified here. No performance or graphical-client claim; no new JAR published.
 
+## EssentialsX and TAB on Minecraft 1.21.1 — private Linux Stage G
+
+### EN
+
+These checks cover only the private Linux Stage G build. They do not qualify the public 0.2.3-beta JAR, Windows or other plugins.
+
+- **EssentialsX 2.21.0** reported an unsupported server version. A non-op player ran `/itemname Ember`, `/itemlore add Quartz` and `/repair hand`. Four slot packets showed the original sword and each change. Saved NBT and Bukkit after restart confirmed the new name, appended line and zero damage.
+- **TAB 6.3.0 on Velocity 3.5.1-615** with VelocityScoreboardAPI 2.1.0 delivered the changed prefixes and suffixes to both players after restart. Across both clients and both runs we verified 14 player-info packets and 13 team packets.
+- **Direct TAB 6.3.0 installation is unsupported.** Open Bukkit Layer 0.1.37 disables NMS on 1.21.1. Both TAB variants failed with `NoClassDefFoundError` for `net.minecraft.network.chat.Component`. Only the Paper-specific JAR passed the separate Paper 1.21.1 build 133 control.
+
+### RU
+
+Проверена только приватная сборка Stage G для Linux. Результаты не распространяются на публичный JAR 0.2.3-beta, Windows и другие плагины.
+
+- **EssentialsX 2.21.0** сообщил о неподдерживаемой версии сервера. Игрок без OP выполнил `/itemname Ember`, `/itemlore add Quartz` и `/repair hand`. Четыре пакета слота показали исходный меч и каждое изменение. Сохранённый NBT и чтение через Bukkit после перезапуска подтвердили новое имя, добавленную строку и нулевой урон.
+- **TAB 6.3.0 на Velocity 3.5.1-615** с VelocityScoreboardAPI 2.1.0 передал обоим игрокам изменённые префиксы и суффиксы после перезапуска. Суммарно за два запуска на двух клиентах проверены 14 пакетов списка игроков и 13 пакетов команд scoreboard.
+- **Прямая установка TAB 6.3.0 не поддерживается.** Open Bukkit Layer 0.1.37 отключает NMS на 1.21.1. Оба варианта TAB завершили инициализацию с ошибкой `NoClassDefFoundError` для `net.minecraft.network.chat.Component`. Отдельную проверку на Paper 1.21.1 сборки 133 прошёл только специализированный JAR для Paper.
+
+### UK
+
+Перевірено лише приватну збірку Stage G для Linux. Результати не поширюються на публічний JAR 0.2.3-beta, Windows та інші плагіни.
+
+- **EssentialsX 2.21.0** повідомив про непідтримувану версію сервера. Гравець без OP виконав `/itemname Ember`, `/itemlore add Quartz` і `/repair hand`. Чотири пакети слота показали початковий стан меча й кожну зміну. Збережений NBT і читання через Bukkit після перезапуску підтвердили нову назву, доданий рядок і нульовий знос.
+- **TAB 6.3.0 на Velocity 3.5.1-615** з VelocityScoreboardAPI 2.1.0 передав обом гравцям змінені префікси та суфікси після перезапуску. За два запуски на двох клієнтах загалом перевірено 14 пакетів списку гравців і 13 пакетів команд scoreboard.
+- **Пряме встановлення TAB 6.3.0 не підтримується.** Open Bukkit Layer 0.1.37 вимикає NMS на 1.21.1. Обидва варіанти TAB не змогли запуститися через `NoClassDefFoundError` для `net.minecraft.network.chat.Component`. Окрему перевірку на Paper 1.21.1 збірки 133 пройшов лише спеціалізований JAR для Paper.
+
 ## WorldEdit 7.3.9 — schematic interchange (2026-12-28)
 
 With the existing repaired WorldEdit compatibility adapter on Open Bukkit Layer 0.1.37, the official WorldEdit Bukkit 7.3.9 JAR (SHA-256 `75df26f120ff424e62cba3a6e41b3b4e496251d5613b3c55c5f35b96bd8fd57c`) passed a scoped schematic round-trip on the exact public 0.2.3-beta and private 0.2.4-beta Linux builds. An administrator copied and saved three blocks (an oak log with horizontal axis, a diamond block and a chest containing exactly three diamonds). Independent gzip NBT inspection confirmed Sponge schematic version 3, DataVersion 3955, exact palette, dimensions and chest contents. After clearing and restarting, `//schem load` and `//paste -o` restored the original blocks and contents; a later restart, offset paste and `//undo` preserved the original.
