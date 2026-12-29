@@ -1,0 +1,92 @@
+--- a/crates/soulshale-game/src/block/furnace.rs
++++ b/crates/soulshale-game/src/block/furnace.rs
+@@ -330,6 +330,13 @@
+                         }
+                     }
+                     if is_lit {
++                        // A prefilled block can load Items without going through set_item.
++                        // Resolve the missing duration before the start hook and first tick.
++                        #[cfg(mc_1_21_1)]
++                        if furnace.cooking_total_time <= 0 {
++                            furnace.cooking_total_time =
++                                furnace.total_cook_time(recipe.cooking_time);
++                        }
+                         // Bukkit's `FurnaceStartSmeltEvent` as an item starts cooking:
+                         // plugins may change its total cook time.
+                         if furnace.cooking_timer == 0
+--- a/crates/soulshale-game/src/menu/tests.rs
++++ b/crates/soulshale-game/src/menu/tests.rs
+@@ -739,6 +739,73 @@
+ }
+ 
+ #[test]
++#[ignore = "requires verified 1.21.1 reports and local vanilla pack"]
++fn furnace_prefill_767() {
++    use soulshale_nbt::{Compound, Tag};
++    assert_eq!(soulshale_data::version::PROTOCOL_VERSION, 767);
++    let cache = std::env::var_os("SHALEBLOOM_TEST_REPORT_CACHE").expect("local reports");
++    soulshale_data::raw::install(std::path::Path::new(&cache)).expect("verified reports");
++    install_data();
++    let pos = BlockPos::new(0, 0, 0);
++    for (block, input, output, ticks) in [
++        (blocks::SMOKER, "potato", "baked_potato", 100),
++        (blocks::FURNACE, "raw_iron", "iron_ingot", 200),
++        (blocks::BLAST_FURNACE, "raw_iron", "iron_ingot", 100),
++    ] {
++        for mode in ["slots", "items", "legacy", "zero"] {
++            let mut level = level_with(pos, block.default_state());
++            let Some(BlockEntity::Furnace(f)) = level.block_entity_mut(pos) else {
++                panic!("missing furnace");
++            };
++            f.set_item(0, stack(input, 2));
++            f.set_item(1, stack("coal", 1));
++            if mode != "slots" {
++                let mut tag = Compound::new();
++                f.save(&mut tag);
++                tag.remove("cooking_time_spent");
++                tag.remove("cooking_total_time");
++                if mode == "legacy" {
++                    tag.insert("CookTimeTotal", Tag::Short(i16::try_from(ticks).unwrap()));
++                    tag.insert("CookTime", Tag::Short(0));
++                } else if mode == "zero" {
++                    tag.insert("cooking_total_time", Tag::Int(0));
++                }
++                assert!(level.load_block_entity_nbt(pos, &tag));
++            }
++            for tick in 1..=2 * ticks + 1 {
++                level.tick_block_entities();
++                let Some(BlockEntity::Furnace(f)) = level.block_entity(pos) else {
++                    panic!("missing furnace");
++                };
++                let count = tick / ticks;
++                if count == 0 {
++                    assert!(f.items[2].is_empty(), "{input} {mode} early at {tick}");
++                } else {
++                    assert_eq!(f.items[2].item, item(output));
++                    assert_eq!(i32::from(f.items[2].count), count);
++                }
++                assert_eq!(f.lit_total_time, ticks * 8);
++                assert!(f.items[1].is_empty());
++                if count < 2 {
++                    assert_eq!(i32::from(f.items[0].count), 2 - count);
++                    assert_eq!(f.cooking_timer, tick % ticks);
++                    assert_eq!(f.cooking_total_time, ticks);
++                } else {
++                    assert!(f.items[0].is_empty());
++                }
++                if tick == 37 || tick == ticks * 2 {
++                    let mut saved = Compound::new();
++                    f.save(&mut saved);
++                    level = level_with(pos, level.block(pos));
++                    assert!(level.load_block_entity_nbt(pos, &saved));
++                }
++            }
++            println!("passed {input} {mode} duration={ticks} reload=37,{}", ticks * 2);
++        }
++    }
++}
++
++#[test]
+ fn furnace_smelts_in_200_ticks_and_burns_coal() {
+     install_data();
+     let pos = BlockPos::new(0, 0, 0);
