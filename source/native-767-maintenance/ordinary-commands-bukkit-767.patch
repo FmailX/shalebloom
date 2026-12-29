@@ -1,0 +1,637 @@
+# Shalebloom — native Minecraft 1.21.1 maintenance (source-only).
+# Downstream: Vladyslav / Noxar (@FmailX), AI-assisted.
+# Upstream Soulshale: Hannes Thöne and contributors.
+# https://github.com/hthoene/soulshale ; https://soulshale.org
+# Retain Apache-2.0 LICENSE and NOTICE from the source directory.
+# Shalebloom source terms apply only to downstream rights actually held.
+#
+# English: Fix Boolean gamerule aliases and numeric Brigadier IDs and bounds,
+# effective Bukkit gamerule event values, failed-plugin display, and selected
+# Bukkit block/material tags for protocol 767 / DataVersion 3955.
+# Русский: Исправлены псевдонимы логических игровых правил, числовые
+# аргументы Brigadier и их пределы, итоговое значение события Bukkit,
+# отображение неудачно загруженных плагинов и выбранные теги блоков/материалов.
+# Українська: Виправлено псевдоніми логічних ігрових правил, числові
+# аргументи Brigadier та їхні межі, кінцеве значення події Bukkit,
+# відображення невдало завантажених плагінів і вибрані теги блоків/матеріалів.
+#
+# Base: exact private frozen 0.2.4-beta native source reconstruction, 4546 paths,
+# upstream f0914e99e1509e4eb594141b0d664f8052a58183 plus the 520-file overlay.
+# This patch is NOT applied to or qualified against the public 0.2.3-beta JAR.
+# It is not a standalone distribution or a release. Windows remains unqualified.
+# No Minecraft binaries, mappings, assets or generated reports are included.
+# Apply only to exact matching preimages below; patch --fuzz=0 -p1.
+# Linux evidence: pinned Rust 1.99, locked full native compile and executable;
+# ordinary protocol 767 command tree: 3956 nodes, 156 gamerule branches,
+# 90 reviewed Boolean aliases/canonical/qualified nodes and 25 advertised
+# integer variants with correct parser/bounds. 58 saved rules persisted on restart.
+# Real Bukkit probe: 3 event rewrites and 13 reviewed tag keys on two launches.
+# Ordinary WorldEdit 7.3.9 regression: selection, copy, paste, undo and restart.
+# No new Windows, non-native protocol, security, broad plugin or benchmark claim.
+# Public JAR unchanged / Опубликованный JAR не изменён / Опублікований JAR не змінено.
+# Exact pre/postimage SHA-256:
+# before_sha256	after_sha256	path
+# 112ef22442719818d2462ef4f9e6647fea50fd920847457213b82539e2c4ac4d	744db35602f5bafcfe696baa7f0574df8ddf9799e78d5cf17f7e7745478d797f	crates/soulshale-game/src/survival/rules.rs
+# 2985a754b399db4d280d2149d39795881286fea5683d5313d414555af1d0f49d	3b8f9f392719e9908c6de771391c7f28969332990bf0466a541868aca218680c	crates/soulshale-game/src/commands/world.rs
+# 0f8109981dea8e4d351a2d79da6dbc0f6bf1a62c0c9173009cb84162de756b92	35fa6429cd7bf2b7a925a75ef659eb4af09e994a1086af515ba92dd7644c2948	crates/soulshale-command/src/argument.rs
+# 32f1c99309e54ab6e48a4d481566fcafcc9fedf2816e5ffb9c4f6d7ab5891123	37d515033912d259f078431cc5e960bd68e99b361950d0b9b62af04a75755ade	crates/soulshale-command-exec/src/survival.rs
+# a9c37296edfcc5ce8a971d6f575247f30c0d2a34f5bcdd2d9fe8ec194c21a158	f68512d5203501634e9d8189d47dab651369ebe66e172ff4e92675e7eba67a39	crates/soulshale-server/src/commands/plugins_cmd.rs
+# 3e25c629041539f1b2b876ea0d9e46178ec820c1f7c1a871b53cbbb84cce08ab	ac19fa4dcf9f6db7dc0b72a1de4de82b5dacf479aa007941cfa1c666eed3c779	crates/soulshale-plugin-bridge/src/data.rs
+# ABSENT	b41456a260dcbfe3821d029bcb6a74fc6f1ce00cf79aaee399d71d099063b812	crates/soulshale-plugin-bridge/src/openbukkit_tag_compat767.rs
+#
+--- a/crates/soulshale-game/src/survival/rules.rs
++++ b/crates/soulshale-game/src/survival/rules.rs
+@@ -195,6 +195,56 @@
+     ("mobGriefing", "mob_griefing"),
+ ];
+ 
++// Exact 1.21.1/DataVersion3955 direct Boolean command renames only. The original
++// command report declares brigadier:bool and the existing datafix uses the same
++// polarity. Keep this table separate from legacy level.dat persistence until a
++// migration policy reconciles existing canonical and preserved legacy values.
++const GAME_RULE_COMMAND_BOOL_ALIASES_767_3955: &[(&str, &str)] = &[
++    ("announceAdvancements", "show_advancement_messages"),
++    ("blockExplosionDropDecay", "block_explosion_drop_decay"),
++    ("commandBlockOutput", "command_block_output"),
++    ("doEntityDrops", "entity_drops"),
++    ("doImmediateRespawn", "immediate_respawn"),
++    ("doInsomnia", "spawn_phantoms"),
++    ("doLimitedCrafting", "limited_crafting"),
++    ("doPatrolSpawning", "spawn_patrols"),
++    ("doTileDrops", "block_drops"),
++    ("doTraderSpawning", "spawn_wandering_traders"),
++    ("doVinesSpread", "spread_vines"),
++    ("doWardenSpawning", "spawn_wardens"),
++    ("drowningDamage", "drowning_damage"),
++    ("enderPearlsVanishOnDeath", "ender_pearls_vanish_on_death"),
++    ("fallDamage", "fall_damage"),
++    ("fireDamage", "fire_damage"),
++    ("forgiveDeadPlayers", "forgive_dead_players"),
++    ("freezeDamage", "freeze_damage"),
++    ("globalSoundEvents", "global_sound_events"),
++    ("lavaSourceConversion", "lava_source_conversion"),
++    ("logAdminCommands", "log_admin_commands"),
++    ("mobExplosionDropDecay", "mob_explosion_drop_decay"),
++    ("projectilesCanBreakBlocks", "projectiles_can_break_blocks"),
++    ("reducedDebugInfo", "reduced_debug_info"),
++    ("sendCommandFeedback", "send_command_feedback"),
++    ("showDeathMessages", "show_death_messages"),
++    ("spectatorsGenerateChunks", "spectators_generate_chunks"),
++    ("tntExplosionDropDecay", "tnt_explosion_drop_decay"),
++    ("universalAnger", "universal_anger"),
++    ("waterSourceConversion", "water_source_conversion"),
++];
++
++/// Additional command labels only. The legacy import/export table and canonical
++/// game_rules.dat persistence remain unchanged.
++pub(crate) fn game_rule_command_aliases_767() -> impl Iterator<Item = (&'static str, &'static str)> {
++    let direct = if soulshale_data::version::PROTOCOL_VERSION == 767
++        && soulshale_data::version::DATA_VERSION == 3955
++    {
++        GAME_RULE_COMMAND_BOOL_ALIASES_767_3955
++    } else {
++        &[]
++    };
++    GAME_RULE_ALIASES_767.iter().copied().chain(direct.iter().copied())
++}
++
+ /// The values of all rules (booleans as `0`/`1`).
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub struct GameRules {
+@@ -370,6 +420,51 @@
+     }
+ 
+     #[test]
++    fn direct_bool_command_aliases_keep_legacy_persistence_separate() {
++        let aliases: Vec<_> = game_rule_command_aliases_767().collect();
++        let mut legacy_keys = std::collections::BTreeSet::new();
++        let mut canonical_keys = std::collections::BTreeSet::new();
++        for (legacy, canonical) in &aliases {
++            assert!(legacy_keys.insert(*legacy), "duplicate command alias {legacy}");
++            assert!(canonical_keys.insert(*canonical), "duplicate canonical rule {canonical}");
++            assert!(Rule::by_name(canonical).is_some());
++        }
++        if soulshale_data::version::PROTOCOL_VERSION != 767
++            || soulshale_data::version::DATA_VERSION != 3955
++        {
++            assert_eq!(aliases.len(), GAME_RULE_ALIASES_767.len());
++            return;
++        }
++        assert_eq!(aliases.len(), 40);
++        assert_eq!(GAME_RULE_COMMAND_BOOL_ALIASES_767_3955.len(), 30);
++        for &(legacy, canonical) in GAME_RULE_COMMAND_BOOL_ALIASES_767_3955 {
++            let rule = Rule::by_name(canonical).expect("command alias canonical rule");
++            assert_eq!(rule.info().kind, RuleType::Bool);
++            for value in [false, true] {
++                // Canonical data is authoritative for a running Shalebloom world.
++                let mut rules = GameRules::default();
++                rules.set(rule, i32::from(value));
++                assert_eq!(GameRules::from_nbt(&rules.to_nbt()), rules);
++                // Preserve both conflicting values. Until a migration is decided, do not
++                // silently rewrite the old header or import it over canonical state.
++                let mut header = Compound::new();
++                header.insert(legacy, Tag::String((!value).to_string()));
++                header.insert("doFireTick", Tag::String("false".to_owned()));
++                header.insert("spawnChunkRadius", Tag::String("17".to_owned()));
++                header.insert("unknownRule", Tag::String("preserve".to_owned()));
++                let before = header.get(legacy).and_then(Tag::as_str).unwrap().to_owned();
++                assert_eq!(GameRules::from_legacy_767(&header), GameRules::default());
++                rules.update_legacy_767(&mut header);
++                assert_eq!(header.get(legacy).and_then(Tag::as_str), Some(before.as_str()));
++                assert_eq!(header.get("doFireTick").and_then(Tag::as_str), Some("false"));
++                assert_eq!(header.get("spawnChunkRadius").and_then(Tag::as_str), Some("17"));
++                assert_eq!(header.get("unknownRule").and_then(Tag::as_str), Some("preserve"));
++                assert_eq!(GameRules::from_nbt(&rules.to_nbt()).bool(rule), value);
++            }
++        }
++    }
++
++    #[test]
+     fn rule_indices_match_names() {
+         for (rule, name) in [
+             (Rule::ADVANCE_TIME, "advance_time"),
+--- a/crates/soulshale-game/src/commands/world.rs
++++ b/crates/soulshale-game/src/commands/world.rs
+@@ -158,7 +158,7 @@
+ /// `GameRuleCommand`: every rule by its plain and its qualified name, queried without and set
+ /// with a value.
+ pub(super) fn register_game_rule(d: &mut Dispatcher<CommandId>) {
+-    use crate::survival::rules::{GAME_RULE_ALIASES_767, RULES, Rule, RuleType};
++    use crate::survival::rules::{game_rule_command_aliases_767, RULES, Rule, RuleType};
+     let mut base = literal("gamerule").requires(level::GAMEMASTERS);
+     for name in GAME_RULE_ORDER {
+         let Some(rule) = Rule::by_name(name) else {
+@@ -186,7 +186,7 @@
+             .then(branch(name))
+             .then(branch(&format!("minecraft:{name}")));
+         if soulshale_data::version::PROTOCOL_VERSION == 767 {
+-            for &(legacy, canonical) in GAME_RULE_ALIASES_767 {
++            for (legacy, canonical) in game_rule_command_aliases_767() {
+                 if canonical == name {
+                     base = base.then(branch(legacy));
+                 }
+--- a/crates/soulshale-command/src/argument.rs
++++ b/crates/soulshale-command/src/argument.rs
+@@ -609,31 +609,49 @@
+     /// The wire form for the commands packet.
+     pub fn wire(&self) -> Parser {
+         let p = |name: &'static str, props: ParserProps| Parser { name, props };
++        // 1.21.1 advertises the primitive numeric parsers in Brigadier's
++        // namespace. Preserve the existing names for other target versions.
++        let numeric = |legacy, brigadier| {
++            if soulshale_data::version::PROTOCOL_VERSION == 767
++                && soulshale_data::version::DATA_VERSION == 3955
++            {
++                brigadier
++            } else {
++                legacy
++            }
++        };
+         match self {
++            // The verified 1.21.1 registry uses brigadier:bool (id 0), not
++            // minecraft:bool. The latter silently falls back to a string parser.
++            Self::Bool if soulshale_data::version::PROTOCOL_VERSION == 767
++                && soulshale_data::version::DATA_VERSION == 3955 =>
++            {
++                Parser::plain("brigadier:bool")
++            }
+             Self::Bool => Parser::plain("minecraft:bool"),
+             Self::Float { min, max } => p(
+-                "minecraft:float",
++                numeric("minecraft:float", "brigadier:float"),
+                 ParserProps::Float {
+                     min: *min,
+                     max: *max,
+                 },
+             ),
+             Self::Double { min, max } => p(
+-                "minecraft:double",
++                numeric("minecraft:double", "brigadier:double"),
+                 ParserProps::Double {
+                     min: *min,
+                     max: *max,
+                 },
+             ),
+             Self::Integer { min, max } => p(
+-                "minecraft:integer",
++                numeric("minecraft:integer", "brigadier:integer"),
+                 ParserProps::Integer {
+                     min: *min,
+                     max: *max,
+                 },
+             ),
+             Self::Long { min, max } => p(
+-                "minecraft:long",
++                numeric("minecraft:long", "brigadier:long"),
+                 ParserProps::Long {
+                     min: *min,
+                     max: *max,
+@@ -775,6 +793,48 @@
+     use super::*;
+ 
+     #[test]
++    #[ignore = "requires locally generated, verified 1.21.1 runtime report cache"]
++    fn numeric_parser_wire_767_3955() {
++        use soulshale_protocol::{Decode, Encode, Reader};
++        assert_eq!(soulshale_data::version::PROTOCOL_VERSION, 767);
++        assert_eq!(soulshale_data::version::DATA_VERSION, 3955);
++        let Some(cache) = std::env::var_os("SHALEBLOOM_TEST_REPORT_CACHE") else {
++            panic!("set SHALEBLOOM_TEST_REPORT_CACHE to the local verified report cache");
++        };
++        let report_install = soulshale_data::raw::install(std::path::Path::new(&cache));
++        assert!(report_install.is_ok(), "{report_install:?}");
++
++        let cases = [
++            (ArgumentType::Float { min: Some(-1.5), max: Some(2.5) },
++                "brigadier:float", ParserProps::Float { min: Some(-1.5), max: Some(2.5) },
++                vec![1, 3, 0xbf, 0xc0, 0, 0, 0x40, 0x20, 0, 0]),
++            (ArgumentType::Double { min: None, max: Some(3.0) },
++                "brigadier:double", ParserProps::Double { min: None, max: Some(3.0) },
++                vec![2, 2, 0x40, 0x08, 0, 0, 0, 0, 0, 0]),
++            (ArgumentType::Integer { min: Some(0), max: Some(100) },
++                "brigadier:integer", ParserProps::Integer { min: Some(0), max: Some(100) },
++                vec![3, 3, 0, 0, 0, 0, 0, 0, 0, 100]),
++            (ArgumentType::Long { min: Some(-1), max: None },
++                "brigadier:long", ParserProps::Long { min: Some(-1), max: None },
++                vec![4, 1, 255, 255, 255, 255, 255, 255, 255, 255]),
++            (ArgumentType::Integer { min: None, max: None },
++                "brigadier:integer", ParserProps::Integer { min: None, max: None },
++                vec![3, 0]),
++            (ArgumentType::Bool, "brigadier:bool", ParserProps::None, vec![0]),
++        ];
++        for (argument, name, props, expected) in cases {
++            let parser = argument.wire();
++            assert_eq!(parser.name, name);
++            assert_eq!(parser.props, props);
++            let mut encoded = Vec::new();
++            parser.encode(&mut encoded);
++            assert_eq!(encoded, expected);
++            let decoded = Parser::decode(&mut Reader::new(&encoded));
++            assert_eq!(decoded.ok(), Some(parser));
++        }
++    }
++
++    #[test]
+     fn rounds_like_java() {
+         assert_eq!(java_round(0.5), 1);
+         assert_eq!(java_round(-0.5), 0);
+--- a/crates/soulshale-command-exec/src/survival.rs
++++ b/crates/soulshale-command-exec/src/survival.rs
+@@ -2,7 +2,7 @@
+ 
+ use soulshale_command::error::{Arg as ErrArg, CommandError};
+ use soulshale_game::survival::clock::MoveResult;
+-use soulshale_game::survival::rules::{Rule, RuleType};
++use soulshale_game::survival::rules::{GameRules, Rule, RuleType};
+ use soulshale_game::survival::weather::{RAIN_DELAY, RAIN_DURATION, THUNDER_DURATION, sample};
+ use soulshale_protocol::text::{Arg, Component};
+ 
+@@ -490,6 +490,16 @@
+     value
+ }
+ 
++/// Commit through the canonical storage bounds, then report the effective value and
++/// whether it actually changed. A plugin rewrite can be outside the command parser's
++/// bounds; never report or dispatch the pre-clamp value.
++fn commit_game_rule_value(rules: &mut GameRules, rule: Rule, value: i32) -> (i32, bool) {
++    let previous = rules.get(rule);
++    rules.set(rule, value);
++    let stored = rules.get(rule);
++    (stored, stored != previous)
++}
++
+ /// `gamerule <rule> <value>` and the rule's side effects (`onGameRuleChanged`).
+ pub fn game_rule_set(
+     source: &CommandSource,
+@@ -536,18 +546,18 @@
+             };
+         }
+     }
+-    {
++    let (value, changed) = {
+         let mut rules = global.world.level.rules_mut();
+-        if rules.get(rule) == value {
+-            return Err(error(
+-                "commands.gamerule.not_set",
+-                vec![
+-                    ErrArg::Str(info.name.to_owned()),
+-                    ErrArg::Str(rule.serialize(value)),
+-                ],
+-            ));
+-        }
+-        rules.set(rule, value);
++        commit_game_rule_value(&mut rules, rule, value)
++    };
++    if !changed {
++        return Err(error(
++            "commands.gamerule.not_set",
++            vec![
++                ErrArg::Str(info.name.to_owned()),
++                ErrArg::Str(rule.serialize(value)),
++            ],
++        ));
+     }
+     on_game_rule_changed(global, frame, rule, value);
+     source.send_success(
+@@ -643,3 +653,53 @@
+     source.send_success(global, message, true);
+     i32::try_from(victims.len()).unwrap_or(i32::MAX)
+ }
++
++#[cfg(test)]
++mod game_rule_commit_tests {
++    use super::*;
++    use soulshale_game::survival::rules::RULES;
++
++    #[test]
++    fn report_effective_value_and_actual_changed_state_for_every_rule() {
++        for (index, info) in RULES.iter().enumerate() {
++            let rule = Rule(index);
++            let mut values = vec![i32::MIN, -1, 0, 1, 2, i32::MAX, info.default];
++            if let RuleType::Int { min, max } = info.kind {
++                values.extend([
++                    min.saturating_sub(1),
++                    min,
++                    min.saturating_add(1),
++                    max.saturating_sub(1),
++                    max,
++                    max.saturating_add(1),
++                ]);
++            }
++            values.sort_unstable();
++            values.dedup();
++            for &initial in &values {
++                for &rewrite in &values {
++                    let mut rules = GameRules::default();
++                    rules.set(rule, initial);
++                    let before = rules.get(rule);
++                    let expected = match info.kind {
++                        RuleType::Bool => i32::from(rewrite != 0),
++                        RuleType::Int { min, max } => rewrite.clamp(min, max),
++                    };
++                    let (effective, changed) = commit_game_rule_value(&mut rules, rule, rewrite);
++                    assert_eq!(effective, expected, "rule {}", info.name);
++                    assert_eq!(rules.get(rule), expected, "rule {}", info.name);
++                    assert_eq!(changed, expected != before, "rule {}", info.name);
++                    assert_eq!(
++                        GameRules::from_nbt(&rules.to_nbt()).get(rule),
++                        effective,
++                        "rule {}",
++                        info.name,
++                    );
++                    let (repeated, changed) = commit_game_rule_value(&mut rules, rule, rewrite);
++                    assert_eq!(repeated, effective, "rule {}", info.name);
++                    assert!(!changed, "rule {}", info.name);
++                }
++            }
++        }
++    }
++}
+--- a/crates/soulshale-server/src/commands/plugins_cmd.rs
++++ b/crates/soulshale-server/src/commands/plugins_cmd.rs
+@@ -100,16 +100,19 @@
+             NamedColor::Red,
+         ));
+     }
+-    named(
++    let available = entry.enabled && entry.reason.is_empty();
++    let mut name = named(
+         entry.name.clone(),
+-        if entry.enabled && entry.reason.is_empty() {
+-            NamedColor::Green
+-        } else {
+-            NamedColor::Red
+-        },
+-    )
+-    .hover(HoverEvent::ShowText(hover))
+-    .click(ClickEvent::RunCommand(format!("/version {}", entry.name)))
++        if available { NamedColor::Green } else { NamedColor::Red },
++    );
++    // A console or colour-blind reader must not mistake a discovered but
++    // disabled plugin for an active one. Keep the actual name clickable.
++    if !available {
++        let status = if entry.enabled { " (failed)" } else { " (disabled)" };
++        name = name.append(named(status, NamedColor::Red));
++    }
++    name.hover(HoverEvent::ShowText(hover))
++        .click(ClickEvent::RunCommand(format!("/version {}", entry.name)))
+ }
+ 
+ /// `/version [<plugin>]`.
+@@ -158,11 +161,22 @@
+ 
+ /// `VersionCommand.describeToSender`.
+ fn describe(entry: &PluginEntry) -> Vec<Component> {
++    let available = entry.enabled && entry.reason.is_empty();
++    let color = if available { NamedColor::Green } else { NamedColor::Red };
+     let mut lines = vec![
+-        named(entry.name.clone(), NamedColor::Green)
++        named(entry.name.clone(), color)
+             .append(named(" version ", NamedColor::White))
+-            .append(named(entry.version.clone(), NamedColor::Green)),
++            .append(named(entry.version.clone(), color)),
+     ];
++    if !available {
++        let label = if entry.enabled { "Failed" } else { "Disabled" };
++        let detail = if entry.reason.is_empty() {
++            format!("Status: {label}")
++        } else {
++            format!("Status: {label}: {}", entry.reason)
++        };
++        lines.push(named(detail, NamedColor::Red));
++    }
+     if !entry.description.is_empty() {
+         lines.push(Component::text(entry.description.clone()));
+     }
+@@ -250,7 +264,7 @@
+             [
+                 "ℹ Server Plugins (4):",
+                 "Shalebloom Plugins (2):",
+-                " - Auth, worldtools",
++                " - Auth (disabled), worldtools",
+                 "Bukkit Plugins (2):",
+                 " - Essentials, Vault",
+             ]
+@@ -259,7 +273,7 @@
+             .get(2)
+             .map(Component::to_json_string)
+             .unwrap_or_default();
+-        assert!(json.contains(r#""text":"Auth","color":"red""#), "{json}");
++        assert!(json.contains(r#""text":"Auth","extra":[{"text":" (disabled)","color":"red"}],"color":"red""#), "{json}");
+         assert!(
+             json.contains(r#""text":"worldtools","color":"green""#),
+             "{json}"
+@@ -277,11 +291,26 @@
+         let mut iris = entry(Some("Bukkit"), "Iris", true);
+         iris.reason = "its world generator failed in iris:a".into();
+         let json = name(&iris).to_json_string();
+-        assert!(json.contains(r#""text":"Iris","color":"red""#), "{json}");
++        assert!(json.contains(r#""text":"Iris","extra":[{"text":" (failed)","color":"red"}],"color":"red""#), "{json}");
+         assert!(json.contains("Failed: its world generator"), "{json}");
+     }
+ 
+     #[test]
++    fn disabled_and_failed_version_status_is_explicit() {
++        let disabled = entry(Some("Bukkit"), "ViaVersion", false);
++        assert_eq!(plain(&describe(&disabled)), ["ViaVersion version 1.0", "Status: Disabled"]);
++        assert!(describe(&disabled)[0].to_json_string().contains(r#""color":"red""#));
++        let mut failed = entry(Some("Bukkit"), "Iris", true);
++        failed.reason = "its world generator failed".into();
++        assert_eq!(plain(&describe(&failed)), ["Iris version 1.0", "Status: Failed: its world generator failed"]);
++        assert_eq!(name(&failed).plain(), "Iris (failed)");
++        let mut disabled_reason = disabled;
++        disabled_reason.reason = "plugin startup failed".into();
++        assert_eq!(plain(&describe(&disabled_reason)), ["ViaVersion version 1.0", "Status: Disabled: plugin startup failed"]);
++        assert_eq!(name(&disabled_reason).plain(), "ViaVersion (disabled)");
++    }
++
++    #[test]
+     fn plugins_wraps_after_ten_names_and_lists_none() {
+         let list: Vec<PluginEntry> = (0..12)
+             .map(|i| entry(None, &format!("p{i:02}"), true))
+--- a/crates/soulshale-plugin-bridge/src/data.rs
++++ b/crates/soulshale-plugin-bridge/src/data.rs
+@@ -14,6 +14,9 @@
+ 
+ use super::Services;
+ 
++#[path = "openbukkit_tag_compat767.rs"]
++mod openbukkit_tag_compat767;
++
+ /// The size of a record as its `size` field.
+ fn size_of_record<T>() -> u32 {
+     u32::try_from(size_of::<T>()).unwrap_or(u32::MAX)
+@@ -129,7 +132,7 @@
+ 
+     fn registry_tags(
+         &self,
+-        _caller: &Caller<'_>,
++        caller: &Caller<'_>,
+         registry: &str,
+         out: &mut dyn FnMut(&Str),
+     ) -> Result<()> {
+@@ -140,25 +143,55 @@
+         for t in tags.keys() {
+             out(&Str::new(t));
+         }
++        if openbukkit_tag_compat767::eligible(soulshale_data::version::PROTOCOL_VERSION, caller.id()) {
++            for &tag in openbukkit_tag_compat767::reviewed_tags(registry) {
++                if !tags.contains_key(tag) {
++                    out(&Str::new(tag));
++                }
++            }
++        }
+         Ok(())
+     }
+ 
+     fn tag_entries(
+         &self,
+-        _caller: &Caller<'_>,
++        caller: &Caller<'_>,
+         registry: &str,
+         tag: &str,
+         out: &mut dyn FnMut(&Str),
+     ) -> Result<()> {
+         let packs = self.loaded_packs()?;
+-        let entries = packs
+-            .tags(registry)
+-            .and_then(|tags| tags.get(tag))
+-            .ok_or_else(|| Error::not_found(format!("no tag {tag} of {registry}")))?;
+-        for e in entries {
+-            out(&Str::new(e));
++        let tags = packs.tags(registry);
++        // Actual loaded data retains precedence, even if the tag is empty.
++        if let Some(entries) = tags.and_then(|tags| tags.get(tag)) {
++            for e in entries {
++                out(&Str::new(e));
++            }
++            return Ok(());
+         }
+-        Ok(())
++        if openbukkit_tag_compat767::eligible(soulshale_data::version::PROTOCOL_VERSION, caller.id()) {
++            // The one verified historical plural alias should retain actual
++            // pack changes to its existing 1.21.1 singular tag.
++            if registry == "minecraft:block" && tag == "minecraft:concrete_powders" {
++                if let Some(entries) = tags.and_then(|tags| tags.get("minecraft:concrete_powder")) {
++                    for e in entries {
++                        out(&Str::new(e));
++                    }
++                    return Ok(());
++                }
++            }
++            if let Some(entries) = openbukkit_tag_compat767::reviewed_members(registry, tag, |name| match registry {
++                "minecraft:block" => BlockId::by_name(name).is_some(),
++                "minecraft:item" => ItemId::by_name(name).is_some(),
++                _ => false,
++            }) {
++                for e in entries {
++                    out(&Str::new(&e));
++                }
++                return Ok(());
++            }
++        }
++        Err(Error::not_found(format!("no tag {tag} of {registry}")))
+     }
+ 
+     fn data_pack_dir(&self, _caller: &Caller<'_>) -> Result<String> {
+--- /dev/null
++++ b/crates/soulshale-plugin-bridge/src/openbukkit_tag_compat767.rs
+@@ -0,0 +1,58 @@
++// Shalebloom Minecraft 1.21.1 Open Bukkit Layer compatibility view.
++// This is NOT a vanilla data-pack/gameplay tag mutation. Only the exact
++// reviewed new Paper API tag keys, only OpenBukkit caller, only protocol767.
++// Existing loaded tags (including explicit empty/custom tags) always win.
++pub(super) fn eligible(protocol:i32,caller:&str)->bool{protocol==767&&caller=="openbukkit"}
++
++const BLOCK:&[&str]=&["minecraft:concrete","minecraft:concrete_powders","minecraft:concrete_slabs",
++ "minecraft:concrete_stairs","minecraft:glazed_terracotta","minecraft:lanterns","minecraft:ores",
++ "minecraft:wool_slabs","minecraft:wool_stairs"];
++const ITEM:&[&str]=&["minecraft:cushions","minecraft:dyes","minecraft:eggs","minecraft:mushrooms"];
++const COLORS:&[&str]=&["black","blue","brown","cyan","gray","green","light_blue","light_gray","lime",
++ "magenta","orange","pink","purple","red","white","yellow"];
++const ORES:&[&str]=&["coal_ore","copper_ore","deepslate_coal_ore","deepslate_copper_ore",
++ "deepslate_diamond_ore","deepslate_emerald_ore","deepslate_gold_ore","deepslate_iron_ore",
++ "deepslate_lapis_ore","deepslate_redstone_ore","diamond_ore","emerald_ore","gold_ore","iron_ore",
++ "lapis_ore","nether_gold_ore","nether_quartz_ore","redstone_ore"];
++pub(super) fn reviewed_tags(registry:&str)->&'static [&'static str]{match registry{
++ "minecraft:block"=>BLOCK,"minecraft:item"=>ITEM,_=>&[]
++}}
++/// Exact current registry lookup, not the modern API Material enum. Five
++/// explicitly absent newer shapes are empty; unknown tags stay unknown.
++pub(super) fn reviewed_members(registry:&str,tag:&str,exists:impl Fn(&str)->bool)->Option<Vec<String>>{
++ if !reviewed_tags(registry).contains(&tag){return None}
++ let colored=|suffix:&str|COLORS.iter().map(|c|format!("minecraft:{c}{suffix}")).collect::<Vec<_>>();
++ let names=|items:&[&str]|items.iter().map(|p|format!("minecraft:{p}")).collect::<Vec<_>>();
++ let mut out=match tag{
++  "minecraft:concrete"=>colored("_concrete"),
++  "minecraft:concrete_powders"=>colored("_concrete_powder"),
++  "minecraft:glazed_terracotta"=>colored("_glazed_terracotta"),
++  "minecraft:lanterns"=>names(&["lantern","soul_lantern"]),
++  // New Paper MaterialTags adds ancient_debris to this tag explicitly.
++  "minecraft:ores"=>names(ORES),
++  "minecraft:dyes"=>colored("_dye"),
++  "minecraft:eggs"=>names(&["egg"]),
++  "minecraft:mushrooms"=>names(&["brown_mushroom","red_mushroom"]),
++  "minecraft:concrete_slabs"|"minecraft:concrete_stairs"|"minecraft:wool_slabs"|
++  "minecraft:wool_stairs"|"minecraft:cushions"=>Vec::new(),
++  _=>return None,
++ };
++ out.retain(|name|exists(name));out.sort_unstable();out.dedup();Some(out)
++}
++#[cfg(test)]
++mod tests{
++ use super::*;
++ #[test]fn only_openbukkit_767(){
++  assert!(eligible(767,"openbukkit"));
++  for (p,c) in [(767,"soulshale"),(767,"other"),(768,"openbukkit"),(340,"openbukkit")]{assert!(!eligible(p,c))}
++ }
++ #[test]fn unknown_is_not_empty_and_known_empty_is_explicit(){
++  let names=["minecraft:stone","minecraft:red_concrete_slab","minecraft:white_wool_stairs","minecraft:egg"];
++  assert_eq!(reviewed_members("minecraft:block","minecraft:concrete_slabs",|n|names.contains(&n)),Some(vec![]));
++  assert_eq!(reviewed_members("minecraft:block","minecraft:wool_stairs",|n|names.contains(&n)),Some(vec![]));
++  assert_eq!(reviewed_members("minecraft:item","minecraft:eggs",|n|names.contains(&n)),Some(vec!["minecraft:egg".to_owned()]));
++  assert_eq!(reviewed_members("minecraft:item","minecraft:concrete",|n|names.contains(&n)),None);
++  assert_eq!(reviewed_members("minecraft:block","other:concrete",|n|names.contains(&n)),None);
++  assert_eq!(reviewed_members("minecraft:block","minecraft:not_reviewed",|n|names.contains(&n)),None);
++ }
++}
