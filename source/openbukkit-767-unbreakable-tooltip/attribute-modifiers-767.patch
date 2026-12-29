@@ -1,0 +1,311 @@
+--- a/org/openbukkit/VItemMeta.java
++++ b/org/openbukkit/VItemMeta.java
+@@ -171,6 +171,17 @@
+                         m.unhandledTags.put(k, v);
+                     }
+                 }
++                case MODIFIERS -> {
++                    if (nameFormat767() && v instanceof Map<?, ?> record
++                            && record.get("modifiers") instanceof List<?>) {
++                        m.unhandledTags.put(k, copyModifierRecord767(record));
++                        if (hiddenEnchant767(record)) {
++                            m.flags.add(ItemFlag.HIDE_ATTRIBUTES);
++                        }
++                    } else {
++                        m.unhandledTags.put(k, v);
++                    }
++                }
+                 case UNBREAKABLE -> {
+                     m.unbreakable = true;
+                     if ("1.21.1".equals(VServer.MINECRAFT) && v instanceof Map<?, ?> record) {
+@@ -446,6 +457,18 @@
+             enchants.forEach((k, v) -> e.put(k.getKey().toString(), v));
+             out.put(ENCHANTMENTS, e);
+         }
++        if (nameFormat767()) {
++            boolean hidden = flags.contains(ItemFlag.HIDE_ATTRIBUTES);
++            Object value = unhandledTags.get(MODIFIERS);
++            if (value instanceof Map<?, ?> record && record.get("modifiers") instanceof List<?>) {
++                out.remove("!" + MODIFIERS);
++                out.put(MODIFIERS, modifierVisibility767(record, hidden));
++            } else if (hidden && value == null && !out.containsKey("!" + MODIFIERS)) {
++                // A flag-only item must keep its native default attributes, not replace them with an empty list.
++                Map<String, Object> defaults = defaultModifierRecord767();
++                out.put(MODIFIERS, modifierVisibility767(defaults, true));
++            }
++        }
+         if (unbreakable) {
+             out.put(UNBREAKABLE, unbreakable767 == null ? new LinkedHashMap<>() : new LinkedHashMap<>(unbreakable767));
+         }
+@@ -480,10 +503,12 @@
+         }
+         Set<ItemFlag> tooltipFlags = flags;
+         if (nameFormat767() && (flags.contains(ItemFlag.HIDE_ENCHANTS)
+-                || flags.contains(ItemFlag.HIDE_STORED_ENCHANTS))) {
++                || flags.contains(ItemFlag.HIDE_STORED_ENCHANTS)
++                || flags.contains(ItemFlag.HIDE_ATTRIBUTES))) {
+             tooltipFlags = EnumSet.copyOf(flags);
+             tooltipFlags.remove(ItemFlag.HIDE_ENCHANTS);
+             tooltipFlags.remove(ItemFlag.HIDE_STORED_ENCHANTS);
++            tooltipFlags.remove(ItemFlag.HIDE_ATTRIBUTES);
+         }
+         if (hideTooltip || !tooltipFlags.isEmpty()) {
+             Map<String, Object> t = new LinkedHashMap<>();
+@@ -1507,6 +1532,152 @@
+         return VItemMetaReading.multimap(all);
+     }
+ 
++    @SuppressWarnings("unchecked")
++    private static Map<String, Object> copyModifierRecord767(Map<?, ?> record) {
++        Map<String, Object> copy = new LinkedHashMap<>((Map<String, Object>) record);
++        if (record.get("modifiers") instanceof List<?> entries) {
++            List<Object> detached = new ArrayList<>();
++            for (Object entry : entries) {
++                detached.add(entry instanceof Map<?, ?> map ? new LinkedHashMap<>(map) : entry);
++            }
++            copy.put("modifiers", detached);
++        }
++        return copy;
++    }
++
++    private static Map<String, Object> modifierVisibility767(Map<?, ?> record, boolean hidden) {
++        Map<String, Object> copy = copyModifierRecord767(record);
++        if (hidden != hiddenEnchant767(copy)) {
++            if (hidden) {
++                copy.put("show_in_tooltip", (byte) 0);
++            } else {
++                copy.remove("show_in_tooltip");
++            }
++        }
++        return copy;
++    }
++
++    private Map<String, Object> defaultModifierRecord767() {
++        org.openbukkit.jvm.Native.scratch();
++        long stack = Api.stack("{id:" + Snbt.quote(type.getKey().toString()) + ",count:1}");
++        String component;
++        try {
++            component = org.openbukkit.jvm.Native.readString(buf -> org.openbukkit.abi.SoulItems.component(
++                    org.openbukkit.jvm.Native.plugin,
++                    stack,
++                    org.openbukkit.jvm.Native.scratchKept().str(MODIFIERS),
++                    buf));
++        } finally {
++            Api.release(stack);
++        }
++        if (component == null) {
++            return new LinkedHashMap<>(Map.of("modifiers", List.of()));
++        }
++        if (Snbt.parse(component) instanceof Map<?, ?> record && record.get("modifiers") instanceof List<?>) {
++            return copyModifierRecord767(record);
++        }
++        throw new IllegalStateException("Unexpected Minecraft 1.21.1 default attribute component");
++    }
++
++    // The layer exposes modern Bukkit constants for older registries. Resolve only keys
++    // actually enumerated by the 767 registry, including its legacy namespace prefixes.
++    private static org.bukkit.attribute.Attribute canonicalAttribute767(org.bukkit.attribute.Attribute input) {
++        NamespacedKey key = input.getKey();
++        org.bukkit.attribute.Attribute alias = null;
++        for (org.bukkit.attribute.Attribute candidate : Registry.ATTRIBUTE) {
++            NamespacedKey actual = candidate.getKey();
++            if (actual.equals(key)) {
++                return candidate;
++            }
++            if (!key.getNamespace().equals("minecraft") || !actual.getNamespace().equals("minecraft")) {
++                continue;
++            }
++            String name = actual.getKey();
++            if (name.equals("generic." + key.getKey()) || name.equals("player." + key.getKey())
++                    || name.equals("zombie." + key.getKey())) {
++                if (alias != null) {
++                    return null;
++                }
++                alias = candidate;
++            }
++        }
++        return alias;
++    }
++
++    private static org.bukkit.attribute.Attribute requireAttribute767(org.bukkit.attribute.Attribute input) {
++        org.bukkit.attribute.Attribute canonical = canonicalAttribute767(input);
++        if (canonical == null) {
++            throw new IllegalArgumentException("Attribute not available on Minecraft 1.21.1: " + input.getKey());
++        }
++        return canonical;
++    }
++
++    private static Map<String, Object> modifierEntry767(
++            Map.Entry<org.bukkit.attribute.Attribute, org.bukkit.attribute.AttributeModifier> entry) {
++        Map<String, Object> m = new LinkedHashMap<>();
++        m.put("type", entry.getKey().getKey().toString());
++        m.put("id", entry.getValue().getKey().toString());
++        m.put("amount", entry.getValue().getAmount());
++        m.put("operation", VItemMetaReading.operation(entry.getValue().getOperation()));
++        m.put("slot", entry.getValue().getSlotGroup().toString());
++        return m;
++    }
++
++    private static boolean sameModifier767(
++            Map.Entry<org.bukkit.attribute.Attribute, org.bukkit.attribute.AttributeModifier> a,
++            Map.Entry<org.bukkit.attribute.Attribute, org.bukkit.attribute.AttributeModifier> b) {
++        var av = a.getValue();
++        var bv = b.getValue();
++        return a.getKey().equals(b.getKey()) && av.getKey().equals(bv.getKey())
++                && Double.doubleToLongBits(av.getAmount()) == Double.doubleToLongBits(bv.getAmount())
++                && av.getOperation().equals(bv.getOperation())
++                && av.getSlotGroup().equals(bv.getSlotGroup());
++    }
++
++    private static Map<String, Object> reconcileModifiers767(Map<?, ?> original,
++            List<Map.Entry<org.bukkit.attribute.Attribute, org.bukkit.attribute.AttributeModifier>> all,
++            boolean replaceAll, boolean hidden) {
++        Map<String, Object> record = original == null ? new LinkedHashMap<>()
++                : copyModifierRecord767(original);
++        List<Map.Entry<org.bukkit.attribute.Attribute, org.bukkit.attribute.AttributeModifier>> remaining =
++                new ArrayList<>(all);
++        List<Object> entries = new ArrayList<>();
++        if (!replaceAll && record.get("modifiers") instanceof List<?> existing) {
++            for (Object raw : existing) {
++                var projected = VItemMetaReading.modifiers(Map.of("modifiers", List.of(raw)));
++                if (projected.isEmpty()) {
++                    // API cannot represent this entry; unrelated/targeted edits keep it.
++                    entries.add(raw);
++                    continue;
++                }
++                for (int i = 0; i < remaining.size(); i++) {
++                    if (sameModifier767(projected.getFirst(), remaining.get(i))) {
++                        entries.add(raw);
++                        remaining.remove(i);
++                        break;
++                    }
++                }
++            }
++        }
++        for (var entry : remaining) {
++            entries.add(modifierEntry767(entry));
++        }
++        record.put("modifiers", entries);
++        return modifierVisibility767(record, hidden);
++    }
++
++    private void modifiers767(
++            List<Map.Entry<org.bukkit.attribute.Attribute, org.bukkit.attribute.AttributeModifier>> all,
++            boolean replaceAll) {
++        Object raw = unhandledTags.get(MODIFIERS);
++        Map<?, ?> original = raw instanceof Map<?, ?> record && record.get("modifiers") instanceof List<?>
++                ? record : null;
++        Map<String, Object> result = reconcileModifiers767(original, all, replaceAll,
++                flags.contains(ItemFlag.HIDE_ATTRIBUTES));
++        unhandledTags.remove("!" + MODIFIERS);
++        unhandledTags.put(MODIFIERS, result);
++    }
++
+     private void modifiers(
+             List<Map.Entry<org.bukkit.attribute.Attribute, org.bukkit.attribute.AttributeModifier>> all) {
+         if (all.isEmpty()) {
+@@ -1550,7 +1721,8 @@
+     public java.util.Collection<org.bukkit.attribute.AttributeModifier> getAttributeModifiers(
+             org.bukkit.attribute.Attribute attribute) {
+         List<org.bukkit.attribute.AttributeModifier> out = new ArrayList<>();
+-        modifiers().stream().filter(e -> e.getKey().equals(attribute)).forEach(e -> out.add(e.getValue()));
++        var key = nameFormat767() ? canonicalAttribute767(attribute) : attribute;
++        modifiers().stream().filter(e -> e.getKey().equals(key)).forEach(e -> out.add(e.getValue()));
+         return out.isEmpty() ? null : out;
+     }
+ 
+@@ -1558,14 +1730,19 @@
+     public boolean addAttributeModifier(
+             org.bukkit.attribute.Attribute attribute, org.bukkit.attribute.AttributeModifier modifier) {
+         List<Map.Entry<org.bukkit.attribute.Attribute, org.bukkit.attribute.AttributeModifier>> all = modifiers();
++        var key = nameFormat767() ? requireAttribute767(attribute) : attribute;
+         for (var e : all) {
+-            if (e.getKey().equals(attribute) && e.getValue().getKey().equals(modifier.getKey())) {
++            if (e.getKey().equals(key) && e.getValue().getKey().equals(modifier.getKey())) {
+                 throw new IllegalArgumentException(
+                         "Cannot register AttributeModifier. Modifier is already applied! " + modifier);
+             }
+         }
+-        all.add(Map.entry(attribute, modifier));
+-        modifiers(all);
++        all.add(Map.entry(key, modifier));
++        if (nameFormat767()) {
++            modifiers767(all, false);
++        } else {
++            modifiers(all);
++        }
+         return true;
+     }
+ 
+@@ -1575,16 +1752,33 @@
+                     modifiers) {
+         List<Map.Entry<org.bukkit.attribute.Attribute, org.bukkit.attribute.AttributeModifier>> all = new ArrayList<>();
+         if (modifiers != null) {
+-            modifiers.forEach((a, m) -> all.add(Map.entry(a, m)));
++            modifiers.forEach((a, m) -> all.add(Map.entry(nameFormat767() ? requireAttribute767(a) : a, m)));
++        }
++        if (nameFormat767()) {
++            if (all.isEmpty()) {
++                // Clearing the custom component restores the default modifier set.
++                unhandledTags.remove(MODIFIERS);
++                unhandledTags.remove("!" + MODIFIERS);
++            } else {
++                modifiers767(all, true);
++            }
++        } else {
++            modifiers(all);
+         }
+-        modifiers(all);
+     }
+ 
+     @Override
+     public boolean removeAttributeModifier(org.bukkit.attribute.Attribute attribute) {
+         List<Map.Entry<org.bukkit.attribute.Attribute, org.bukkit.attribute.AttributeModifier>> all = modifiers();
+-        boolean removed = all.removeIf(e -> e.getKey().equals(attribute));
+-        modifiers(all);
++        var key = nameFormat767() ? canonicalAttribute767(attribute) : attribute;
++        boolean removed = all.removeIf(e -> e.getKey().equals(key));
++        if (nameFormat767()) {
++            if (removed) {
++                modifiers767(all, false);
++            }
++        } else {
++            modifiers(all);
++        }
+         return removed;
+     }
+ 
+@@ -1592,7 +1786,13 @@
+     public boolean removeAttributeModifier(org.bukkit.inventory.EquipmentSlot slot) {
+         List<Map.Entry<org.bukkit.attribute.Attribute, org.bukkit.attribute.AttributeModifier>> all = modifiers();
+         boolean removed = all.removeIf(e -> e.getValue().getSlotGroup().test(slot));
+-        modifiers(all);
++        if (nameFormat767()) {
++            if (removed) {
++                modifiers767(all, false);
++            }
++        } else {
++            modifiers(all);
++        }
+         return removed;
+     }
+ 
+@@ -1600,9 +1800,16 @@
+     public boolean removeAttributeModifier(
+             org.bukkit.attribute.Attribute attribute, org.bukkit.attribute.AttributeModifier modifier) {
+         List<Map.Entry<org.bukkit.attribute.Attribute, org.bukkit.attribute.AttributeModifier>> all = modifiers();
++        var key = nameFormat767() ? canonicalAttribute767(attribute) : attribute;
+         boolean removed = all.removeIf(
+-                e -> e.getKey().equals(attribute) && e.getValue().getKey().equals(modifier.getKey()));
+-        modifiers(all);
++                e -> e.getKey().equals(key) && e.getValue().getKey().equals(modifier.getKey()));
++        if (nameFormat767()) {
++            if (removed) {
++                modifiers767(all, false);
++            }
++        } else {
++            modifiers(all);
++        }
+         return removed;
+     }
+ 
