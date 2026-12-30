@@ -1,0 +1,78 @@
+--- a/crates/soulshale-game/src/player/play/item_use.rs
++++ b/crates/soulshale-game/src/player/play/item_use.rs
+@@ -344,7 +344,41 @@
+             (state, "item.axe.strip", None, true)
+         }
+         Action::Flatten => (blocks::DIRT_PATH.default_state(), "item.shovel.flatten", None, true),
+-        Action::Copper { target, sound, event } => {
++        Action::Copper { target, sound, event }
++        | Action::CopperDoor { target, sound, event, .. } => {
++            if let Action::CopperDoor { paired, .. } = action {
++                // Keep the normal opening interaction, only the measured
++                // sneaking axe use qualifies. Fail before any durability change
++                // if the closed north-facing fixture shape does not match.
++                if !ctx.actor.sneaking || old.value("facing") != Some("north")
++                    || old.value("open") != Some("false") || old.value("powered") != Some("false")
++                {
++                    return Used::Pass;
++                }
++                if paired {
++                    if click.face != Direction::North || old.value("hinge") != Some("left") {
++                        return Used::Pass;
++                    }
++                    let (direction, half) = match old.value("half") {
++                        Some("lower") => (Direction::Up, "upper"),
++                        Some("upper") => (Direction::Down, "lower"),
++                        _ => return Used::Pass,
++                    };
++                    let Some(other_expected) = old.with("half", half) else {
++                        return Used::Pass;
++                    };
++                    if level.block(pos.relative(direction)) != other_expected {
++                        return Used::Pass;
++                    }
++                    // The existing ALL_IMMEDIATE door shape update copies the
++                    // changed block type/properties to the opposite half, as
++                    // already observed for honeycomb. Do not write twice.
++                } else if click.face != Direction::Up || old.value("half") != Some("top")
++                    || old.value("waterlogged") != Some("false")
++                {
++                    return Used::Pass;
++                }
++            }
+             if click.hand == Hand::MainHand
+                 && !ctx.actor.sneaking
+                 && crate::blocking::has_blocks_attacks(&ctx.inventory.offhand)
+--- a/crates/soulshale-game/src/player/play/item_use/legacy_tool_forms_767.rs
++++ b/crates/soulshale-game/src/player/play/item_use/legacy_tool_forms_767.rs
+@@ -14,6 +14,7 @@
+     Strip { target: &'static str, axis: &'static str },
+     Flatten,
+     Copper { target: &'static str, sound: &'static str, event: i32 },
++    CopperDoor { target: &'static str, sound: &'static str, event: i32, paired: bool },
+ }
+ 
+ fn short(name: &str) -> &str {
+@@ -47,6 +48,22 @@
+ pub(super) fn select(tool: &str, block: &str, axis: Option<&str>, face: Face, air_above: bool) -> Option<Action> {
+     if axe(tool) {
+         if face == Face::Up && !air_above { return None; }
++        // Measured sneaking operations on copper doors and trapdoors. The live
++        // handler checks the exact state, player intent, and matching door half.
++        let door = match (short(block), face) {
++            ("exposed_copper_door", Face::Side) => Some(("minecraft:copper_door", false, true)),
++            ("oxidized_copper_door", Face::Side) => Some(("minecraft:weathered_copper_door", false, true)),
++            ("waxed_exposed_copper_door", Face::Side) => Some(("minecraft:exposed_copper_door", true, true)),
++            ("exposed_copper_trapdoor", Face::Up) => Some(("minecraft:copper_trapdoor", false, false)),
++            ("oxidized_copper_trapdoor", Face::Up) => Some(("minecraft:weathered_copper_trapdoor", false, false)),
++            ("waxed_exposed_copper_trapdoor", Face::Up) => Some(("minecraft:exposed_copper_trapdoor", true, false)),
++            _ => None,
++        };
++        if let Some((target, unwax, paired)) = door {
++            let (sound, event) = if unwax { ("item.axe.wax_off", 3004) }
++                else { ("item.axe.scrape", 3005) };
++            return Some(Action::CopperDoor { target, sound, event, paired });
++        }
+         // Exact version-local copper forms measured on original 1.21.1.
+         // The measured full-block forms also scrape/unwax on covered side/down faces.
+         // Open side/down weathered cut copper is separately measured; covered cut and
