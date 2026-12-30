@@ -1,0 +1,34 @@
+--- a/crates/soulshale-game/src/player/play/item_use/legacy_tool_forms_767.rs
++++ b/crates/soulshale-game/src/player/play/item_use/legacy_tool_forms_767.rs
+@@ -3,8 +3,8 @@
+ //! covers all three axis values, top/side/down and covered side/down stripping,
+ //! and top/side open plus blocked/down shovel behavior. An axe's covered top
+ //! face was not a reachable measured fixture and is deliberately not admitted.
+-//! Copper operations below are the measured top-face cases; other faces/forms
+-//! remain unqualified. Campfire dousing is handled by the block interaction path.
++//! Copper operations below include the measured top and side/down case families;
++//! covered and other unmeasured forms remain unqualified. Campfire dousing is handled by the block interaction path.
+ 
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+ pub(super) enum Face { Up, Side, Down }
+@@ -48,12 +48,18 @@
+     if axe(tool) {
+         if face == Face::Up && !air_above { return None; }
+         // Exact version-local copper forms measured on original 1.21.1.
+-        // Leave unmeasured side/down copper and other families unchanged.
+-        if face == Face::Up && air_above {
++        // Side/down are measured only on the two explicit full-block forms.
++        // Keep covered and other unmeasured combinations unchanged.
++        if air_above && (face == Face::Up || matches!(short(block), "exposed_copper" | "waxed_exposed_copper")) {
+             let copper = match short(block) {
+                 "exposed_copper" => Some(("minecraft:copper_block", false)),
+                 "weathered_copper" => Some(("minecraft:exposed_copper", false)),
+                 "oxidized_copper" => Some(("minecraft:weathered_copper", false)),
++                "weathered_cut_copper" => Some(("minecraft:exposed_cut_copper", false)),
++                "oxidized_cut_copper_slab" => Some(("minecraft:weathered_cut_copper_slab", false)),
++                "waxed_exposed_cut_copper_stairs" => Some(("minecraft:exposed_cut_copper_stairs", true)),
++                "oxidized_copper_bulb" => Some(("minecraft:weathered_copper_bulb", false)),
++                "oxidized_copper_grate" => Some(("minecraft:weathered_copper_grate", false)),
+                 "oxidized_cut_copper_stairs" => Some(("minecraft:weathered_cut_copper_stairs", false)),
+                 "waxed_exposed_copper" => Some(("minecraft:exposed_copper", true)),
+                 "waxed_weathered_cut_copper_slab" => Some(("minecraft:weathered_cut_copper_slab", true)),
