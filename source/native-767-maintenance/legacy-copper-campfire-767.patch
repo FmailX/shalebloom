@@ -1,0 +1,139 @@
+--- a/crates/soulshale-game/src/block/campfire.rs
++++ b/crates/soulshale-game/src/block/campfire.rs
+@@ -218,6 +218,10 @@
+         }
+         return ItemInteraction::Done(Interaction::Consume);
+     }
++    #[cfg(mc_1_21_1)]
++    let douses = crate::player::play::game_data()
++        .is_some_and(|d| d.item_in_tag(stack.item, "minecraft:shovels"));
++    #[cfg(not(mc_1_21_1))]
+     let douses = crate::player::play::game_data()
+         .is_some_and(|d| d.item_in_tag(stack.item, "minecraft:douses_campfires"));
+     if douses && state.flag("lit") {
+--- a/crates/soulshale-game/src/player/play/item_use/legacy_tool_forms_767.rs
++++ b/crates/soulshale-game/src/player/play/item_use/legacy_tool_forms_767.rs
+@@ -3,7 +3,8 @@
+ //! covers all three axis values, top/side/down and covered side/down stripping,
+ //! and top/side open plus blocked/down shovel behavior. An axe's covered top
+ //! face was not a reachable measured fixture and is deliberately not admitted.
+-//! Copper/wax, campfire dousing and unrelated blocks remain unsupported here.
++//! Copper operations below are the measured top-face cases; other faces/forms
++//! remain unqualified. Campfire dousing is handled by the block interaction path.
+ 
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+ pub(super) enum Face { Up, Side, Down }
+@@ -12,6 +13,7 @@
+ pub(super) enum Action {
+     Strip { target: &'static str, axis: &'static str },
+     Flatten,
++    Copper { target: &'static str, sound: &'static str, event: i32 },
+ }
+ 
+ fn short(name: &str) -> &str {
+@@ -45,6 +47,26 @@
+ pub(super) fn select(tool: &str, block: &str, axis: Option<&str>, face: Face, air_above: bool) -> Option<Action> {
+     if axe(tool) {
+         if face == Face::Up && !air_above { return None; }
++        // Exact version-local copper forms measured on original 1.21.1.
++        // Leave unmeasured side/down copper and other families unchanged.
++        if face == Face::Up && air_above {
++            let copper = match short(block) {
++                "exposed_copper" => Some(("minecraft:copper_block", false)),
++                "weathered_copper" => Some(("minecraft:exposed_copper", false)),
++                "oxidized_copper" => Some(("minecraft:weathered_copper", false)),
++                "oxidized_cut_copper_stairs" => Some(("minecraft:weathered_cut_copper_stairs", false)),
++                "waxed_exposed_copper" => Some(("minecraft:exposed_copper", true)),
++                "waxed_weathered_cut_copper_slab" => Some(("minecraft:weathered_cut_copper_slab", true)),
++                "waxed_oxidized_copper_bulb" => Some(("minecraft:oxidized_copper_bulb", true)),
++                "waxed_exposed_copper_grate" => Some(("minecraft:exposed_copper_grate", true)),
++                _ => None,
++            };
++            if let Some((target, unwax)) = copper {
++                let (sound, event) = if unwax { ("item.axe.wax_off", 3004) }
++                    else { ("item.axe.scrape", 3005) };
++                return Some(Action::Copper { target, sound, event });
++            }
++        }
+         let target = match short(block) {
+             "acacia_log" => "minecraft:stripped_acacia_log",
+             "acacia_wood" => "minecraft:stripped_acacia_wood",
+--- a/crates/soulshale-game/src/player/play/item_use.rs
++++ b/crates/soulshale-game/src/player/play/item_use.rs
+@@ -300,7 +300,7 @@
+ 
+ /// Measured ordinary 1.21.1 log/wood/stem stripping and path flattening.
+ /// Keep the version-local decision separate from the newer transformer registry.
+-/// Copper scraping/waxing and campfire dousing are intentionally not handled here.
++/// Measured copper scraping and wax removal; campfire dousing lives in its block path.
+ #[cfg(mc_1_21_1)]
+ fn legacy_tool_form_767(ctx: &mut PlayContext<'_>, click: Click) -> Used {
+     use legacy_tool_forms_767::{Action, Face};
+@@ -327,7 +327,7 @@
+         return Used::Pass;
+     };
+     // Resolve the exact target and its axis before wear or any block mutation.
+-    let (target, sound) = match action {
++    let (target, sound, particle, update_shapes) = match action {
+         Action::Strip { target, axis } => {
+             // Match transform: allow an offhand shield to take priority over stripping.
+             if click.hand == Hand::MainHand
+@@ -341,11 +341,27 @@
+             else {
+                 return Used::Pass;
+             };
+-            (state, "item.axe.strip")
+-        }
+-        Action::Flatten => (blocks::DIRT_PATH.default_state(), "item.shovel.flatten"),
+-    };
+-    let updated = update_from_neighbour_shapes(level, target, pos);
++            (state, "item.axe.strip", None, true)
++        }
++        Action::Flatten => (blocks::DIRT_PATH.default_state(), "item.shovel.flatten", None, true),
++        Action::Copper { target, sound, event } => {
++            if click.hand == Hand::MainHand
++                && !ctx.actor.sneaking
++                && crate::blocking::has_blocks_attacks(&ctx.inventory.offhand)
++            {
++                return Used::Pass;
++            }
++            let Some(block) = BlockId::by_name(target) else { return Used::Pass; };
++            let mut state = block.default_state();
++            // The target has the same properties. Fail before wear or mutation if any disagree.
++            for (key, value) in old.properties() {
++                let Some(next) = state.with(key, value) else { return Used::Pass; };
++                state = next;
++            }
++            (state, sound, Some(event), false)
++        }
++    };
++    let updated = if update_shapes { update_from_neighbour_shapes(level, target, pos) } else { target };
+     ctx.trigger_at(TriggerKind::ITEM_USED_ON_BLOCK, pos, |state| {
+         Event::ItemUsedOnBlock(pos, state, stack.clone())
+     });
+@@ -355,6 +371,7 @@
+     };
+     level.set_block(pos, updated, update::ALL_IMMEDIATE);
+     level.play_block_sound(player, pos, sound_id(sound), SOUND_BLOCKS, 1.0, 1.0);
++    if let Some(event) = particle { level.level_event(player, event, pos, 0); }
+     level.game_event_block(
+         events().block_change,
+         pos,
+@@ -625,7 +642,9 @@
+         GameEventContext::with_state(player, waxed),
+     );
+     level.level_event(player, 3003, pos, 0);
++    #[cfg(not(mc_1_21_1))]
+     let sound = sound_id("item.honeycomb.wax_on");
++    #[cfg(not(mc_1_21_1))]
+     level.play_block_sound(player, pos, sound, SOUND_BLOCKS, 1.0, 1.0);
+     if is_copper_chest(old) && old.value("type").is_some_and(|v| v != "single") {
+         let other = connected_chest_pos(pos, old);
+@@ -636,6 +655,7 @@
+             GameEventContext::with_state(player, other_state),
+         );
+         level.level_event(player, 3003, other, 0);
++        #[cfg(not(mc_1_21_1))]
+         level.play_block_sound(player, pos, sound, SOUND_BLOCKS, 1.0, 1.0);
+     }
+     Used::Success
