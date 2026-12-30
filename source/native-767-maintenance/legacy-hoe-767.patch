@@ -1,0 +1,218 @@
+--- a/crates/soulshale-game/src/player/play/item_use.rs
++++ b/crates/soulshale-game/src/player/play/item_use.rs
+@@ -15,6 +15,8 @@
+ use super::{PlayContext, hurt_and_break};
+ 
+ mod buckets;
++#[cfg(mc_1_21_1)]
++mod legacy_hoe_767;
+ 
+ use crate::advancements::trigger::{Event, TriggerKind};
+ use crate::block::sound_id;
+@@ -126,6 +128,10 @@
+ ) -> Option<Used> {
+     let stack = held(ctx, click.hand);
+     let id = item::item_id(&stack);
++    #[cfg(mc_1_21_1)]
++    let legacy_kind = legacy_hoe_767::is_hoe(id.name()).then_some(UseOn::LegacyHoe);
++    #[cfg(not(mc_1_21_1))]
++    let legacy_kind: Option<UseOn> = None;
+     let kind = if id == items::BONE_MEAL {
+         UseOn::BoneMeal
+     } else if id == items::HONEYCOMB {
+@@ -144,7 +150,7 @@
+         // `Item.useOn`: only items without a `useOn` of their own read the component.
+         UseOn::Transform(transformer)
+     } else {
+-        return None;
++        legacy_kind?
+     };
+     if ctx.actor.game_mode == soulshale_config::GameMode::Adventure
+         && !can_place_on(ctx, &stack, click.pos)
+@@ -156,6 +162,8 @@
+     let count = stack.count;
+     let result = match kind {
+         UseOn::Transform(name) => transform(ctx, click, name),
++        #[cfg(mc_1_21_1)]
++        UseOn::LegacyHoe => legacy_hoe(ctx, click),
+         UseOn::BoneMeal => bone_meal(ctx, click),
+         UseOn::Honeycomb => honeycomb(ctx, click),
+         UseOn::Shears => shears(ctx, click),
+@@ -208,6 +216,8 @@
+ #[derive(Clone, Copy)]
+ enum UseOn {
+     Transform(item::TransformerRef),
++    #[cfg(mc_1_21_1)]
++    LegacyHoe,
+     BoneMeal,
+     Honeycomb,
+     Shears,
+@@ -216,6 +226,68 @@
+     DebugStick,
+ }
+ 
++/// Ordinary 1.21.1 hoe use has no data-component transformer registry. Keep this
++/// direct legacy path version-local, with the established block-use/advancement,
++/// durability, update and sound hooks used by the rest of the item interaction layer.
++#[cfg(mc_1_21_1)]
++fn legacy_hoe(ctx: &mut PlayContext<'_>, click: Click) -> Used {
++    use legacy_hoe_767::{Action, Face};
++
++    let player = ctx.actor.entity;
++    let stack = held(ctx, click.hand);
++    let pos = click.pos;
++    let face = match click.face {
++        Direction::Up => Face::Up,
++        Direction::Down => Face::Down,
++        _ => Face::Side,
++    };
++    let Some(level) = ctx.level.level_mut() else {
++        return Used::Pass;
++    };
++    let old = level.block(pos);
++    let Some(action) = legacy_hoe_767::select(
++        item::item_id(&stack).name(),
++        old.block().name(),
++        face,
++        level.block(pos.relative(Direction::Up)).is_air(),
++    ) else {
++        return Used::Pass;
++    };
++    // Resolve the legacy drop before mutating anything. A malformed local registry
++    // must not silently consume a rooted dirt block and lose its expected drop.
++    let root_drop = if action == Action::DirtAndRoots {
++        let Some(id) = soulshale_data::item::ItemId::by_name("minecraft:hanging_roots") else {
++            return Used::Pass;
++        };
++        Some(ItemStack::new(id.0, 1))
++    } else {
++        None
++    };
++    let target = match action {
++        Action::Farmland => blocks::FARMLAND.default_state(),
++        Action::Dirt | Action::DirtAndRoots => blocks::DIRT.default_state(),
++    };
++    let updated = update_from_neighbour_shapes(level, target, pos);
++    ctx.trigger_at(TriggerKind::ITEM_USED_ON_BLOCK, pos, |state| {
++        Event::ItemUsedOnBlock(pos, state, stack.clone())
++    });
++    hurt_and_break(ctx, click.hand, 1);
++    let Some(level) = ctx.level.level_mut() else {
++        return Used::Success;
++    };
++    level.play_block_sound(player, pos, sound_id("item.hoe.till"), SOUND_BLOCKS, 1.0, 1.0);
++    level.set_block(pos, updated, update::ALL_IMMEDIATE);
++    level.game_event_block(
++        events().block_change,
++        pos,
++        GameEventContext::with_state(player, updated),
++    );
++    if let Some(drop) = root_drop {
++        pop_resource_from_face(level, pos, click.face, drop);
++    }
++    Used::Success
++}
++
+ /// The first transform of the `name` transformer (`minecraft:block_transformer`) whose faces
+ /// allow `face` and whose provider gives a state at `pos` (`getOptionalState` with the level
+ /// random).
+--- /dev/null
++++ b/crates/soulshale-game/src/player/play/item_use/legacy_hoe_767.rs
+@@ -0,0 +1,97 @@
++//! Version-local decision for ordinary 1.21.1 hoe use. The six actual official
++//! hoe types share one original public runtime class; do not pretend the newer
++//! block_transformer component/registry exists on protocol 767.
++//!
++//! The measured ordinary dirt/grass/path/coarse cases use a common non-down,
++//! air-above predicate; a path under a solid cover did not remain a path in the
++//! reference fixture, so no direct observation of that invalid state exists.
++//! Rooted dirt is distinct: side/down with either open or blocked above and
++//! top-open were successful. The unconditional rooted branch is an inference
++//! from these actual cases; top-blocked was not a reachable measured fixture.
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub(super) enum Face {
++    Up,
++    Side,
++    Down,
++}
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub(super) enum Action {
++    Farmland,
++    Dirt,
++    DirtAndRoots,
++}
++
++pub(super) fn is_hoe(name: &str) -> bool {
++    matches!(
++        name.strip_prefix("minecraft:").unwrap_or(name),
++        "wooden_hoe"
++            | "stone_hoe"
++            | "iron_hoe"
++            | "golden_hoe"
++            | "diamond_hoe"
++            | "netherite_hoe"
++    )
++}
++
++pub(super) fn select(tool: &str, block: &str, face: Face, air_above: bool) -> Option<Action> {
++    if !is_hoe(tool) {
++        return None;
++    }
++    let block = block.strip_prefix("minecraft:").unwrap_or(block);
++    if block == "rooted_dirt" {
++        return Some(Action::DirtAndRoots);
++    }
++    if face == Face::Down || !air_above {
++        return None;
++    }
++    match block {
++        "dirt" | "grass_block" | "dirt_path" => Some(Action::Farmland),
++        "coarse_dirt" => Some(Action::Dirt),
++        _ => None,
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::{Action, Face, is_hoe, select};
++
++    #[test]
++    fn six_legacy_hoe_tiers_till_dirt_and_grass_on_top() {
++        for tool in ["wooden_hoe", "stone_hoe", "iron_hoe", "golden_hoe", "diamond_hoe", "netherite_hoe"] {
++            assert!(is_hoe(tool));
++            for block in ["dirt", "grass_block"] {
++                assert_eq!(select(tool, block, Face::Up, true), Some(Action::Farmland));
++            }
++        }
++        for tool in ["copper_hoe", "diamond_axe", "stone_shovel", "custom:stone_hoe"] {
++            assert!(!is_hoe(tool));
++            assert_eq!(select(tool, "dirt", Face::Up, true), None);
++        }
++    }
++
++    #[test]
++    fn ordinary_soil_predicate_and_distinct_coarse_result() {
++        for block in ["dirt", "grass_block", "dirt_path", "coarse_dirt"] {
++            let expected = if block == "coarse_dirt" { Action::Dirt } else { Action::Farmland };
++            assert_eq!(select("stone_hoe", block, Face::Side, true), Some(expected));
++            assert_eq!(select("stone_hoe", block, Face::Down, true), None);
++            assert_eq!(select("stone_hoe", block, Face::Side, false), None);
++        }
++        assert_eq!(select("stone_hoe", "obsidian", Face::Up, true), None);
++    }
++
++    #[test]
++    fn rooted_measured_faces_have_separate_drop_action() {
++        for (face, air_above) in [
++            (Face::Up, true),
++            (Face::Side, true),
++            (Face::Side, false),
++            (Face::Down, true),
++            (Face::Down, false),
++        ] {
++            assert_eq!(select("stone_hoe", "rooted_dirt", face, air_above), Some(Action::DirtAndRoots));
++        }
++    }
++}
