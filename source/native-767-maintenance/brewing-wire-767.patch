@@ -1,0 +1,183 @@
+--- a/crates/soulshale-game/src/menu/mod.rs
++++ b/crates/soulshale-game/src/menu/mod.rs
+@@ -320,6 +320,10 @@
+     /// Number of data slots.
+     fn data_count(&self) -> usize {
+         0
++    }
++    /// Number of client-visible data slots. Internal/plugin data may include more.
++    fn wire_data_count(&self) -> usize {
++        self.data_count()
+     }
+     /// The value of a data slot.
+     fn data(&self, _index: usize) -> i32 {
+@@ -1235,7 +1239,7 @@
+ /// `sendAllDataToRemote`: all slots, the carried stack and the data slots.
+ pub fn send_all<S: MenuSlots + ?Sized>(s: &mut S, sink: &dyn PacketSink) {
+     let items: Vec<ItemStack> = (0..s.slot_count()).map(|i| s.item(i).clone()).collect();
+-    let data: Vec<i32> = (0..s.data_count()).map(|i| s.data(i)).collect();
++    let data: Vec<i32> = (0..s.wire_data_count()).map(|i| s.data(i)).collect();
+     let st = s.state();
+     st.remote.resize(items.len(), Remote::Placeholder);
+     for (r, stack) in st.remote.iter_mut().zip(&items) {
+@@ -1346,7 +1350,7 @@
+         let state_id = st.next_state_id();
+         sink.send(&ContainerSetSlot::cursor(state_id, st.carried.clone()));
+     }
+-    for i in 0..s.data_count() {
++    for i in 0..s.wire_data_count() {
+         let value = s.data(i);
+         let st = s.state();
+         if st.remote_data.len() <= i {
+--- a/crates/soulshale-game/src/menu/container/slots.rs
++++ b/crates/soulshale-game/src/menu/container/slots.rs
+@@ -511,6 +511,17 @@
+         self.menu.kind.data_count()
+     }
+ 
++    fn wire_data_count(&self) -> usize {
++        // Java 1.21.1 BrewingStandMenu has only remaining ticks and fuel slots.
++        // Keep the modern duration/capacity data available internally and to plugins;
++        // the two extra indices are not accepted by the legacy client menu.
++        #[cfg(mc_1_21_1)]
++        if self.menu.kind == MenuKind::BrewingStand {
++            return 2;
++        }
++        self.data_count()
++    }
++
+     fn data(&self, index: usize) -> i32 {
+         data::data(self.menu, self.level, index)
+     }
+--- a/crates/soulshale-game/src/menu/tests.rs
++++ b/crates/soulshale-game/src/menu/tests.rs
+@@ -1363,3 +1363,129 @@
+     super::broadcast_changes(&mut inv, &sink);
+     assert_eq!(sink.0.into_inner(), 1, "a wrong hash resends the slot");
+ }
++
++
++#[derive(Default)]
++struct BrewingDataSink(std::sync::Mutex<Vec<(i16, i16)>>);
++
++impl crate::player::PacketSink for BrewingDataSink {
++    fn send_body(&self, body: Vec<u8>) -> bool {
++        use soulshale_protocol::Packet;
++        use soulshale_protocol::codec::{Decode, Reader};
++        use soulshale_protocol::packets::play::clientbound::ContainerSetData;
++        let mut reader = Reader::new(&body);
++        if reader.varint().unwrap() == ContainerSetData::ID {
++            let packet = ContainerSetData::decode(&mut reader).unwrap();
++            assert_eq!(reader.remaining(), 0);
++            self.0.lock().unwrap().push((packet.id, packet.value));
++        }
++        true
++    }
++    fn send_shared(&self, _: &Arc<soulshale_protocol::SharedPacket>) -> bool {
++        true
++    }
++    fn close(&self) {}
++    fn is_closed(&self) -> bool {
++        false
++    }
++    fn latency_ms(&self) -> u32 {
++        0
++    }
++}
++
++impl BrewingDataSink {
++    fn take(&self) -> Vec<(i16, i16)> {
++        std::mem::take(&mut *self.0.lock().unwrap())
++    }
++}
++
++/// The legacy fixture must install the exact validated local runtime reports before any
++/// block-state lookup. The modern branch uses its compiled data.
++fn brewing_wire_fixture_data() {
++    #[cfg(mc_1_21_1)]
++    {
++        let cache = std::env::var_os("SHALEBLOOM_TEST_REPORT_CACHE").expect("local reports");
++        soulshale_data::raw::install(std::path::Path::new(&cache)).expect("verified reports");
++    }
++    install_data();
++}
++
++/// A real brewing menu's full synchronization, incremental synchronization, and resync
++/// use only the data slots accepted by the selected client; plugin-facing slots still use four.
++#[test]
++#[cfg_attr(mc_1_21_1, ignore = "requires verified 1.21.1 reports and local vanilla pack")]
++fn brewing_wire_data_count_preserves_internal_slots() {
++    brewing_wire_fixture_data();
++    let pos = BlockPos::new(0, 0, 0);
++    let mut level = level_with(pos, blocks::BREWING_STAND.default_state());
++    let mut inv = PlayerInventory::default();
++    open(
++        &mut inv,
++        &mut level,
++        request(MenuKind::BrewingStand, Storage::Block(pos), pos, blocks::BREWING_STAND),
++    );
++    let sink = BrewingDataSink::default();
++    super::container::with_view(&mut inv, &mut level, Vec3::default(), None, None, |view| {
++        assert_eq!(view.data_count(), 4);
++        assert_eq!(crate::hooks::LentMenu::slots(view).data_count(), 4);
++        assert_eq!(view.wire_data_count(), if cfg!(mc_1_21_1) { 2 } else { 4 });
++        let Some(BlockEntity::BrewingStand(b)) = view.level.block_entity_mut(pos) else {
++            panic!("missing brewing stand");
++        };
++        b.brew_time = 320;
++        b.fuel = 19;
++        b.total_brew_time = 400;
++        b.total_fuel = 20;
++        assert_eq!((view.data(0), view.data(1), view.data(2), view.data(3)), (320, 19, 400, 20));
++        super::send_all(view, &sink);
++        let full = if cfg!(mc_1_21_1) { vec![(0, 320), (1, 19)] } else { vec![(0, 320), (1, 19), (2, 400), (3, 20)] };
++        assert_eq!(sink.take(), full);
++        assert_eq!(view.state_ref().remote_data.len(), view.wire_data_count());
++        super::broadcast_changes(view, &sink);
++        assert!(sink.take().is_empty());
++        let Some(BlockEntity::BrewingStand(b)) = view.level.block_entity_mut(pos) else {
++            panic!("missing brewing stand");
++        };
++        b.brew_time = 319;
++        b.fuel = 18;
++        b.total_brew_time = 410;
++        b.total_fuel = 21;
++        let delta = if cfg!(mc_1_21_1) { vec![(0, 319), (1, 18)] } else { vec![(0, 319), (1, 18), (2, 410), (3, 21)] };
++        super::broadcast_changes(view, &sink);
++        assert_eq!(sink.take(), delta);
++        assert_eq!((view.data(2), view.data(3)), (410, 21));
++        // Plugin-originated resync also sends only the same client-visible properties.
++        view.state().forget_remote();
++        super::broadcast_changes(view, &sink);
++        assert_eq!(sink.take(), delta);
++        super::broadcast_full_state(view, &sink);
++        assert_eq!(sink.take(), delta);
++        assert_eq!(crate::hooks::LentMenu::slots(view).data_count(), 4);
++    }).expect("open brewing view");
++}
++
++/// Furnace is not brewing: all four ordinary data slots remain on the wire.
++#[test]
++#[cfg_attr(mc_1_21_1, ignore = "requires verified 1.21.1 reports and local vanilla pack")]
++fn brewing_wire_data_count_leaves_furnace_and_anvil_unchanged() {
++    brewing_wire_fixture_data();
++    let pos = BlockPos::new(0, 0, 0);
++    for (kind, block, count) in [
++        (MenuKind::Furnace(CookingKind::Smelting), blocks::FURNACE, 4),
++        (MenuKind::Anvil, blocks::ANVIL, 1),
++    ] {
++        let mut level = level_with(pos, block.default_state());
++        let mut inv = PlayerInventory::default();
++        let storage = if kind == MenuKind::Anvil { Storage::Local } else { Storage::Block(pos) };
++        open(&mut inv, &mut level, request(kind, storage, pos, block));
++        let sink = BrewingDataSink::default();
++        super::container::with_view(&mut inv, &mut level, Vec3::default(), None, None, |view| {
++            assert_eq!(view.data_count(), count);
++            assert_eq!(view.wire_data_count(), count);
++            super::send_all(view, &sink);
++            let actual = sink.take();
++            assert_eq!(actual.len(), count);
++            assert_eq!(actual.iter().map(|(i, _)| *i).collect::<Vec<_>>(), (0..i16::try_from(count).unwrap()).collect::<Vec<_>>());
++        }).expect("open ordinary menu");
++    }
++}
