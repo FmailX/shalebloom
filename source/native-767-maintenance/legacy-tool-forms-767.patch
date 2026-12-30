@@ -1,0 +1,198 @@
+--- a/crates/soulshale-game/src/player/play/item_use.rs
++++ b/crates/soulshale-game/src/player/play/item_use.rs
+@@ -17,6 +17,8 @@
+ mod buckets;
+ #[cfg(mc_1_21_1)]
+ mod legacy_hoe_767;
++#[cfg(mc_1_21_1)]
++mod legacy_tool_forms_767;
+ 
+ use crate::advancements::trigger::{Event, TriggerKind};
+ use crate::block::sound_id;
+@@ -129,7 +131,11 @@
+     let stack = held(ctx, click.hand);
+     let id = item::item_id(&stack);
+     #[cfg(mc_1_21_1)]
+-    let legacy_kind = legacy_hoe_767::is_hoe(id.name()).then_some(UseOn::LegacyHoe);
++    let legacy_kind = if legacy_hoe_767::is_hoe(id.name()) {
++        Some(UseOn::LegacyHoe)
++    } else {
++        legacy_tool_forms_767::is_tool(id.name()).then_some(UseOn::LegacyToolForm)
++    };
+     #[cfg(not(mc_1_21_1))]
+     let legacy_kind: Option<UseOn> = None;
+     let kind = if id == items::BONE_MEAL {
+@@ -164,6 +170,8 @@
+         UseOn::Transform(name) => transform(ctx, click, name),
+         #[cfg(mc_1_21_1)]
+         UseOn::LegacyHoe => legacy_hoe(ctx, click),
++        #[cfg(mc_1_21_1)]
++        UseOn::LegacyToolForm => legacy_tool_form_767(ctx, click),
+         UseOn::BoneMeal => bone_meal(ctx, click),
+         UseOn::Honeycomb => honeycomb(ctx, click),
+         UseOn::Shears => shears(ctx, click),
+@@ -218,6 +226,8 @@
+     Transform(item::TransformerRef),
+     #[cfg(mc_1_21_1)]
+     LegacyHoe,
++    #[cfg(mc_1_21_1)]
++    LegacyToolForm,
+     BoneMeal,
+     Honeycomb,
+     Shears,
+@@ -285,6 +295,64 @@
+     if let Some(drop) = root_drop {
+         pop_resource_from_face(level, pos, click.face, drop);
+     }
++    Used::Success
++}
++
++/// Measured ordinary 1.21.1 log/wood/stem stripping and path flattening.
++/// Keep the version-local decision separate from the newer transformer registry.
++/// Copper scraping/waxing and campfire dousing are intentionally not handled here.
++#[cfg(mc_1_21_1)]
++fn legacy_tool_form_767(ctx: &mut PlayContext<'_>, click: Click) -> Used {
++    use legacy_tool_forms_767::{Action, Face};
++
++    let player = ctx.actor.entity;
++    let stack = held(ctx, click.hand);
++    let pos = click.pos;
++    let face = match click.face {
++        Direction::Up => Face::Up,
++        Direction::Down => Face::Down,
++        _ => Face::Side,
++    };
++    let Some(level) = ctx.level.level_mut() else {
++        return Used::Pass;
++    };
++    let old = level.block(pos);
++    let Some(action) = legacy_tool_forms_767::select(
++        item::item_id(&stack).name(),
++        old.block().name(),
++        old.value("axis"),
++        face,
++        level.block(pos.relative(Direction::Up)).is_air(),
++    ) else {
++        return Used::Pass;
++    };
++    // Resolve the exact target and its axis before wear or any block mutation.
++    let (target, sound) = match action {
++        Action::Strip { target, axis } => {
++            let Some(state) = BlockId::by_name(target)
++                .and_then(|block| block.default_state().with("axis", axis))
++            else {
++                return Used::Pass;
++            };
++            (state, "item.axe.strip")
++        }
++        Action::Flatten => (blocks::DIRT_PATH.default_state(), "item.shovel.flatten"),
++    };
++    let updated = update_from_neighbour_shapes(level, target, pos);
++    ctx.trigger_at(TriggerKind::ITEM_USED_ON_BLOCK, pos, |state| {
++        Event::ItemUsedOnBlock(pos, state, stack.clone())
++    });
++    hurt_and_break(ctx, click.hand, 1);
++    let Some(level) = ctx.level.level_mut() else {
++        return Used::Success;
++    };
++    level.set_block(pos, updated, update::ALL_IMMEDIATE);
++    level.play_block_sound(player, pos, sound_id(sound), SOUND_BLOCKS, 1.0, 1.0);
++    level.game_event_block(
++        events().block_change,
++        pos,
++        GameEventContext::with_state(player, updated),
++    );
+     Used::Success
+ }
+ 
+--- /dev/null
++++ b/crates/soulshale-game/src/player/play/item_use/legacy_tool_forms_767.rs
+@@ -0,0 +1,88 @@
++//! Measured version-local 1.21.1 ordinary stripping and flattening.
++//! Exact listed families and six official tool tiers only. The original matrix
++//! covers all three axis values, top/side/down and covered side/down stripping,
++//! and top/side open plus blocked/down shovel behavior. An axe's covered top
++//! face was not a reachable measured fixture and is deliberately not admitted.
++//! Copper/wax, campfire dousing and unrelated blocks remain unsupported here.
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub(super) enum Face { Up, Side, Down }
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub(super) enum Action {
++    Strip { target: &'static str, axis: &'static str },
++    Flatten,
++}
++
++fn short(name: &str) -> &str {
++    name.strip_prefix("minecraft:").unwrap_or(name)
++}
++
++fn axe(name: &str) -> bool {
++    matches!(short(name),
++        "diamond_axe"
++            | "golden_axe"
++            | "iron_axe"
++            | "netherite_axe"
++            | "stone_axe"
++            | "wooden_axe"
++    )
++}
++
++fn shovel(name: &str) -> bool {
++    matches!(short(name),
++        "diamond_shovel"
++            | "golden_shovel"
++            | "iron_shovel"
++            | "netherite_shovel"
++            | "stone_shovel"
++            | "wooden_shovel"
++    )
++}
++
++pub(super) fn is_tool(name: &str) -> bool { axe(name) || shovel(name) }
++
++pub(super) fn select(tool: &str, block: &str, axis: Option<&str>, face: Face, air_above: bool) -> Option<Action> {
++    if axe(tool) {
++        if face == Face::Up && !air_above { return None; }
++        let target = match short(block) {
++            "acacia_log" => "minecraft:stripped_acacia_log",
++            "acacia_wood" => "minecraft:stripped_acacia_wood",
++            "bamboo_block" => "minecraft:stripped_bamboo_block",
++            "birch_log" => "minecraft:stripped_birch_log",
++            "birch_wood" => "minecraft:stripped_birch_wood",
++            "cherry_log" => "minecraft:stripped_cherry_log",
++            "cherry_wood" => "minecraft:stripped_cherry_wood",
++            "crimson_hyphae" => "minecraft:stripped_crimson_hyphae",
++            "crimson_stem" => "minecraft:stripped_crimson_stem",
++            "dark_oak_log" => "minecraft:stripped_dark_oak_log",
++            "dark_oak_wood" => "minecraft:stripped_dark_oak_wood",
++            "jungle_log" => "minecraft:stripped_jungle_log",
++            "jungle_wood" => "minecraft:stripped_jungle_wood",
++            "mangrove_log" => "minecraft:stripped_mangrove_log",
++            "mangrove_wood" => "minecraft:stripped_mangrove_wood",
++            "oak_log" => "minecraft:stripped_oak_log",
++            "oak_wood" => "minecraft:stripped_oak_wood",
++            "spruce_log" => "minecraft:stripped_spruce_log",
++            "spruce_wood" => "minecraft:stripped_spruce_wood",
++            "warped_hyphae" => "minecraft:stripped_warped_hyphae",
++            "warped_stem" => "minecraft:stripped_warped_stem",
++            _ => return None,
++        };
++        let axis = match axis? { "x" => "x", "y" => "y", "z" => "z", _ => return None };
++        return Some(Action::Strip { target, axis });
++    }
++    if shovel(tool) && face != Face::Down && air_above
++        && matches!(short(block),
++            "coarse_dirt"
++            | "dirt"
++            | "grass_block"
++            | "mycelium"
++            | "podzol"
++            | "rooted_dirt"
++        )
++    {
++        return Some(Action::Flatten);
++    }
++    None
++}
