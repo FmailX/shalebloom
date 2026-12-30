@@ -1,0 +1,16 @@
+--- a/crates/soulshale-game/src/player/play/item_use.rs
++++ b/crates/soulshale-game/src/player/play/item_use.rs
+@@ -329,6 +329,13 @@
+     // Resolve the exact target and its axis before wear or any block mutation.
+     let (target, sound) = match action {
+         Action::Strip { target, axis } => {
++            // Match transform: allow an offhand shield to take priority over stripping.
++            if click.hand == Hand::MainHand
++                && !ctx.actor.sneaking
++                && crate::blocking::has_blocks_attacks(&ctx.inventory.offhand)
++            {
++                return Used::Pass;
++            }
+             let Some(state) = BlockId::by_name(target)
+                 .and_then(|block| block.default_state().with("axis", axis))
+             else {
