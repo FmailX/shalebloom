@@ -1,0 +1,262 @@
+--- a/crates/soulshale-game/src/survival/rules.rs
++++ b/crates/soulshale-game/src/survival/rules.rs
+@@ -39,7 +39,7 @@
+ }
+ 
+ /// All rules in registry order (`minecraft:game_rule`).
+-pub const RULES: [RuleInfo; 59] = [
++pub const RULES: [RuleInfo; if cfg!(mc_1_21_1) { 60 } else { 59 }] = [
+     b("advance_time", true),
+     b("advance_weather", true),
+     b("allow_entering_nether_using_portals", true),
+@@ -99,6 +99,9 @@
+     b("tnt_explosion_drop_decay", false),
+     b("universal_anger", false),
+     b("water_source_conversion", true),
++    // Private 767 boolean; no modern registry indices moved, no radius alias.
++    #[cfg(mc_1_21_1)]
++    b("do_fire_tick_legacy", true),
+ ];
+ 
+ /// A rule, as an index into [`RULES`].
+@@ -112,6 +115,8 @@
+     pub const GLOBAL_SOUND_EVENTS: Rule = Rule(16);
+     pub const LOG_ADMIN_COMMANDS: Rule = Rule(22);
+     pub const SEND_COMMAND_FEEDBACK: Rule = Rule(43);
++    #[cfg(mc_1_21_1)]
++    pub const DO_FIRE_TICK_767: Rule = Rule(59);
+ }
+ 
+ impl Rule {
+@@ -163,6 +168,10 @@
+     /// The rule named `name`, with or without the `minecraft:` namespace.
+     pub fn by_name(name: &str) -> Option<Rule> {
+         let name = name.strip_prefix("minecraft:").unwrap_or(name);
++        #[cfg(mc_1_21_1)]
++        if name == "doFireTick" {
++            return Some(Self::DO_FIRE_TICK_767);
++        }
+         RULES.iter().position(|r| r.name == name).map(Rule)
+     }
+ 
+@@ -171,6 +180,15 @@
+         &RULES[self.0]
+     }
+ 
++    /// Exact legacy command display name for the dedicated fire boolean.
++    pub fn command_name(self) -> &'static str {
++        #[cfg(mc_1_21_1)]
++        if self == Self::DO_FIRE_TICK_767 {
++            return "doFireTick";
++        }
++        self.info().name
++    }
++
+     /// `GameRule.serialize`: `true`/`false` or the number.
+     pub fn serialize(self, value: i32) -> String {
+         match self.info().kind {
+@@ -181,7 +199,8 @@
+ }
+ 
+ // Shalebloom: 1.21.1 compatibility aliases. Source: local 1.21.1 command report.
+-// Only unambiguous aliases belong here; doFireTick and disableRaids are not renames.
++// Only unambiguous aliases belong here; doFireTick is a separate 767 boolean and
++// disableRaids is not a rename.
+ pub(crate) const GAME_RULE_ALIASES_767: &[(&str, &str)] = &[
+     ("randomTickSpeed", "random_tick_speed"),
+     ("naturalRegeneration", "natural_health_regeneration"),
+@@ -317,15 +336,39 @@
+                 rules.set(rule, value);
+             }
+         }
++        #[cfg(mc_1_21_1)]
++        rules.import_legacy_fire_tick(data);
+         rules
+     }
+ 
++    #[cfg(mc_1_21_1)]
++    fn import_legacy_fire_tick(&mut self, legacy: &Compound) {
++        if let Some(value) = legacy.get("doFireTick").and_then(Tag::as_str)
++            .and_then(|text| text.parse::<bool>().ok())
++        {
++            self.set(Rule::DO_FIRE_TICK_767, i32::from(value));
++        }
++    }
++
++    /// Migrate the previously unsupported legacy rule only if the internal value is absent.
++    /// Never overwrite a saved internal value or any other existing game rule.
++    pub fn restore_missing_legacy_fire_tick_767(&mut self, internal: &Compound, legacy: &Compound) {
++        #[cfg(mc_1_21_1)]
++        if internal.get("minecraft:do_fire_tick_legacy").is_none() {
++            self.import_legacy_fire_tick(legacy);
++        }
++        #[cfg(not(mc_1_21_1))]
++        let _ = (internal, legacy);
++    }
++
+     /// Writes back supported 1.21.1 rules, leaving every other entry intact.
+     pub fn update_legacy_767(&self, data: &mut Compound) {
+         for &(legacy, canonical) in GAME_RULE_ALIASES_767 {
+             let rule = Rule::by_name(canonical).expect("legacy alias resolves to a rule");
+             data.insert(legacy, Tag::String(rule.serialize(self.get(rule))));
+         }
++        #[cfg(mc_1_21_1)]
++        data.insert("doFireTick", Tag::String(Rule::DO_FIRE_TICK_767.serialize(self.get(Rule::DO_FIRE_TICK_767))));
+     }
+ 
+     /// The `data` compound of `game_rules.dat`.
+@@ -419,6 +462,40 @@
+         assert_eq!(GameRules::from_legacy_767(&data), rules);
+     }
+ 
++    #[cfg(mc_1_21_1)]
++    #[test]
++    fn legacy_fire_is_independent_and_persists() {
++        use crate::level::LevelSettings;
++        let rule = Rule::DO_FIRE_TICK_767;
++        let radius = Rule::by_name("fire_spread_radius_around_player").unwrap();
++        assert_eq!(Rule::by_name("doFireTick"), Some(rule));
++        assert_ne!(rule, radius);
++        let mut defaults = GameRules::default();
++        assert!(defaults.bool(rule));
++        defaults.set(radius, 42);
++        let mut settings = LevelSettings::default();
++        settings.apply_game_rules(&defaults);
++        assert_eq!(settings.fire_spread_radius, -1);
++        let legacy = Compound::new().with("doFireTick", Tag::String("false".to_owned()));
++        let mut migrated = defaults.clone();
++        let old_internal = Compound::new().with("minecraft:fire_spread_radius_around_player", Tag::Int(42));
++        migrated.restore_missing_legacy_fire_tick_767(&old_internal, &legacy);
++        assert!(!migrated.bool(rule));
++        assert_eq!(migrated.get(radius), 42);
++        let mut loaded = GameRules::from_legacy_767(&legacy);
++        assert!(!loaded.bool(rule));
++        settings.apply_game_rules(&loaded);
++        assert_eq!(settings.fire_spread_radius, 0);
++        loaded.set(rule, 1);
++        let internal = loaded.to_nbt();
++        let mut reload = GameRules::from_nbt(&internal);
++        reload.restore_missing_legacy_fire_tick_767(&internal, &legacy);
++        assert!(reload.bool(rule));
++        let mut legacy_out = legacy;
++        reload.update_legacy_767(&mut legacy_out);
++        assert_eq!(legacy_out.get("doFireTick").and_then(Tag::as_str), Some("true"));
++    }
++
+     #[test]
+     fn direct_bool_command_aliases_keep_legacy_persistence_separate() {
+         let aliases: Vec<_> = game_rule_command_aliases_767().collect();
+@@ -453,10 +530,17 @@
+                 header.insert("spawnChunkRadius", Tag::String("17".to_owned()));
+                 header.insert("unknownRule", Tag::String("preserve".to_owned()));
+                 let before = header.get(legacy).and_then(Tag::as_str).unwrap().to_owned();
+-                assert_eq!(GameRules::from_legacy_767(&header), GameRules::default());
++                let mut expected = GameRules::default();
++                #[cfg(mc_1_21_1)]
++                expected.set(Rule::DO_FIRE_TICK_767, 0);
++                assert_eq!(GameRules::from_legacy_767(&header), expected);
+                 rules.update_legacy_767(&mut header);
+                 assert_eq!(header.get(legacy).and_then(Tag::as_str), Some(before.as_str()));
+-                assert_eq!(header.get("doFireTick").and_then(Tag::as_str), Some("false"));
++                #[cfg(mc_1_21_1)]
++                let expected_fire = "true";
++                #[cfg(not(mc_1_21_1))]
++                let expected_fire = "false";
++                assert_eq!(header.get("doFireTick").and_then(Tag::as_str), Some(expected_fire));
+                 assert_eq!(header.get("spawnChunkRadius").and_then(Tag::as_str), Some("17"));
+                 assert_eq!(header.get("unknownRule").and_then(Tag::as_str), Some("preserve"));
+                 assert_eq!(GameRules::from_nbt(&rules.to_nbt()).bool(rule), value);
+--- a/crates/soulshale-game/src/level/settings.rs
++++ b/crates/soulshale-game/src/level/settings.rs
+@@ -299,7 +299,7 @@
+             block_drops: true,
+             entity_drops: true,
+             max_snow_accumulation_height: 1,
+-            fire_spread_radius: 128,
++            fire_spread_radius: if cfg!(mc_1_21_1) { -1 } else { 128 },
+             spread_vines: true,
+             difficulty: crate::survival::rules::Difficulty::Normal,
+             overworld_clock_time: 0,
+@@ -413,6 +413,12 @@
+         if let Some(v) = fire_spread_radius {
+             self.fire_spread_radius = v;
+         }
++        // 1.21.1 has a global Boolean, not the later player-distance rule. The
++        // existing common gate interprets -1 as everywhere and 0 as nowhere.
++        #[cfg(mc_1_21_1)]
++        {
++            self.fire_spread_radius = if rules.bool(Rule::DO_FIRE_TICK_767) { -1 } else { 0 };
++        }
+         if let Some(v) = spread_vines {
+             self.spread_vines = v != 0;
+         }
+--- a/crates/soulshale-game/src/commands/world.rs
++++ b/crates/soulshale-game/src/commands/world.rs
+@@ -193,6 +193,13 @@
+             }
+         }
+     }
++    #[cfg(mc_1_21_1)]
++    {
++        let index = u16::try_from(Rule::DO_FIRE_TICK_767.0).expect("valid legacy rule index");
++        base = base.then(literal("doFireTick")
++            .executes(CommandId::GameRuleQuery(index))
++            .then(argument("value", ArgumentType::Bool).executes(CommandId::GameRuleSet(index))));
++    }
+     d.register(base);
+ }
+ 
+--- a/crates/soulshale-command-exec/src/survival.rs
++++ b/crates/soulshale-command-exec/src/survival.rs
+@@ -475,13 +475,12 @@
+ /// `gamerule <rule>`.
+ pub fn game_rule_query(source: &CommandSource, global: &Parts<'_>, rule: Rule) -> i32 {
+     let value = global.world.level.rules().get(rule);
+-    let info = rule.info();
+     source.send_success(
+         global,
+         Component::translatable_args(
+             "commands.gamerule.query",
+             vec![
+-                Arg::String(info.name.to_owned()),
++                Arg::String(rule.command_name().to_owned()),
+                 Arg::String(rule.serialize(value)),
+             ],
+         ),
+@@ -550,7 +549,7 @@
+         let mut rules = global.world.level.rules_mut();
+         commit_game_rule_value(&mut rules, rule, value)
+     };
+-    if !changed {
++    if !changed && rule.command_name() != "doFireTick" {
+         return Err(error(
+             "commands.gamerule.not_set",
+             vec![
+@@ -565,7 +564,7 @@
+         Component::translatable_args(
+             "commands.gamerule.set",
+             vec![
+-                Arg::String(info.name.to_owned()),
++                Arg::String(rule.command_name().to_owned()),
+                 Arg::String(rule.serialize(value)),
+             ],
+         ),
+--- a/crates/soulshale-server-state/src/level.rs
++++ b/crates/soulshale-server-state/src/level.rs
+@@ -267,7 +267,15 @@
+         }
+         let rules_data = read_world(GAME_RULES);
+         let rules = match &rules_data {
+-            Some(data) => GameRules::from_nbt(data),
++            Some(data) => {
++                let mut rules = GameRules::from_nbt(data);
++                if soulshale_data::version::PROTOCOL_VERSION == 767
++                    && let Some(old) = legacy.get("GameRules").and_then(Tag::as_compound)
++                {
++                    rules.restore_missing_legacy_fire_tick_767(data, old);
++                }
++                rules
++            }
+             None if soulshale_data::version::PROTOCOL_VERSION == 767 => legacy
+                 .get("GameRules")
+                 .and_then(Tag::as_compound)
