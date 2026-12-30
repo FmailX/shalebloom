@@ -1,0 +1,99 @@
+--- a/crates/soulshale-command-exec/src/items.rs
++++ b/crates/soulshale-command-exec/src/items.rs
+@@ -129,6 +129,42 @@
+     }
+ }
+ 
++// Command SNBT on 1.21.1 can wrap a plain written page in one JSON string.
++// Leave structured text and the persistent item codec alone.
++#[cfg(mc_1_21_1)]
++fn written_pages_767(name: &str, value: &Tag) -> Option<Tag> {
++    fn plain(tag: &mut Tag) {
++        if let Tag::String(s) = tag
++            && let Ok(text) = serde_json::from_str::<String>(s)
++        {
++            *s = text;
++        }
++    }
++    if name != "minecraft:written_book_content" {
++        return None;
++    }
++    let Tag::Compound(mut book) = value.clone() else {
++        return None;
++    };
++    let Tag::List(pages) = book.get_mut("pages")? else {
++        return None;
++    };
++    for page in &mut pages.0 {
++        if let Tag::Compound(fields) = page
++            && fields.get("raw").is_some()
++        {
++            for key in ["raw", "filtered"] {
++                if let Some(field) = fields.get_mut(key) {
++                    plain(field);
++                }
++            }
++        } else {
++            plain(page);
++        }
++    }
++    Some(Tag::Compound(book))
++}
++
+ /// The wire value of a component written in an item argument (`ItemParser.readComponent`: the
+ /// persistent codec of the component type, see [`components_nbt::from_nbt`]), or the codec's
+ /// message. Text components are normalised like Vanilla re-encodes them; the ranges of the
+@@ -256,6 +292,10 @@
+         },
+         _ => {
+             let type_id = DATA_COMPONENT_TYPE.id(name).ok_or_else(malformed)?;
++            #[cfg(mc_1_21_1)]
++            let normalized = written_pages_767(name, value);
++            #[cfg(mc_1_21_1)]
++            let value = normalized.as_ref().unwrap_or(value);
+             return components_nbt::from_nbt_message(
+                 type_id,
+                 value,
+@@ -527,3 +567,42 @@
+ }
+ 
+ // --- clear --------------------------------------------------------------------------------------
++
++#[cfg(all(test, mc_1_21_1))]
++mod signed_pages_767 {
++    use super::written_pages_767;
++    use soulshale_nbt::snbt::parse;
++
++    fn check(input: &str, expected: &str) {
++        let book = parse(input).unwrap();
++        assert_eq!(written_pages_767("minecraft:written_book_content", &book),
++                   Some(parse(expected).unwrap()));
++        assert_eq!(book, parse(input).unwrap());
++        assert!(written_pages_767("minecraft:writable_book_content", &book).is_none());
++    }
++
++    #[test]
++    fn vanilla_inventory() {
++        check(r#"{title:"Trees",author:"ToolFormQA",pages:['"Birch"','"Cedar"','"Oak"']}"#,
++              r#"{title:"Trees",author:"ToolFormQA",pages:["Birch","Cedar","Oak"]}"#);
++    }
++
++    #[test]
++    fn filterable() {
++        check(r#"{title:'"Trees"',author:'"QA"',pages:[{raw:'"Їжак 🌲"',filtered:'""'},{raw:'"A"'}]}"#,
++              r#"{title:'"Trees"',author:'"QA"',pages:[{raw:'Їжак 🌲',filtered:''},{raw:'A'}]}"#);
++    }
++
++    #[test]
++    fn structured() {
++        for s in [r#"{pages:['{"text":"A"}','["B"]','']}"#,
++                  r#"{pages:[{text:"Birch",bold:1b}]}"#, "{pages:[]}"] {
++            check(s, s);
++        }
++    }
++
++    #[test]
++    fn once() {
++        check(r#"{pages:['"\\"Oak\\""']}"#, r#"{pages:['"Oak"']}"#);
++    }
++}
