@@ -1,0 +1,61 @@
+--- a/dev/soulshale/launcher/BootstrapDownload.java
++++ b/dev/soulshale/launcher/BootstrapDownload.java
+@@ -84,13 +84,53 @@
+     }
+ 
+     private static boolean parallelCacheEnabled() {
+-        if (!Boolean.getBoolean("shalebloom.cache.parallel")
+-                || Runtime.getRuntime().availableProcessors() < 4) {
++        String mode = System.getProperty("shalebloom.cache.parallel");
++        // Preserve the established opt-in, explicit off, malformed and unset modes.
++        if (!"auto".equalsIgnoreCase(mode)) {
++            if (!Boolean.parseBoolean(mode)
++                    || Runtime.getRuntime().availableProcessors() < 4) {
++                return false;
++            }
++            var os = ManagementFactory.getOperatingSystemMXBean();
++            return os instanceof com.sun.management.OperatingSystemMXBean resources
++                    && resources.getTotalMemorySize() >= 3L * 1024 * 1024 * 1024;
++        }
++        // Explicit new auto mode is conservative, not the default. Do not infer
++        // real resource headroom if the OS counters or CPU reporting are uncertain.
++        try {
++            int processors = Runtime.getRuntime().availableProcessors();
++            if (processors < 4) {
++                System.out.println("[Shalebloom jar] Auto cache preparation: serial (fewer than four reported processors).");
++                return false;
++            }
++            var os = ManagementFactory.getOperatingSystemMXBean();
++            if (!(os instanceof com.sun.management.OperatingSystemMXBean resources)) {
++                System.out.println("[Shalebloom jar] Auto cache preparation: serial (resource counters unavailable).");
++                return false;
++            }
++            boolean reportingOverride = ManagementFactory.getRuntimeMXBean().getInputArguments().stream()
++                    .anyMatch(arg -> arg.startsWith("-XX:ActiveProcessorCount=")
++                            || arg.equals("-XX:-UseContainerSupport"));
++            long totalBytes = resources.getTotalMemorySize();
++            long freeBytes = resources.getFreeMemorySize();
++            boolean enabled = autoResourceGate(processors, totalBytes, freeBytes, reportingOverride);
++            System.out.printf(java.util.Locale.ROOT,
++                    "[Shalebloom jar] Auto cache preparation: %s (%d reported processors, total %d MiB, free %d MiB%s).%n",
++                    enabled ? "parallel" : "serial", processors, totalBytes / (1024 * 1024),
++                    freeBytes / (1024 * 1024), reportingOverride ? ", reporting override" : "");
++            return enabled;
++        } catch (RuntimeException unavailable) {
++            System.out.println("[Shalebloom jar] Auto cache preparation: serial (resource counters unavailable).");
+             return false;
+         }
+-        var os = ManagementFactory.getOperatingSystemMXBean();
+-        return os instanceof com.sun.management.OperatingSystemMXBean resources
+-                && resources.getTotalMemorySize() >= 3L * 1024 * 1024 * 1024;
++    }
++
++    // Package-private pure boundary for the private decision tests; no game/cache access.
++    static boolean autoResourceGate(int processors, long totalBytes, long freeBytes,
++                                    boolean reportingOverride) {
++        long gib = 1024L * 1024 * 1024;
++        return !reportingOverride && processors >= 4 && totalBytes >= 8 * gib
++                && freeBytes >= 4 * gib && freeBytes <= totalBytes;
+     }
+ 
+     private static void prepareInParallel(Path dir) throws Exception {
