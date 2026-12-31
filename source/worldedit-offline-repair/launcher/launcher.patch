@@ -1,0 +1,87 @@
+--- a/dev/soulshale/launcher/MetadataAssets767.java
++++ b/dev/soulshale/launcher/MetadataAssets767.java
+@@ -47,6 +47,10 @@
+         new Pin("metadata767-apache-2.0-SOULSHALE-NOTICE",4323,"33fee8cb51f38a14a4ded195bbb7e3d21b034f5b226f9b94ab1a7d9b425cd70f"),
+         new Pin("metadata767-apache-2.0-OPENBUKKIT-NOTICE",2560,"5341c60d409d9ef2c88814f3c7d7becf7e540b9f970df0b16efe95af7054b2db")
+     );
++    private static final String WE_PREFIX = "soulshale/worldedit-repair137/";
++    private static final Pin WE38 = new Pin("WorldEdit-7.3.8",5926715,"b11e40546987c1c9c5f8af216bba89a265a5ffac8dccd92273f61ebb86040556");
++    private static final Pin WE39 = new Pin("WorldEdit-7.3.9",6108176,"75df26f120ff424e62cba3a6e41b3b4e496251d5613b3c55c5f35b96bd8fd57c");
++    private static final Pin WE_ADAPTER = new Pin("Shalebloom-WorldEdit-compat-7.3.8-7.3.9.jar",15508,"69a202c0fe682a7aed99cb2759ac4957560a2e33adf4154111543042b41ca249");
+     private MetadataAssets767() {}
+     private static boolean supportedPlatform(String platform) {
+         return "linux-x86_64".equals(platform) || "windows-x86_64".equals(platform);
+@@ -64,6 +68,12 @@
+         Path plugins = dir.resolve("plugins");
+         if (Files.notExists(plugins, LinkOption.NOFOLLOW_LINKS)) return;
+         requireDir(plugins);
++        // Stage only a separate optional asset. Native code reads it solely after its
++        // existing auto-update/auto-setup, exact plugin, layer version and stock adapter gates.
++        try { stageWorldEdit(plugins, sourceJar); }
++        catch (IOException e) {
++            System.err.println("[Shalebloom jar] WorldEdit offline asset not staged: " + e.getMessage());
++        }
+         // Preserve the managed/QuickShop three-file transaction as the first choice.
+         // On standalone WorldGuard/CoreProtect the unchanged native legacy selector is authoritative.
+         int need = needed(plugins);
+@@ -133,6 +143,60 @@
+             for (Path tmp:staged.values()) Files.deleteIfExists(tmp);
+         }
+     }
++    private static void stageWorldEdit(Path plugins, Path sourceJar) throws IOException {
++        boolean needed = false;
++        try (DirectoryStream<Path> entries = Files.newDirectoryStream(plugins)) {
++            for (Path path : entries) {
++                if (!path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".jar")) continue;
++                if (matches(path, WE38) || matches(path, WE39)) { needed = true; break; }
++            }
++        }
++        if (!needed) return;
++        // Never create a conventional installer cache entry here: that could alter
++        // auto-setup=false semantics. Native may decide to consume this separate asset.
++        Path cache = plugins.resolve(CACHE);
++        Path dest = cache.resolve(WE_ADAPTER.name);
++        if (!Files.isRegularFile(sourceJar, LinkOption.NOFOLLOW_LINKS))
++            throw new IOException("bundled resource archive is not a regular file");
++        try (JarFile jar = new JarFile(sourceJar.toFile(), false)) {
++            JarEntry asset = null;
++            for (var entries=jar.entries(); entries.hasMoreElements();) {
++                JarEntry e=entries.nextElement();
++                if (!e.getName().startsWith(WE_PREFIX)) continue;
++                if (e.getName().equals(WE_PREFIX) && e.isDirectory()) continue;
++                if (asset != null || !e.getName().equals(WE_PREFIX+WE_ADAPTER.name)
++                        || e.isDirectory() || e.getSize()!=WE_ADAPTER.size)
++                    throw new IOException("invalid WorldEdit asset inventory");
++                asset = e;
++            }
++            if (asset == null) throw new IOException("missing WorldEdit resource");
++            if (Files.notExists(cache, LinkOption.NOFOLLOW_LINKS)) {
++                try { Files.createDirectory(cache); } catch (FileAlreadyExistsException ignored) {}
++            }
++            requireDir(cache);
++            if (!Files.notExists(dest, LinkOption.NOFOLLOW_LINKS)) {
++                if (!matches(dest, WE_ADAPTER)) throw new IOException("unrecognized WorldEdit asset cache entry");
++                return;
++            }
++            Path tmp = Files.createTempFile(cache, ".worldedit-repair137-", ".tmp");
++            try {
++                try (InputStream in=jar.getInputStream(asset);
++                     FileChannel out=FileChannel.open(tmp,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS)) {
++                    if (!checked(in,Channels.newOutputStream(out),WE_ADAPTER))
++                        throw new IOException("WorldEdit resource hash/length mismatch");
++                    out.force(true);
++                }
++                requireDir(plugins); requireDir(cache);
++                try { Files.createLink(dest,tmp); }
++                catch (FileAlreadyExistsException e) {
++                    if (!matches(dest,WE_ADAPTER)) throw new IOException("concurrent unknown WorldEdit asset",e);
++                } catch (UnsupportedOperationException e) {
++                    throw new IOException("filesystem lacks safe no-overwrite publication",e);
++                }
++            } finally { Files.deleteIfExists(tmp); }
++        }
++    }
++
+     // 0 = no known plugin, 1 = existing metadata route, 2 = standalone legacy route.
+     // One listing, cheap exact-length checks before hashing pinned candidates.
+     private static int needed(Path plugins) throws IOException {

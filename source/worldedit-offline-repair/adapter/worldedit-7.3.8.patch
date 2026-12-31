@@ -1,0 +1,19 @@
+--- layer-source/compat/worldedit/src/org/openbukkit/compat/worldedit/OpenBukkitAdapter.java	2026-12-14 00:49:10.000000000 +0100
++++ adapter-build/src/org/openbukkit/compat/worldedit/OpenBukkitAdapter.java	2026-12-22 13:42:12.698503155 +0100
+@@ -191,7 +191,7 @@
+         int i = 0;
+         for (Map.Entry<Property<?>, Object> e : states.entrySet()) {
+             Object value = e.getValue();
+-            names[i] = e.getKey().name();
++            names[i] = e.getKey().getName();
+             values[i++] = value instanceof Direction d ? d.name().toLowerCase(Locale.ROOT) : String.valueOf(value);
+         }
+         Integer id = info.ids().get(canonical(names, values));
+@@ -283,7 +283,6 @@
+         return new OpenBukkitWorldAccess(this, world);
+     }
+ 
+-    @Override
+     public BlockMaterial getBlockMaterial(BlockType blockType) {
+         int[] t = NativeAccess.blockType(blockType.id());
+         float[] f = NativeAccess.blockFacts(blockType.id());

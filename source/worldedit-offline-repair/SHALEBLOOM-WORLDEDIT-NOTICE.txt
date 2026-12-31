@@ -1,0 +1,22 @@
+Shalebloom • Minecraft Java Edition 1.21.1
+WorldEdit compatibility adapter for Open Bukkit Layer 0.1.37
+
+This distribution bundles the modified adapter as a separate GPL-3.0-only resource.
+Open Bukkit Layer
+Copyright 2026 Hannes Thöne and the Open Bukkit Layer contributors
+Upstream https://github.com/hthoene/open-bukkit-layer/tree/908eccc93a1038eac5b2c934c60fb86fbabc9eea/compat/worldedit
+Modified for Shalebloom on 2026-12-22, including use of Property.getName().
+Shalebloom downstream project FmailX / Vladyslav (Noxar).
+Soulshale © 2026 Hannes Thöne. See licenses/NOTICE and licenses/LICENSE.
+See licenses/LICENSE-SHALEBLOOM.md for the Shalebloom JAR distribution terms.
+The adapter retains its own GPL-3.0-only terms. See adapter/LICENSE and
+adapter/NOTICE in the accompanying Shalebloom-WorldEdit-source.tar.gz.
+That archive includes the upstream and modified adapter sources, patch and build instructions.
+
+The launcher stages the verified resource locally for recognized plugin builds.
+The native installer checks update settings and adapter identity before activation.
+A verified conventional cache has priority. A verified download remains a fallback.
+Other dependencies may still require network access. WorldEdit itself is separate.
+This integration is unofficial and is not supported by the WorldEdit authors.
+Linux x86_64 with WorldEdit Bukkit 7.3.9 was tested. Windows and 7.3.8 were not
+qualified for this build. See RELEASE-NOTES.md in the source archive for scope.

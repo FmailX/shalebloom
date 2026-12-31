@@ -1,0 +1,54 @@
+--- a/crates/soulshale-plugin-bridge/src/openbukkit.rs
++++ b/crates/soulshale-plugin-bridge/src/openbukkit.rs
+@@ -309,15 +309,44 @@
+ }
+ 
+ fn repair_worldedit(plugins: &Path, allow_download: bool, target: &Path, layer: &Path) -> Result<()> {
++    if !fs::symlink_metadata(plugins).is_ok_and(|m| m.file_type().is_dir()) {
++        return Err("WorldEdit plugin path is not a real directory".into());
++    }
+     let cache = plugins.join(".cache");
+-    fs::create_dir_all(&cache).map_err(|e| e.to_string())?;
+-    let cached = cache.join(WE_FILE);
+-    if sha256_file(&cached).ok().as_deref() != Some(WE_FIXED_SHA) {
+-        if !allow_download { return Err("auto-setup is off and the verified adapter is not cached".into()); }
+-        // Download to its own cache destination, never directly over the installed adapter.
+-        let actual = download(WE_URL, &cached, "Shalebloom WorldEdit compatibility adapter")?;
+-        if actual != WE_FIXED_SHA { return Err("downloaded adapter SHA-256 mismatch".into()); }
++    match fs::symlink_metadata(&cache) {
++        Ok(m) if m.file_type().is_dir() => {},
++        Ok(_) => return Err("WorldEdit adapter cache is not a real directory".into()),
++        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
++            fs::create_dir(&cache).map_err(|e| e.to_string())?;
++        }
++        Err(e) => return Err(e.to_string()),
+     }
++    let cached = cache.join(WE_FILE);
++    // Keep an existing verified conventional cache authoritative. A distinct optional
++    // launcher asset is eligible only with auto-setup enabled and an absent conventional path.
++    // prepare_worldedit already checked auto-update, supported plugin, layer version and stock adapter.
++    let cached = match fs::symlink_metadata(&cached) {
++        Ok(meta) if meta.file_type().is_file() && meta.len() == 15508
++            && sha256_file(&cached).ok().as_deref() == Some(WE_FIXED_SHA) => cached,
++        Ok(_) => return Err("unrecognized WorldEdit adapter cache entry; left untouched".into()),
++        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
++            if !allow_download { return Err("auto-setup is off and the verified adapter is not cached".into()); }
++            let assets = plugins.join(".shalebloom-layer-assets");
++            let asset = assets.join(WE_FILE);
++            if fs::symlink_metadata(&assets).is_ok_and(|m| m.file_type().is_dir())
++                && fs::symlink_metadata(&asset).is_ok_and(|m| m.file_type().is_file() && m.len() == 15508)
++                && sha256_file(&asset).ok().as_deref() == Some(WE_FIXED_SHA)
++            {
++                asset
++            } else {
++                // Keep the existing verified official download path if no suitable bundled asset exists.
++                let actual = download(WE_URL, &cached, "Shalebloom WorldEdit compatibility adapter")?;
++                if actual != WE_FIXED_SHA { return Err("downloaded adapter SHA-256 mismatch".into()); }
++                cached
++            }
++        }
++        Err(e) => return Err(e.to_string()),
++    };
+     if fs::metadata(&cached).map_err(|e| e.to_string())?.len() != 15508 {
+         return Err("adapter size mismatch".into());
+     }
