@@ -252,6 +252,18 @@
         "ru": "• Исправлены форматированные страницы подписанных книг, выданных командой на протоколе 767, включая оформление и компоненты raw/filtered.\n• Семь автономных тестов и шесть запусков Linux с 12 локальными подключениями прошли, совпав с Vanilla, включая перезапуск.\n• Обновлены исходники; публичный JAR не изменён. Оптимизированная сборка и Windows ещё не проверены.",
         "uk": "• Виправлено форматовані сторінки підписаних книг, виданих командою на протоколі 767, включно з оформленням і компонентами raw/filtered.\n• Сім автономних тестів і шість запусків Linux із 12 локальними підключеннями пройшли, збігшись із Vanilla, включно з перезапуском.\n• Оновлено вихідний код; публічний JAR не змінено. Оптимізовану збірку та Windows ще не перевірено."
       }
+    },
+    {
+      "id": "1211-3e886c05a2c113fc89ceed7e202cfc6fb7cb12a0",
+      "minecraft": "1.21.1",
+      "commit": "3e886c05a2c113fc89ceed7e202cfc6fb7cb12a0",
+      "published_at": "2026-12-31T08:47:13Z",
+      "source_path": "source/worldedit-offline-repair",
+      "summary": {
+        "en": "• Prepared automatic local repair of the compatibility adapter for installed WorldEdit Bukkit 7.3.9 on Open Bukkit Layer 0.1.37.\n• Optimized Linux QA passed five WorldEdit commands, 30 block checks, restart, and the auto-setup opt-out check.\n• Published source, licenses and rebuild instructions only; public JAR unchanged. Windows and WorldEdit 7.3.8 are not qualified.",
+        "ru": "• Подготовлено автоматическое локальное исправление адаптера установленного WorldEdit Bukkit 7.3.9 на Open Bukkit Layer 0.1.37.\n• Оптимизированная Linux-сборка прошла пять команд WorldEdit, 30 проверок блоков, перезапуск и проверку выключенного auto-setup.\n• Опубликованы только исходники, лицензии и инструкции сборки; публичный JAR не изменён. Windows и WorldEdit 7.3.8 не проверены.",
+        "uk": "• Підготовлено автоматичне локальне виправлення адаптера встановленого WorldEdit Bukkit 7.3.9 на Open Bukkit Layer 0.1.37.\n• Оптимізована Linux-збірка пройшла п’ять команд WorldEdit, 30 перевірок блоків, перезапуск і перевірку вимкненого auto-setup.\n• Опубліковано лише вихідний код, ліцензії та інструкції збирання; публічний JAR не змінено. Windows і WorldEdit 7.3.8 не перевірені."
+      }
     }
   ]
 }
