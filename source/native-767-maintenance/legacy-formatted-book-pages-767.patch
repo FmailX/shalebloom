@@ -1,0 +1,112 @@
+--- a/crates/soulshale-command-exec/src/items.rs
++++ b/crates/soulshale-command-exec/src/items.rs
+@@ -129,15 +129,17 @@
+     }
+ }
+ 
+-// Command SNBT on 1.21.1 can wrap a plain written page in one JSON string.
+-// Leave structured text and the persistent item codec alone.
++// The 1.21.1 command SNBT codec stores written pages as JSON text strings.
++// Decode exactly once with the same component conversion as item-name commands
++// and the legacy item loader. Leave already-structured NBT and persistence alone.
+ #[cfg(mc_1_21_1)]
+ fn written_pages_767(name: &str, value: &Tag) -> Option<Tag> {
+-    fn plain(tag: &mut Tag) {
++    fn text(tag: &mut Tag) {
+         if let Tag::String(s) = tag
+-            && let Ok(text) = serde_json::from_str::<String>(s)
++            && let Ok(json) = serde_json::from_str::<serde_json::Value>(s)
++            && let Ok(component) = Component::try_from_json(&json)
+         {
+-            *s = text;
++            *tag = component.to_nbt();
+         }
+     }
+     if name != "minecraft:written_book_content" {
+@@ -155,11 +157,11 @@
+         {
+             for key in ["raw", "filtered"] {
+                 if let Some(field) = fields.get_mut(key) {
+-                    plain(field);
++                    text(field);
+                 }
+             }
+         } else {
+-            plain(page);
++            text(page);
+         }
+     }
+     Some(Tag::Compound(book))
+@@ -595,12 +597,70 @@
+ 
+     #[test]
+     fn structured() {
+-        for s in [r#"{pages:['{"text":"A"}','["B"]','']}"#,
+-                  r#"{pages:[{text:"Birch",bold:1b}]}"#, "{pages:[]}"] {
++        for s in [r#"{pages:[{text:"Birch",bold:1b}]}"#, "{pages:[]}",
++                  r#"{pages:['plain','']}"#] {
+             check(s, s);
+         }
+     }
+ 
++    // The 767 client receives structured NBT (not a JSON-looking literal) for
++    // the two ordinary formatted pages measured on the original 1.21.1 server.
++    #[test]
++    fn formatted_vanilla_pages() {
++        use soulshale_nbt::Tag;
++        let input = parse(r#"{title:"Trees",author:"ToolFormQA",pages:['{"text":"Birch","color":"red","bold":true}','["Cedar",{"text":" branch","italic":true}]','"Oak"']}"#).unwrap();
++        let Tag::Compound(book) = written_pages_767("minecraft:written_book_content", &input).unwrap() else { panic!("book"); };
++        let Some(Tag::List(pages)) = book.get("pages") else { panic!("pages"); };
++        assert_eq!(pages.0.len(), 3);
++        let canonical = [
++            r#"{bold:1b,color:"red",text:"Birch"}"#,
++            r#"{extra:[{italic:1b,text:" branch"}],text:"Cedar"}"#,
++            r#""Oak""#,
++        ];
++        for (page, expected) in pages.0.iter().zip(canonical) {
++            assert_eq!(soulshale_nbt::snbt::to_sorted_string(page),
++                       soulshale_nbt::snbt::to_sorted_string(&parse(expected).unwrap()));
++        }
++        assert_eq!(book.get("title"), Some(&Tag::String("Trees".to_owned())));
++        assert_eq!(book.get("author"), Some(&Tag::String("ToolFormQA".to_owned())));
++        assert!(written_pages_767("minecraft:writable_book_content", &input).is_none());
++    }
++
++    #[test]
++    fn formatted_wire_component_767() {
++        use soulshale_nbt::Tag;
++        use soulshale_protocol::{components_nbt, item::InstalledRegistries};
++        let cache = std::env::var_os("SHALEBLOOM_REPORT_CACHE")
++            .expect("set SHALEBLOOM_REPORT_CACHE to an independently verified local cache");
++        soulshale_data::raw::install(std::path::Path::new(&cache))
++            .expect("verified Minecraft 1.21.1 report fixture");
++        let input = parse(r#"{title:"Trees",author:"ToolFormQA",pages:['{"text":"Birch","color":"red","bold":true}','["Cedar",{"text":" branch","italic":true}]','"Oak"']}"#).unwrap();
++        let normalized = written_pages_767("minecraft:written_book_content", &input).unwrap();
++        // Independent expected command component derived from the captured Vanilla
++        // menu payloads. The transient list can mix structured tags and a string:
++        // the command codec encodes each Filterable text independently.
++        let expected = parse(r#"{title:"Trees",author:"ToolFormQA",pages:[{raw:{bold:1b,color:"red",text:"Birch"}},{raw:{extra:[{italic:1b,text:" branch"}],text:"Cedar"}},{raw:"Oak"}]}"#).unwrap();
++        let id = components_nbt::type_by_name("minecraft:written_book_content").unwrap();
++        let wire = components_nbt::from_nbt_message(id, &normalized, &InstalledRegistries).unwrap();
++        let expected_wire = components_nbt::from_nbt_message(id, &expected, &InstalledRegistries).unwrap();
++        assert_eq!(wire, expected_wire);
++        let Tag::Compound(decoded) = components_nbt::to_nbt(id, &wire, &InstalledRegistries).unwrap() else { panic!("book"); };
++        let Some(Tag::List(pages)) = decoded.get("pages") else { panic!("pages"); };
++        let Tag::Compound(expected_book) = expected else { panic!("expected book"); };
++        assert_eq!(soulshale_nbt::snbt::to_sorted_string(&Tag::List(pages.clone())),
++                   soulshale_nbt::snbt::to_sorted_string(expected_book.get("pages").unwrap()));
++    }
++
++    #[test]
++    fn formatted_filterable_and_plain() {
++        use soulshale_nbt::Tag;
++        let input = parse(r#"{title:'"Trees"',author:'"QA"',pages:[{raw:'{"text":"Birch","bold":true}',filtered:'["Cedar",{"text":" branch","italic":true}]'},{raw:'"Oak"',filtered:'plain'}]}"#).unwrap();
++        let Tag::Compound(book) = written_pages_767("minecraft:written_book_content", &input).unwrap() else { panic!("book"); };
++        let expected = parse(r#"{title:'"Trees"',author:'"QA"',pages:[{raw:{bold:1b,text:"Birch"},filtered:{extra:[{italic:1b,text:" branch"}],text:"Cedar"}},{raw:"Oak",filtered:"plain"}]}"#).unwrap();
++        assert_eq!(soulshale_nbt::snbt::to_sorted_string(&Tag::Compound(book)),
++                   soulshale_nbt::snbt::to_sorted_string(&expected));
++    }
++
+     #[test]
+     fn once() {
+         check(r#"{pages:['"\\"Oak\\""']}"#, r#"{pages:['"Oak"']}"#);
